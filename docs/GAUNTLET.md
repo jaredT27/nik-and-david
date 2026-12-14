@@ -40,9 +40,17 @@ The existing address, asset paths and browser storage keys retain their original
 
 The menu now revisits the original coastal illustration with the corrected NICK lettering. Separate landscape and portrait compositions keep the controls below the subtitle. The opening comparison above evaluated the earlier office design. The trailer now closes on the coastal title, with the same soundtrack and runtime.
 
+## Inspecting the scene
+
+Two further blind comparisons used the same daycare desk and receipt. The first reviewer preferred the lens over plain outlines, but the price was still illegible. The next reviewer preferred the typeset receipt and picked out the $4,800 charge for crayons and snacks. We kept the action prompt visible below it. Documents now reflect discoveries, including a partially restored receipt after reloading a save. Looking through the lens leaves clue counts and interview requirements intact.
+
+Chrome and WebKit each checked 35 accessible props across five rooms at 1366×768, 1024×768, 1920×1080 and 844×390. We checked keyboard selection, on-screen placement of the glass and label, and whether the center of each prop remained clickable.
+
+In fresh Chrome sessions at 1366×768 with reduced motion, we counted encoded image response bodies after choosing **New Case** and before answering the phone. The previous optimized build fetched 3,941,857 bytes and the revised build fetched 1,450,336 bytes, a 63.2% reduction. Both exclude the identical 359,514-byte title image. The next room starts loading during the call. These numbers measure image traffic only.
+
 ## Reproduce the checks
 
-Run `npm test` for the 54 dependency-free tests. For the separate browser walkthrough, start the server in the [README](../README.md) and use an environment with Playwright and its browser binaries installed.
+Run `npm test` for the 59 dependency-free tests. For the separate browser walkthrough, start the server in the [README](../README.md) and use an environment with Playwright and its browser binaries installed.
 
 ```sh
 node tests/playthrough.cjs

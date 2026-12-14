@@ -21,7 +21,8 @@ Open <http://127.0.0.1:4173/>. Use a current browser; the layout is best on desk
 - Click a person or object to walk over and interact.
 - Press **1** for Nick's conversations or **2** for David's gadgets.
 - Select a gadget, then click its target. Select a filed clue, then click a person to ask about it.
-- Press **Escape** to put away the selected tool or clue, **H** to reveal objects, and **Space** to finish or advance dialogue.
+- Press **H** or click the magnifying glass to show objects. Hover or use **←** and **→** to inspect one. Click or press **Enter** to investigate.
+- Press **Escape** to close the lens or put away the selected tool or clue. Press **Space** to finish or advance dialogue.
 - Open the evidence board with **B** to review exhibits, prepare a question, or save and return to the title.
 - Press **F** for full screen where supported. The music and master sound buttons have separate settings.
 - Use the on-screen hints whenever needed. There is no time limit.
@@ -49,7 +50,7 @@ python3 -m venv .venv
 python3 -m http.server 4174 --bind 127.0.0.1 --directory output/cloudflare-site
 ```
 
-Open <http://127.0.0.1:4174/> to review the staged site. The script fingerprints optimized PNG images, recompresses the reveal trailer, rewrites social sharing URLs, and rejects files above 25 MiB. Output is generated under `output/cloudflare-site/` and is ignored by Git.
+Open <http://127.0.0.1:4174/> to review the staged site. The script converts PNGs to fingerprinted WebP images, checks character transparency, recompresses the reveal trailer, rewrites social sharing URLs, and rejects files above 25 MiB. Output is generated under `output/cloudflare-site/` and is ignored by Git.
 
 For Cloudflare, `wrangler.jsonc` points at that staged directory. Run Wrangler separately using your own authenticated account after reviewing the build. Vercel or any static host can also serve the original entry files and `assets/`. The source HTML retains the existing preview's sharing URLs; update them for another host or use the build's `--origin` argument.
 
@@ -61,7 +62,7 @@ For Cloudflare, `wrangler.jsonc` points at that staged directory. Run Wrangler s
 | `marquee.css`, `casebook.js`, `casebook.css` | Title, interviews, evidence board, and newspaper |
 | `stage.js`, `stage.css`, `audio.js` | Character performance, room animation, music, and sound effects |
 | `first-case*` | First investigation and scanner puzzle |
-| `adventure*`, `field-kit.js` | Later document puzzles, evidence topics, and interactions |
+| `adventure*`, `field-kit.js`, `lens.js` | Later document puzzles, evidence topics, interactions, and magnified clues |
 | `walking*`, `walk-model.js`, `portraits.js` | Walking targets, movement, and character artwork |
 | `cutscenes.js`, `cutscenes.css`, `trailer.html` | Cinematics and reveal screening room |
 | `assets/` | 36 active media files and two retired title images |

@@ -708,14 +708,11 @@ function toggleMute() {
   if (!state.muted) playSfx("select");
 }
 
-function preloadScenes() {
-  const sources = new Set([
-    ASSETS.hq, ASSETS.nik, ASSETS.david,
-    "assets/nik-walk-sheet.png", "assets/david-walk-sheet.png", "assets/rest-npcs.png", "assets/daycare-npcs.png",
-    state.phase === "finale" ? FINALE.background : CASES[state.activeCaseIndex]?.background,
-    CASES[state.nextCaseIndex]?.background
-  ].filter(Boolean));
-  for (const src of sources) {
+// Start the next location while Timmy gives the briefing. A resumed
+// investigation can go straight to its own scene without fetching HQ.
+function preloadDestination(destination) {
+  const cast = destination.id === "daycare" ? "assets/daycare-npcs.png" : "assets/rest-npcs.png";
+  for (const src of [destination.background, cast]) {
     const img = new Image();
     img.src = src;
   }
@@ -1058,7 +1055,6 @@ function hideTransientUI() {
 }
 
 function enterGameShell() {
-  preloadScenes();
   els.titleScreen.classList.add("hidden");
   els.gameScreen.classList.remove("hidden");
   els.muteButton.dataset.tip = state.muted ? "Sound off" : "Sound on";
@@ -1161,6 +1157,7 @@ function getHQHotspots() {
       action: () => {
         playSfx("receiver");
         const nextCase = CASES[state.nextCaseIndex];
+        preloadDestination(nextCase || FINALE);
         if (nextCase) {
           showDialogue([
             { speaker: "Timmy", text: [
@@ -1315,7 +1312,7 @@ function renderHotspots(items, gags, sceneId) {
     button.type = "button";
     button.setAttribute("aria-label", name);
     button.dataset.itemId = item.id;
-    button.innerHTML = `<img src="${item.icon}" alt="" /><span>${name}</span>`;
+    button.innerHTML = `<span>${name}</span>`;
     button.addEventListener("click", (event) => {
       event.stopPropagation();
       if (typeof FieldKit !== "undefined" && FieldKit.useOnObject(item.id, name, event.detail > 1)) return;
@@ -1372,7 +1369,7 @@ function renderNPCs(people) {
     button.style.top = `${person.y}%`;
     button.type = "button";
     button.setAttribute("aria-label", `${person.name}${person.interviewed ? ", interview complete" : ""}`);
-    button.innerHTML = `<img src="${person.avatar}" alt="" /><span>${person.name}</span>${person.interviewed ? '<i aria-hidden="true">✓</i>' : ""}`;
+    button.innerHTML = `<div class="npc-shadow" aria-hidden="true"></div><span>${person.name}</span>${person.interviewed ? '<i aria-hidden="true">✓</i>' : ""}`;
     button.addEventListener("click", (event) => {
       event.stopPropagation();
       if (typeof FieldKit !== "undefined" && FieldKit.ask(person, event.detail > 1)) return;

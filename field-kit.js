@@ -2,6 +2,8 @@
 const FieldKit = (() => {
   const world=document.getElementById('sceneWorld'), status=document.getElementById('walkStatus');
   const cancelButton=document.getElementById('cancelFieldSelection');
+  const lens = createFieldLens(world, () => blocked() || WalkScene.moving ||
+    !els.caseTransition.classList.contains('hidden'), render);
   let topic=null, hover=null;
   const replies={
     daycare:{
@@ -110,12 +112,15 @@ const FieldKit = (() => {
     });
     const lead = getSceneLead();
     status.dataset.idleMessage = lead?.message || '';
-    if(WalkScene.moving || getActiveDialog())return;
     if (hover && !hover.isConnected) hover = null;
+    lens.inspect(hover);
+    if(WalkScene.moving || getActiveDialog())return;
     const target=hover?.getAttribute('aria-label')?.replace(/, (interview complete|observation logged)$/,'');
     if(FirstCase.choosingSubject)status.textContent=target && hover.classList.contains('hotspot') ? `Distract Ms. Shifty with ${target}` : "Pick something in the scene that Ms. Shifty loves to talk about.";
     else if(topic)status.textContent=target ? (hover.classList.contains('npc') ? `Ask ${target} about ${topic.name}` : `Compare ${topic.name} with ${target}`) : `${topic.name} · Ask a person or compare an object`;
     else if(device)status.textContent=target ? `Use ${device.name} on ${target}` : `${device.name} ready · click an object to use it`;
+    else if (lens.detail) status.textContent = lens.detail;
+    else if (lens.active && !target) status.textContent = 'Hover or use ← → to inspect · Enter to investigate';
     else if (lead && (!hover || hover.classList.contains('scene-lead'))) status.textContent = lead.message;
     else if(target)status.textContent=`${hover.classList.contains('npc')?'Talk to':'Investigate'} ${target}`;
     else status.textContent = status.dataset.idleMessage;
@@ -190,5 +195,5 @@ const FieldKit = (() => {
   for(const event of ['pointerout','focusout'])world.addEventListener(event,e=>{if(!e.relatedTarget?.closest?.('.hotspot,.npc')){hover=null;render();}});
   cancelButton.addEventListener('click',()=>{WalkScene.cancel();clear();});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!blocked()){WalkScene.cancel();clear();}});
-  return {render,clear,selectEvidence,useOnObject,ask,gag,speaker,reset(){clear();speaker(null);world.querySelectorAll('.scene-gag').forEach(el=>el.remove());}};
+  return {render,clear,selectEvidence,useOnObject,ask,gag,speaker,reset(){lens.close();clear();speaker(null);world.querySelectorAll('.scene-gag').forEach(el=>el.remove());}};
 })();

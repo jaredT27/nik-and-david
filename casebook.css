@@ -377,3 +377,74 @@ body:has(.dialogue-box:not(.hidden)) :is(.agent-dock,.inventory,.hud,.walk-tools
   .case-modal.celebrate {position:static;padding:0;background:none;print-color-adjust:exact;-webkit-print-color-adjust:exact}
   .celebrate .case-modal-panel {max-height:none;width:100%;overflow:visible;box-shadow:none;font-size:12pt;color:black}
 }
+
+/* A brass field lens samples the actual room art. The clear glass, rim and
+   glints never catch a pointer, even over a cluster of adjacent targets. */
+.scene-world.show-objects .hotspot-layer {z-index:105}
+.scene-world.show-objects .hotspot:not(.under-glass,.hinted) {
+  border-color:transparent; background:none; box-shadow:none;
+}
+.scene-world.show-objects .hotspot:not(.under-glass)::after {
+  content:""; display:block; position:absolute; pointer-events:none;
+  inset:50% auto auto 50%; transform:translate(-50%,-50%);
+  width:clamp(14px,1.45vw,28px); height:auto; aspect-ratio:1;
+  border:2px solid #1d2730; border-radius:50%;
+  background:radial-gradient(circle,#fff5b9 17%,#f8ac2c 21% 39%,#533416 42% 49%,#ffea9e 53%);
+  box-shadow:0 0 0 2px #fff4bead,0 0 14px 3px #ffb215aa,0 4px 6px #0a17297a;
+}
+.scene-world.show-objects .hotspot:is(.found,.observed):not(.under-glass,.marina-key)::after {
+  content:"✓";display:grid;place-items:center;background:#124942;color:#deffda;
+  font:900 clamp(10px,1vw,18px)/1 system-ui;box-shadow:0 0 0 2px #baffdfaa,0 2px 4px #1117;
+}
+.scene-world.show-objects .hotspot.under-glass {
+  border:2px solid #ffedaa;outline:2px solid #4a2c16;background:#ffe1931e;
+  box-shadow:0 0 17px 4px #ffbc4488;
+}
+.scene-world.show-objects .hotspot span,
+.scene-world:has(.under-glass) .npc.scene-lead span {opacity:0}
+#fieldLens {
+  pointer-events:none;position:absolute;z-index:110;width:16%;aspect-ratio:1;
+  transform:translate(-50%,-50%);filter:drop-shadow(0 4px 5px #0b18266b);
+}
+.lens-handle {
+  position:absolute;left:50%;top:44%;height:12%;width:79%;
+  transform-origin:left center;transform:rotate(var(--handle));
+  border:2px solid #20191a;border-radius:5px 30% 30% 5px;
+  background:linear-gradient(90deg,#feca64 65%,#976128 66% 68%,transparent 68% 90%,#f7b836 91% 93%,#63341e 94% 96%,#ffc757 97%),
+             linear-gradient(#6a3116,#cf7940 18%,#81381e 42%,#3d2021 85%,#a24a22);
+}
+.lens-glass {
+  position:absolute;inset:0;border-radius:50%;background-image:var(--scene-image);container-type:inline-size;
+  background-repeat:no-repeat;background-color:#473822;
+  box-shadow:inset 0 0 0 2px #19181e,inset 0 0 0 5px #ffc650,inset 0 0 0 7px #844625,
+    inset 0 0 0 9px #fff0aa,inset 0 0 0 11px #192531,inset 0 0 18px 13px #0a283986;
+}
+.lens-paper:not([hidden]) {
+  position:absolute;inset:15% 18% 16%;transform:rotate(-6deg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3cqi;
+  color:#252333;text-align:center;background:linear-gradient(110deg,#f8dfac,#fff7dd 35%,#faedc9);
+  border:1px solid #553522;box-shadow:0 .3em .35em #190f0ca3;
+  font:900 9.2cqi/1.04 Georgia,serif;padding:3cqi;
+}
+.lens-paper small {font:700 6.7cqi/1.1 "Courier New",monospace;border-bottom:1px dashed #865b38;padding-bottom:2cqi}
+.lens-paper em {
+  font:900 8.9cqi/1 "Courier New",monospace;color:#a32d1c;
+  border:1px solid;padding:1.6cqi;transform:rotate(4deg);letter-spacing:-.06em
+}
+.lens-glass::after {content:"";position:absolute;inset:7%;border-radius:50%;
+  background:radial-gradient(ellipse at 26% 11%,#fff8 0%,transparent 31%),
+    linear-gradient(133deg,transparent 15%,#fff4 16% 19%,transparent 20% 22%,#fff2 23% 25%,transparent 26%);
+}
+.lens-label {position:absolute;left:50%;bottom:-6%;transform:translateX(-50%);
+  width:max-content;max-width:128%;border:2px solid #1d1719;border-radius:6px;
+  background:#ffda79;color:#231a16;box-shadow:0 3px #1a1620;
+  padding:.35em .73em;text-align:center;font:900 clamp(12px,1.18vw,22px)/1.15 "Trebuchet MS",sans-serif;
+}
+@media (prefers-reduced-motion:no-preference) {
+  #fieldLens {animation:focus-lens .16s ease-out}
+  @keyframes focus-lens {from {opacity:.25;scale:.95}}
+}
+@media (max-width:740px) {
+  .lens-glass {box-shadow:inset 0 0 0 1px #19181e,inset 0 0 0 4px #ffc650,inset 0 0 0 5px #192531}
+  .lens-label {font-size:10px;max-width:130%;padding:.3em;overflow-wrap:anywhere}
+}

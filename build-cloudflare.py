@@ -20,7 +20,7 @@ ENTRY_FILES = (
     "game.css", "desktop.css", "first-case.css", "walking.css", "adventure.css", "cutscenes.css",
     "marquee.css", "stage.css", "casebook.css", "stage.js", "casebook.js", "audio.js",
     "game.js", "portraits.js", "first-case-model.js", "first-case.js", "walk-model.js", "walking-scenes.js",
-    "walking.js", "adventure-model.js", "adventure.js", "cutscenes.js", "field-kit.js",
+    "walking.js", "adventure-model.js", "adventure.js", "cutscenes.js", "lens.js", "field-kit.js",
 )
 ASSET = re.compile(r"\bassets/[a-zA-Z0-9_.-]+\.(?:jpg|png|svg|mp4)")
 ORIGINAL_ORIGIN = "https://nik-david-share-preview.vercel.app"
@@ -33,7 +33,15 @@ def stage_asset(asset, target):
     if source.suffix == ".png":
         with Image.open(source) as image:
             encoded = BytesIO()
-            image.save(encoded, format="WEBP", quality=88, method=5, lossless=image.mode == "RGBA")
+            # The character atlases are painted illustrations. Compress their
+            # colour channels but preserve every edge of each transparent cel.
+            sprite = image.mode == "RGBA"
+            image.save(encoded, format="WEBP", quality=96 if sprite else 88,
+                       alpha_quality=100, method=5)
+            if sprite:
+                with Image.open(BytesIO(encoded.getvalue())) as check:
+                    if check.getchannel("A").tobytes() != image.getchannel("A").tobytes():
+                        raise ValueError(f"Transparency changed in {asset}")
         data = encoded.getvalue()
         fingerprint = hashlib.sha256(data).hexdigest()[:12]
         public_path = f"assets/optimized/{source.stem}.{fingerprint}.webp"

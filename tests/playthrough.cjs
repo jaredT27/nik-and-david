@@ -31,8 +31,13 @@ async function play(page) {
   };
   async function talk() {
     await visible('#dialogueBox');
-    for (let n=0; n<40 && await page.isVisible('#dialogueBox'); n++) await click('#dialogueNext');
-    assert.equal(await page.isVisible('#dialogueBox'), false, 'Dialogue did not finish');
+    // A new room can open its own dialogue immediately after the call.
+    // Use one visibility check so we don't confuse the two exchanges.
+    for (let n=0; n<=40; n++) {
+      if (!await page.isVisible('#dialogueBox')) return;
+      assert.ok(n<40, 'Dialogue did not finish');
+      await click('#dialogueNext');
+    }
   }
   async function hotline(id) {
     await inspect('hotline');
@@ -84,6 +89,21 @@ async function play(page) {
   await scene('hq');
   await capture('hq');
   await hotline('daycare');
+  // Looking at objects is free. The note still needs a witness interview.
+  const key = name => page.keyboard.press(name);
+  const props = page.locator('.hotspot[data-item-id]');
+  const seen = new Set();
+  await key('h');
+  for (let i=0,n=await props.count(); i<n; i++) {
+    await key('ArrowRight');
+    await visible('#fieldLens');
+    seen.add(await page.locator('.under-glass').getAttribute('data-item-id'));
+  }
+  assert.equal(seen.size,await props.count());
+  assert.ok(!seen.has('note') && seen.has('receipts'));
+  await key('Escape');
+  assert.equal(await page.isVisible('#fieldLens'),false);
+  assert.match(await page.innerText('#currentCount'),/^0\/5/);
   await click('#boardButton');
   await click('[data-mug="witness"]');
   await visible('#interviewOther');
@@ -91,7 +111,16 @@ async function play(page) {
   await click('#interviewOther');
   await talk();
   await click('#agentDavid');
-  await inspect('receipts');
+  await visible('[data-item-id="note"]');
+  await key('h');
+  await page.locator('[data-item-id="receipts"]').hover();
+  await visible('#fieldLens .lens-paper');
+  assert.match(await page.innerText('.lens-paper'),/4,800/);
+  assert.match(await page.innerText('#walkStatus'),/Enter to investigate/);
+  await capture('lens');
+  await key('Enter');
+  await visible('#invoiceInspect');
+  assert.equal(await page.isVisible('#fieldLens'),false);
   await click('#invoiceInspect');
   await click('#invoiceNext');
   await inspect('gag-sedan');
@@ -103,6 +132,11 @@ async function play(page) {
   await page.reload();
   await click('#continueButton');
   await scene('daycare');
+  await click('#revealObjects');
+  await page.locator('[data-item-id="receipts"]').hover();
+  await visible('#fieldLens .lens-paper');
+  assert.match(await page.innerText('.lens-paper'),/Lobster/);
+  await key('Escape');
   await scan('receipts');
   await click('[data-filter="uv"]');
   await click('#inkVendor');

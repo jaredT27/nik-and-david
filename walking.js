@@ -4,7 +4,6 @@ const WalkScene = (() => {
   const layer = document.getElementById('actorLayer');
   const status = document.getElementById('walkStatus');
   const marker = document.getElementById('walkMarker');
-  const reveal = document.getElementById('revealObjects');
   const art = typeof StageArt !== 'undefined' ? StageArt : null;
   // Each entrance composes a conversation around the room's focal prop.
   const entrances = {
@@ -265,12 +264,8 @@ const WalkScene = (() => {
     if (y < 70) return;
     travel(WalkModel.ground(x,y),'the floor',null,event.detail>1);
   });
-  reveal.addEventListener('click', () => {
-    const on = !world.classList.contains('show-objects'); world.classList.toggle('show-objects',on); reveal.setAttribute('aria-pressed',String(on));
-  });
   document.addEventListener('keydown',event => {
     if (blocked() || event.metaKey || event.ctrlKey || event.altKey) return;
-    if (event.key.toLowerCase() === 'h') reveal.click();
     if (event.key === 'Escape') cancel();
   });
   document.addEventListener('visibilitychange',() => { if (document.hidden) cancel(); });
