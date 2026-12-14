@@ -1,0 +1,54 @@
+# Nick & David playtest notes
+
+December 14, 2026 · [Play on desktop](https://nik-david.jared-4be.workers.dev/) · [Reveal trailer](https://nik-david.jared-4be.workers.dev/trailer)
+
+## How we tested
+
+We adapted the comparison method from the [Claude of Duty prompt](https://github.com/mshumer/Claude-of-Duty/blob/main/prompt.md) and [The Gauntlet Loop](https://somethingbig.ai/gauntlet-loop). Three specialist Codex sessions worked on staging, investigation mechanics and audio. The integration pass covered the title, interviews, evidence board, newspaper, saves, release builds and browser testing.
+
+Seventeen fresh review sessions compared scenes and interactions. Each reviewer received only the assigned A/B captures, with source labels removed and order randomized. The reviewers could still recognize characters, titles and art styles. Builders played the game in the browser. Reviewers saw stills or short silent clips, so they could judge visible action but had no direct evidence about input feel or sound.
+
+For references we used public trailer footage from [Duck Detective](https://store.steampowered.com/app/2637990/Duck_Detective_The_Secret_Salami/), [Tangle Tower](https://store.steampowered.com/app/359510/Tangle_Tower/) and [Sam & Max Save the World](https://store.steampowered.com/app/1440440/Sam__Max_Save_the_World/). The game ships only its own media. Comparisons interrupted by a black frame, logo cut or inaccessible puzzle state were discarded.
+
+## What changed after review
+
+The original office, exploration scene, interview and board lost all four initial comparisons. These are the later results for specific samples. Repeated rounds with the same references do not establish a quality multiplier or a whole-game ranking.
+
+| Sample | Change | Later judgment |
+| --- | --- | --- |
+| Opening | The corrected title frames a $4,800 receipt. David's double take lands the joke. | Won against the Duck Detective title frame around 56 seconds. The reference was a splash screen. |
+| Office | Phone movement, shafts of light and character poses point toward the first action. | Won against the office shot in Sam & Max around 5.5 seconds. |
+| First exterior | The detectives stand farther apart, leaving the desk in view. | The cross-check went to Duck Detective. The new layout won the rematch against its kitchen at 15.7 seconds. |
+| Interview | An enlarged speaking character and a speech bubble frame two questions. | Won against a Tangle Tower dialogue shot at 23.3 seconds. The reference showed a spoken line. |
+| Evidence board | Larger portraits start interviews. Captioned exhibits lead to questions, and a complete file leads to a confrontation. | The first redesign split opinions. The revised file won narrowly against the Duck Detective suspect directory at 25.5 seconds. The two screens serve different purposes. |
+| Investigation | Two UV marks, paired ledger entries, signature registration and a nine-dial transfer trace give each investigation different work. | The revised puzzle screens won individual comparisons for clarity. The reference puzzle rules and stages of completion differed. |
+| Receipt pickup | The camera follows David. His feet, shoulders and eyes turn in sequence. Ms. Shifty reaches out as he discovers the price. | Sam & Max won the 2.2-second animation comparison at 7 seconds for weight, staging and appeal. Nick & David won intent and reactions. Nick & David also won a separate 1.5-second gameplay comparison against Duck Detective at 61.06 seconds. The latter reviewer used the filmstrip to check the opening after a decoding issue. |
+
+## Seven public releases
+
+1. Corrected Nick's name, rebuilt the menu and updated the trailer.
+2. Added motion to the locations and introduced the UV investigation.
+3. Reworked the evidence board, field puzzles and confrontation screens.
+4. Added branching interviews, the switchboard and the original score.
+5. Added the newspaper, save and return, and reactions to the receipt.
+6. Brought the camera closer and animated the paper from desk to hand.
+7. Made portraits and the final lead actionable, labeled the evidence, and refined the turn and double take.
+
+The existing address, asset paths and browser storage keys retain their original technical identifiers so old links and saves keep working. The seventh public revision was `ef5d574dc2a8`. All 25 entry files and 34 media files matched the staged build byte for byte. The trailer contains 1,080 frames at 30 fps and keeps its original audio stream.
+
+## Title artwork follow-up
+
+The menu now revisits the original coastal illustration with the corrected NICK lettering. Separate landscape and portrait compositions keep the controls below the subtitle. The opening comparison above evaluated the earlier office design. The trailer now closes on the coastal title, with the same soundtrack and runtime.
+
+## Reproduce the checks
+
+Run `npm test` for the 54 dependency-free tests. For the separate browser walkthrough, start the server in the [README](../README.md) and use an environment with Playwright and its browser binaries installed.
+
+```sh
+node tests/playthrough.cjs
+BROWSER=webkit node tests/playthrough.cjs
+```
+
+Pass a site URL as the first argument to test the public build. Use `CHANNEL=chrome` for installed Chrome. The script starts a clean browser session, follows the UI through every case, reloads mid-scan, collects 18 clues, opens every confrontation through the board, checks the newspaper and returns to the title. It skips the movies and requests reduced motion. Screenshots are written under `output/playwright/`.
+
+We also checked normal-motion recordings, all seven alternate interviews, all 18 evidence captions, 265 target centers across five desktop sizes, independent music and mute settings, blocked audio and storage, and a one-page A4 print. These were separate checks. Long-session play balance and subjective audio quality still need player feedback.

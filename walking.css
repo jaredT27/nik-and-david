@@ -23,7 +23,7 @@
 .walkable .npc:hover,.walkable .npc:focus-visible { transform:translate(-50%,-94%); filter:drop-shadow(0 0 5px #ffe497); }
 .walkable .npc span { bottom:100%; font-size:12px; }
 .walkable .npc i { right:25%; bottom:5%; top:auto; }
-.shifty-distracted .walkable .npc-owner { left:85% !important; top:72% !important; animation:none; }
+.shifty-distracted .walkable .npc-owner { left:var(--sedan-x) !important; top:var(--sedan-y) !important; animation:none; }
 .shifty-distracted .walkable .npc-owner::after { font-size:10px; width:105px; right:0; bottom:95%; }
 .walkable .walk-marker:not([hidden]) { display:block; position:absolute; width:4%; height:2%; border:2px solid #fff3b5; border-radius:50%; transform:translate(-50%,-50%); z-index:3; pointer-events:none; box-shadow:0 0 12px #ffe07e80; }
 .adventure-active .walk-tools { display:flex; position:absolute; bottom:16px; left:18px; right:18px; gap:14px; align-items:center; justify-content:space-between; color:#b7c6d0; font-size:12px; }

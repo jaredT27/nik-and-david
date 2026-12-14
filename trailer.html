@@ -2,12 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Nik & David: The Fraud Legacy — Reveal Trailer</title>
-  <meta name="description" content="Imaginary children. Very real money. Watch the reveal for Nik & David: The Fraud Legacy, then play the desktop preview.">
-  <meta property="og:type" content="website"><meta property="og:title" content="Nik & David: The Fraud Legacy — Reveal Trailer">
-  <meta property="og:description" content="Two investigators. One paper trail. Watch the 36-second reveal and play the desktop preview.">
+  <title>Nick & David: The Fraud Legacy — Reveal Trailer</title>
+  <meta name="description" content="Imaginary children. Very real money. Watch the reveal for Nick & David: The Fraud Legacy, then play the game.">
+  <meta property="og:type" content="website"><meta property="og:title" content="Nick & David: The Fraud Legacy — Reveal Trailer">
+  <meta property="og:description" content="Two investigators. One paper trail. Watch the 36-second reveal and play the game.">
   <meta property="og:url" content="https://nik-david-share-preview.vercel.app/trailer">
-  <meta property="og:image" content="https://nik-david-share-preview.vercel.app/assets/reveal-poster.jpg?v=title-art">
+  <meta property="og:image" content="https://nik-david-share-preview.vercel.app/assets/reveal-poster.jpg?v=coast1">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:,">
   <style>
@@ -17,12 +17,38 @@
 <body><main>
   <a href="/">← The game</a>
   <div class="eyebrow" style="margin-top:28px">REVEAL TRAILER · 36 SECONDS</div>
-  <h1>Nik & David: The Fraud Legacy</h1>
+  <h1>Nick & David: The Fraud Legacy</h1>
   <p>Imaginary children. Very real money. Two investigators follow a paper trail through three suspicious businesses—and one very expensive secret lair.</p>
-  <video controls playsinline preload="metadata" poster="assets/reveal-poster.jpg?v=title-art" aria-label="Nik and David reveal trailer">
-    <source src="assets/nik-david-reveal.mp4?v=title-art" type="video/mp4">
-    Your browser cannot play this video. <a href="assets/nik-david-reveal.mp4">Download the trailer.</a>
+  <video controls playsinline preload="metadata" poster="assets/reveal-poster.jpg?v=coast1" aria-label="Nick and David reveal trailer">
+    <source src="assets/nik-david-reveal.mp4?v=coast1" type="video/mp4">
+    Your browser cannot play this video. <a href="assets/nik-david-reveal.mp4?v=coast1">Download the trailer.</a>
   </video>
-  <div class="actions"><a class="button primary" href="/">Play the desktop preview →</a><a class="button" href="assets/nik-david-reveal.mp4" download="Nik-and-David-Reveal-Trailer.mp4">Download trailer · 1080p</a></div>
+  <div class="actions"><a class="button primary" href="/">Play the game →</a><a class="button" href="assets/nik-david-reveal.mp4?v=coast1" download="Nick-and-David-Reveal-Trailer.mp4">Download trailer · 1080p</a></div>
   <p class="small">A short point-and-click comedy mystery. Mouse and keyboard recommended. The trailer’s story is readable with sound off; turn sound on for the score and effects.</p>
-</main></body></html>
+</main>
+<script>
+  // Some static hosts reply to a byte-range request with the entire MP4.
+  // When the browser reports a zero-length seek window, let it seek locally.
+  const trailer = document.querySelector('video');
+  async function enableSeeking() {
+    if (!Number.isFinite(trailer.duration) || !trailer.duration ||
+        (trailer.seekable.length && trailer.seekable.end(0) > 0)) return;
+    const response = await fetch(trailer.currentSrc);
+    if (response.status !== 200) return;
+    const movie = await response.blob();
+    if (!movie.size || (trailer.seekable.length && trailer.seekable.end(0) > 0)) return;
+    const playing = !trailer.paused;
+    const time = trailer.currentTime;
+    const speed = trailer.playbackRate;
+    trailer.addEventListener('loadedmetadata', () => {
+      trailer.currentTime = time;
+      trailer.playbackRate = speed;
+      if (playing) trailer.play().catch(() => {});
+    }, {once:true});
+    trailer.src = URL.createObjectURL(movie);
+  }
+  // Retain the native player and download link if the second request fails.
+  if (trailer.readyState >= 1) enableSeeking().catch(() => {});
+  else trailer.addEventListener('loadedmetadata', () => enableSeeking().catch(() => {}), {once:true});
+</script>
+</body></html>

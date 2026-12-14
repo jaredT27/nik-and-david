@@ -1,8 +1,10 @@
-# Nik & David: The Fraud Legacy
+# Nick & David: The Fraud Legacy
 
 A short point-and-click comedy mystery about suspicious paperwork. Explore five locations, interview witnesses, collect evidence, solve document puzzles, and confront the people behind three fake businesses.
 
-The game runs as a static website: plain HTML, CSS, and JavaScript, with local image and video assets. It has no server, database, third-party runtime packages, remote fonts, analytics, or API credentials. Saves and sound preferences stay in the browser's local storage.
+[Play the desktop game](https://nik-david.jared-4be.workers.dev/) or [watch the reveal](https://nik-david.jared-4be.workers.dev/trailer).
+
+The game uses plain HTML, CSS, and JavaScript with local media. The browser synthesizes the music and sound effects as you play. Saves, partial puzzles, best results, and audio preferences stay in local storage.
 
 ## Play locally
 
@@ -17,12 +19,14 @@ Open <http://127.0.0.1:4173/>. Use a current browser; the layout is best on desk
 ## Controls
 
 - Click a person or object to walk over and interact.
-- Press **1** for Nik's conversations or **2** for David's gadgets.
+- Press **1** for Nick's conversations or **2** for David's gadgets.
 - Select a gadget, then click its target. Select a filed clue, then click a person to ask about it.
 - Press **Escape** to put away the selected tool or clue, **H** to reveal objects, and **Space** to finish or advance dialogue.
+- Open the evidence board with **B** to review exhibits, prepare a question, or save and return to the title.
+- Press **F** for full screen where supported. The music and master sound buttons have separate settings.
 - Use the on-screen hints whenever needed. There is no time limit.
 
-The title screen includes **Continue Case**, **New Case**, **Case Notes**, and the reveal trailer. Continue appears after a save exists. Cutscenes support captions, pause, skip, replay, and reduced motion.
+The title screen includes **New Case**, **Case Notes**, and the reveal trailer. **Continue** appears after a save exists. Cutscenes support captions, pause, skip, replay, and reduced motion. After the final confrontation you can print your edition of *The Hotline Herald*.
 
 ## Tests
 
@@ -32,7 +36,7 @@ Install Node.js 20 or newer. No npm dependencies are required:
 npm test
 ```
 
-Or run `node --test tests/*.test.cjs` directly. The 39 tests cover puzzle prerequisites, document connections, save migration, walking cancellation, confrontation sequencing, cutscene behavior, and local asset references.
+Or run `node --test tests/*.test.cjs` directly. The tests cover puzzle logic, save migration, walking and cancellation, confrontation sequencing, cutscenes, audio, and local asset references. See the [playtest notes](docs/GAUNTLET.md) for browser coverage and comparison results.
 
 ## Optional optimized build
 
@@ -54,17 +58,19 @@ For Cloudflare, `wrangler.jsonc` points at that staged directory. Run Wrangler s
 | Files | Purpose |
 | --- | --- |
 | `index.html`, `game.js`, `game.css`, `desktop.css` | Main interface, story, inventory, dialogue, saves, and layout |
+| `marquee.css`, `casebook.js`, `casebook.css` | Title, interviews, evidence board, and newspaper |
+| `stage.js`, `stage.css`, `audio.js` | Character performance, room animation, music, and sound effects |
 | `first-case*` | First investigation and scanner puzzle |
 | `adventure*`, `field-kit.js` | Later document puzzles, evidence topics, and interactions |
 | `walking*`, `walk-model.js`, `portraits.js` | Walking targets, movement, and character artwork |
 | `cutscenes.js`, `cutscenes.css`, `trailer.html` | Cinematics and reveal screening room |
-| `assets/` | The 36 referenced game and trailer assets |
+| `assets/` | 36 active media files and two retired title images |
 | `tests/` | Dependency-free Node test suite |
 
 ## License and publication status
 
 Source code and documentation are licensed under [MIT](LICENSE). **Artwork, video, and embedded audio are excluded from that license**; see [ASSET_LICENSE.md](ASSET_LICENSE.md).
 
-The owner confirmed ownership of and permission to publish all included artwork, videos, and embedded audio on November 17, 2026. The assets are included so the game remains playable; they retain their copyright and have no separate open-content license. The [asset ledger](docs/ASSET_PROVENANCE.csv) records the 36 included files, their hashes, and the owner's publication permission. See [the release review](docs/OPEN_SOURCE_REVIEW.md) for the checks performed before publication.
+The owner confirmed ownership of and permission to publish the original artwork, videos, and embedded audio on November 17, 2026. The assets are included so the game remains playable; they retain their copyright and have no separate open-content license. The [asset ledger](docs/ASSET_PROVENANCE.csv) records the 38 included files, their hashes and the provenance of the new landscape and portrait title art. See [the release review](docs/OPEN_SOURCE_REVIEW.md) for the checks performed before publication.
 
 The cleanup preserved the complete original folder in a separate private archive. See [cleanup notes](docs/CLEANUP.md).

@@ -4,7 +4,7 @@ The MIT license in `LICENSE` applies only to source code and documentation. The 
 
 Copyright (c) 2026 Jared Theaman. All rights reserved for media except as separately permitted by the copyright holder.
 
-On November 17, 2026, the owner confirmed ownership of and permission to publicly publish the game's artwork, videos, and embedded audio. All 36 referenced assets are included in this repository with that permission so the game remains playable. Their hashes and usage appear in [docs/ASSET_PROVENANCE.csv](docs/ASSET_PROVENANCE.csv), with publication permission marked **owner-confirmed**.
+On November 17, 2026, the owner confirmed ownership of and permission to publicly publish the game's artwork, videos, and embedded audio. The [asset ledger](docs/ASSET_PROVENANCE.csv) records all 38 media files, including the landscape and portrait adaptations of the original title, the revised trailer and the updated previews. The public game uses 36 files. Two old title images remain in the source archive.
 
 The ownership confirmation permits this public repository release; it does not apply the source-code MIT license to media or create a separate open-content license. Obtain additional media reuse, modification, or redistribution permissions from the copyright holder. This notice does not restrict rights provided by applicable law or GitHub's platform terms.
 

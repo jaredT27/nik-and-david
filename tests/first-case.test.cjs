@@ -49,7 +49,7 @@ function gameContext() {
     }, addEventListener() {}
   };
   const context = vm.createContext({
-    document, console, FirstCaseModel: model,
+    document, console, FirstCaseModel: model, AdventureModel: require('../adventure-model.js'),
     window: { matchMedia: () => ({ matches: true }), addEventListener() {}, localStorage: { getItem: () => null } }
   });
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../game.js'), 'utf8') + '\nthis.api = { state, serializeSave, sanitizeSave, applySave };', context);
@@ -78,4 +78,25 @@ test('Real legacy saves without puzzle state retain existing receipt progress', 
   const saved = sanitizeSave(raw);
   assert.equal(saved.firstCase.restored, true);
   assert.equal(saved.collected.daycare.has('receipts'), true);
+});
+
+test('Saving and continuing keeps partial work at each bench without accepting invented evidence', () => {
+  const { state, serializeSave, sanitizeSave, applySave } = gameContext();
+  state.phase = 'case';
+  state.activeCaseIndex = 0;
+  state.interviews.daycare.witness = true;
+  state.firstCase = { agent:'david', inspected:true, distracted:true, ink:['item'] };
+  const labs = { charity:['boat-vendor'], seniors:{x:1,y:-2}, finale:[0,1,3,2,0,2,1,0,1] };
+  state.labs = labs;
+  const raw = JSON.parse(JSON.stringify(serializeSave()));
+  raw.labs.charity.push('invented');
+  raw.collected.daycare = ['invented'];
+  state.labs = {};
+  applySave(sanitizeSave(raw));
+  assert.deepEqual(state.labs, labs);
+  assert.deepEqual(state.firstCase.ink, ['item']);
+  assert.equal(state.firstCase.restored, false);
+  assert.equal(state.collected.daycare.size, 0);
+  delete raw.labs;
+  assert.deepEqual(sanitizeSave(raw).labs, {});
 });

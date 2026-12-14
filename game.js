@@ -1,6 +1,5 @@
 const ASSETS = {
   hq: "assets/hq-walkable.png",
-  title: "assets/title.jpg",
   nik: "assets/nik-correct.png",
   david: "assets/david-correct.png",
   timmy: "assets/npc_timmy_trainee.jpg",
@@ -33,7 +32,7 @@ const CASES = [
       y: 58,
       lines: [
         { speaker: "Ms. Shifty", text: "We're closed. The kids are on a permanent field trip.", avatar: ASSETS.shifty },
-        { speaker: "Nik", text: "Why is the playground still wrapped in plastic?", avatar: ASSETS.nik },
+        { speaker: "Nick", text: "Why is the playground still wrapped in plastic?", avatar: ASSETS.nik },
         { speaker: "Ms. Shifty", text: "We are preserving childhood. Very delicate business.", avatar: ASSETS.shifty }
       ]
     },
@@ -44,11 +43,11 @@ const CASES = [
       y: 58,
       lines: [
         { speaker: "Mrs. Busybody", text: "Leave them alone. I see cars here all the time.", avatar: ASSETS.busybody },
-        { speaker: "Nik", text: "Have you seen any children?", avatar: ASSETS.nik },
+        { speaker: "Nick", text: "Have you seen any children?", avatar: ASSETS.nik },
         { speaker: "Mrs. Busybody", text: "Well, no. But cars are basically children if you worry about parking enough.", avatar: ASSETS.busybody },
         { speaker: "Mrs. Busybody", text: "Though she does scribble little notes near the cubbies. Very secretive scribbles.", avatar: ASSETS.busybody },
         { speaker: "Mrs. Busybody", text: "And she paints over receipts! I saw the old writing glow under a purple party light. Ultraviolet, my nephew calls it.", avatar: ASSETS.busybody },
-        { speaker: "Nik", text: "Anything else she loves besides creative accounting?", avatar: ASSETS.nik },
+        { speaker: "Nick", text: "Anything else she loves besides creative accounting?", avatar: ASSETS.nik },
         { speaker: "Mrs. Busybody", text: "That sedan. Ask about the leather seats and she’ll talk until the warranty expires.", avatar: ASSETS.busybody }
       ]
     },
@@ -59,7 +58,7 @@ const CASES = [
         x: 33,
         y: 66,
         lines: [
-          { speaker: "Nik", text: "These juice boxes expired two years ago.", avatar: ASSETS.nik },
+          { speaker: "Nick", text: "These juice boxes expired two years ago.", avatar: ASSETS.nik },
           { speaker: "David", text: "The fruit was never punched.", avatar: ASSETS.david }
         ]
       },
@@ -70,7 +69,7 @@ const CASES = [
         y: 82,
         lines: [
           { speaker: "David", text: "A daycare sedan with heated seats and a champagne cooler.", avatar: ASSETS.david },
-          { speaker: "Nik", text: "For the imaginary carpool.", avatar: ASSETS.nik }
+          { speaker: "Nick", text: "For the imaginary carpool.", avatar: ASSETS.nik }
         ]
       },
       {
@@ -79,7 +78,7 @@ const CASES = [
         x: 10,
         y: 40,
         lines: [
-          { speaker: "Nik", text: "A full box of crayons. Every tip is perfect.", avatar: ASSETS.nik },
+          { speaker: "Nick", text: "A full box of crayons. Every tip is perfect.", avatar: ASSETS.nik },
           { speaker: "David", text: "Not one has been eaten. Statistically impossible around real toddlers.", avatar: ASSETS.david }
         ]
       }
@@ -148,10 +147,10 @@ const CASES = [
       }
     ],
     confront: [
-      { speaker: "Nik", text: "Every signature is the same handwriting.", avatar: ASSETS.nik },
+      { speaker: "Nick", text: "Every signature is the same handwriting.", avatar: ASSETS.nik },
       { speaker: "David", text: "And one of them says Kid McChildface.", avatar: ASSETS.david },
       { speaker: "Ms. Shifty", text: "That's a common name.", avatar: ASSETS.shifty },
-      { speaker: "Nik", text: "You're claiming $500,000 for kids who do not exist.", avatar: ASSETS.nik },
+      { speaker: "Nick", text: "You're claiming $500,000 for kids who do not exist.", avatar: ASSETS.nik },
       { speaker: "David", text: "Fraud busted.", avatar: ASSETS.david }
     ],
     bust: "$500,000 in phantom daycare claims recovered. The playground is finally free to be a playground."
@@ -163,7 +162,7 @@ const CASES = [
     background: "assets/charity-walkable.png",
     subtitle: "A charity claims two hundred rescue dogs, but the kennels are empty and the cars are not humble.",
     arrival: [
-      { speaker: "Nik", text: "Claims to rescue 200 dogs. I don't hear barking.", avatar: ASSETS.nik },
+      { speaker: "Nick", text: "Claims to rescue 200 dogs. I don't hear barking.", avatar: ASSETS.nik },
       { speaker: "David", text: "And those are fancy cars for a charity. Very polished for a place with no dog hair.", avatar: ASSETS.david }
     ],
     owner: {
@@ -173,7 +172,7 @@ const CASES = [
       y: 58,
       lines: [
         { speaker: "Chad", text: "The dogs are in the way, way back. Invisible service dogs.", avatar: ASSETS.chad },
-        { speaker: "Nik", text: "Your expense report says 'bought myself a boat.'", avatar: ASSETS.nik },
+        { speaker: "Nick", text: "Your expense report says 'bought myself a boat.'", avatar: ASSETS.nik },
         { speaker: "Chad", text: "Dog boat. For dog reasons. Very advanced charity work.", avatar: ASSETS.chad }
       ]
     },
@@ -196,7 +195,7 @@ const CASES = [
         x: 45,
         y: 80,
         lines: [
-          { speaker: "Nik", text: "The donation jar is full.", avatar: ASSETS.nik },
+          { speaker: "Nick", text: "The donation jar is full.", avatar: ASSETS.nik },
           { speaker: "David", text: "Of receipts. For the jar.", avatar: ASSETS.david }
         ]
       },
@@ -207,7 +206,7 @@ const CASES = [
         y: 62,
         lines: [
           { speaker: "David", text: "This toy just made the first squeak of its life.", avatar: ASSETS.david },
-          { speaker: "Nik", text: "Brand new. Like everything here except the excuses.", avatar: ASSETS.nik }
+          { speaker: "Nick", text: "Brand new. Like everything here except the excuses.", avatar: ASSETS.nik }
         ]
       },
       {
@@ -216,7 +215,7 @@ const CASES = [
         x: 91,
         y: 24,
         lines: [
-          { speaker: "Nik", text: "'Best Charity of the Year' award.", avatar: ASSETS.nik },
+          { speaker: "Nick", text: "'Best Charity of the Year' award.", avatar: ASSETS.nik },
           { speaker: "David", text: "Issued by themselves. To themselves. Framed by themselves.", avatar: ASSETS.david }
         ]
       }
@@ -284,10 +283,10 @@ const CASES = [
       }
     ],
     confront: [
-      { speaker: "Nik", text: "$2 million in donations. No dogs.", avatar: ASSETS.nik },
+      { speaker: "Nick", text: "$2 million in donations. No dogs.", avatar: ASSETS.nik },
       { speaker: "David", text: "Your rescue photos are stock images.", avatar: ASSETS.david },
       { speaker: "Chad", text: "Invisible service dogs are camera shy.", avatar: ASSETS.chad },
-      { speaker: "Nik", text: "The boat receipt says otherwise.", avatar: ASSETS.nik },
+      { speaker: "Nick", text: "The boat receipt says otherwise.", avatar: ASSETS.nik },
       { speaker: "David", text: "Fraud busted.", avatar: ASSETS.david }
     ],
     bust: "$2 million in fake rescue donations flagged. The imaginary dogs will receive imaginary treats."
@@ -299,7 +298,7 @@ const CASES = [
     background: "assets/seniors-walkable.png",
     subtitle: "Daily meal bills keep climbing, but the kitchen looks retired from cooking.",
     arrival: [
-      { speaker: "Nik", text: "Bills Medicare for 100 daily meals.", avatar: ASSETS.nik },
+      { speaker: "Nick", text: "Bills Medicare for 100 daily meals.", avatar: ASSETS.nik },
       { speaker: "David", text: "Kitchen has cobwebs. Even the microwave looks bored.", avatar: ASSETS.david }
     ],
     owner: {
@@ -309,7 +308,7 @@ const CASES = [
       y: 52,
       lines: [
         { speaker: "Slick Rick", text: "Want some hard candy? Seniors are napping. All of them.", avatar: ASSETS.rick },
-        { speaker: "Nik", text: "The bingo banner is three years old.", avatar: ASSETS.nik },
+        { speaker: "Nick", text: "The bingo banner is three years old.", avatar: ASSETS.nik },
         { speaker: "Slick Rick", text: "Every night is bingo night. In spirit.", avatar: ASSETS.rick }
       ]
     },
@@ -332,7 +331,7 @@ const CASES = [
         x: 33,
         y: 62,
         lines: [
-          { speaker: "Nik", text: "The bingo cage is rusted shut.", avatar: ASSETS.nik },
+          { speaker: "Nick", text: "The bingo cage is rusted shut.", avatar: ASSETS.nik },
           { speaker: "David", text: "B-4 anyone noticed, apparently.", avatar: ASSETS.david }
         ]
       },
@@ -343,7 +342,7 @@ const CASES = [
         y: 72,
         lines: [
           { speaker: "David", text: "The hard candy has fused into one mega-candy.", avatar: ASSETS.david },
-          { speaker: "Nik", text: "Carbon dating might help.", avatar: ASSETS.nik }
+          { speaker: "Nick", text: "Carbon dating might help.", avatar: ASSETS.nik }
         ]
       },
       {
@@ -352,7 +351,7 @@ const CASES = [
         x: 8,
         y: 28,
         lines: [
-          { speaker: "Nik", text: "A player piano with no player.", avatar: ASSETS.nik },
+          { speaker: "Nick", text: "A player piano with no player.", avatar: ASSETS.nik },
           { speaker: "David", text: "Like everything else in this building.", avatar: ASSETS.david }
         ]
       }
@@ -420,10 +419,10 @@ const CASES = [
       }
     ],
     confront: [
-      { speaker: "Nik", text: "Your attendance logs have TV characters.", avatar: ASSETS.nik },
+      { speaker: "Nick", text: "Your attendance logs have TV characters.", avatar: ASSETS.nik },
       { speaker: "David", text: "Blanche Devereaux. Dorothy Zbornak. Rose Nylund.", avatar: ASSETS.david },
       { speaker: "Slick Rick", text: "Common senior names.", avatar: ASSETS.rick },
-      { speaker: "Nik", text: "The kitchen has not cooked in months.", avatar: ASSETS.nik },
+      { speaker: "Nick", text: "The kitchen has not cooked in months.", avatar: ASSETS.nik },
       { speaker: "David", text: "Fraud busted.", avatar: ASSETS.david }
     ],
     bust: "Fake senior meal claims stopped. Carl is still investigating the microwave."
@@ -443,7 +442,7 @@ const FINALE = {
     y: 43,
     lines: [
       { speaker: "Dr. Swindlah", text: "Did you think you could stop the great Dr. Swindlah?", avatar: ASSETS.swindlah },
-      { speaker: "Nik", text: "Yes. We scheduled it for this afternoon.", avatar: ASSETS.nik },
+      { speaker: "Nick", text: "Yes. We scheduled it for this afternoon.", avatar: ASSETS.nik },
       { speaker: "David", text: "I brought folders.", avatar: ASSETS.david }
     ]
   },
@@ -454,8 +453,8 @@ const FINALE = {
       icon: ASSETS.folder,
       x: 75,
       y: 47,
-      find: "A cabinet links all three fake businesses to Swindlah Holdings. The network ledger totals $100 million.",
-      analysis: "One owner, three fronts, many terrible folder labels."
+      find: "All three businesses use the code SW-001. Whoever owns that account received $100 million.",
+      analysis: "His monitor should have a name behind that number."
     },
     {
       id: "money-monitor",
@@ -483,7 +482,7 @@ const FINALE = {
       x: 20,
       y: 72,
       lines: [
-        { speaker: "Nik", text: "A tall chair that spins toward the door.", avatar: ASSETS.nik },
+        { speaker: "Nick", text: "A tall chair that spins toward the door.", avatar: ASSETS.nik },
         { speaker: "David", text: "Standard villain issue. Probably came with the fog.", avatar: ASSETS.david }
       ]
     },
@@ -494,7 +493,7 @@ const FINALE = {
       y: 66,
       lines: [
         { speaker: "David", text: "The fog machine is labeled 'ambiance.'", avatar: ASSETS.david },
-        { speaker: "Nik", text: "The invoice says otherwise.", avatar: ASSETS.nik }
+        { speaker: "Nick", text: "The invoice says otherwise.", avatar: ASSETS.nik }
       ]
     },
     {
@@ -503,7 +502,7 @@ const FINALE = {
       x: 68,
       y: 14,
       lines: [
-        { speaker: "Nik", text: "A portrait of him counting money.", avatar: ASSETS.nik },
+        { speaker: "Nick", text: "A portrait of him counting money.", avatar: ASSETS.nik },
         { speaker: "David", text: "Commissioned. In oil. Of fraud.", avatar: ASSETS.david }
       ]
     }
@@ -529,13 +528,13 @@ const FINALE = {
     }
   ],
   confront: [
-    { speaker: "Nik", text: "You own all three fake businesses.", avatar: ASSETS.nik },
-    { speaker: "Nik", text: "Fake daycare: $500K. Fake dogs: $2M. Fake senior meals: millions more.", avatar: ASSETS.nik },
+    { speaker: "Nick", text: "You own all three fake businesses.", avatar: ASSETS.nik },
+    { speaker: "Nick", text: "Fake daycare: $500K. Fake dogs: $2M. Fake senior meals: millions more.", avatar: ASSETS.nik },
     { speaker: "Dr. Swindlah", text: "Microscopic children. Invisible dogs. Time-traveling seniors.", avatar: ASSETS.swindlah },
     { speaker: "David", text: "Your excuses are getting worse.", avatar: ASSETS.david },
     { speaker: "Dr. Swindlah", text: "I would have gotten away with it if you had not asked questions.", avatar: ASSETS.swindlah },
-    { speaker: "Officer", text: "You're under arrest for fraud and bad fashion.", avatar: ASSETS.magnifier },
-    { speaker: "Nik", text: "$100 million in fraud exposed. That is a headline.", avatar: ASSETS.nik }
+    { speaker: "David", text: "That’s the police downstairs. They’re here for the fraud. The cape was my complaint.", avatar: ASSETS.david },
+    { speaker: "Nick", text: "$100 million in fraud exposed. That is a headline.", avatar: ASSETS.nik }
   ]
 };
 
@@ -554,7 +553,7 @@ const HQ_GAGS = [
     x: 42,
     y: 78,
     lines: [
-      { speaker: "Nik", text: "The coffee has been on since Tuesday.", avatar: ASSETS.nik },
+      { speaker: "Nick", text: "The coffee has been on since Tuesday.", avatar: ASSETS.nik },
       { speaker: "David", text: "It is not coffee anymore. It is evidence.", avatar: ASSETS.david }
     ]
   },
@@ -565,7 +564,7 @@ const HQ_GAGS = [
     y: 55,
     lines: [
       { speaker: "David", text: "Alphabetized by crime.", avatar: ASSETS.david },
-      { speaker: "Nik", text: "F is a very full drawer.", avatar: ASSETS.nik }
+      { speaker: "Nick", text: "F is a very full drawer.", avatar: ASSETS.nik }
     ]
   },
   {
@@ -574,7 +573,7 @@ const HQ_GAGS = [
     x: 90,
     y: 28,
     lines: [
-      { speaker: "Nik", text: "Nice view.", avatar: ASSETS.nik },
+      { speaker: "Nick", text: "Nice view.", avatar: ASSETS.nik },
       { speaker: "David", text: "I count four suspicious businesses from here.", avatar: ASSETS.david }
     ]
   }
@@ -583,6 +582,7 @@ const HQ_GAGS = [
 const state = {
   phase: "title",
   firstCase: FirstCaseModel.normalize(),
+  labs: {},
   nextCaseIndex: 0,
   activeCaseIndex: -1,
   collected: {},
@@ -665,7 +665,6 @@ const els = {
   closeConfront: document.getElementById("closeConfront")
 };
 
-let audioContext = null;
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const focusReturn = {};
 let resizeObserver = null;
@@ -702,7 +701,8 @@ window.addEventListener("pagehide", saveGame);
 
 function toggleMute() {
   state.muted = !state.muted;
-  els.muteButton.textContent = state.muted ? "Sound: Off" : "Sound: On";
+  Soundstage.sync();
+  els.muteButton.dataset.tip = state.muted ? "Sound off" : "Sound on";
   els.muteButton.setAttribute("aria-pressed", String(state.muted));
   saveGame();
   if (!state.muted) playSfx("select");
@@ -853,6 +853,7 @@ function sanitizeSave(raw) {
 
   return {
     phase,
+    labs: typeof AdventureModel !== "undefined" && AdventureModel.normalizeLabs ? AdventureModel.normalizeLabs(raw.labs) : {},
     firstCase: FirstCaseModel.normalize(raw.firstCase, collected.daycare.has("receipts")),
     nextCaseIndex,
     activeCaseIndex: phase === "case" ? activeCaseIndex : -1,
@@ -900,6 +901,7 @@ function serializeSave() {
   return {
     version: SAVE_VERSION,
     firstCase: state.firstCase,
+    labs: state.labs,
     savedAt: Date.now(),
     phase: checkpointPhase,
     nextCaseIndex: state.nextCaseIndex,
@@ -923,12 +925,15 @@ function saveGame() {
   if (state.phase === "title" || state.finished) return;
   if (setStoredValue(SAVE_KEY, JSON.stringify(serializeSave()))) {
     updateTitleSaveState();
+    return true;
   }
+  return false;
 }
 
 function applySave(saved) {
   state.phase = saved.phase;
   state.firstCase = saved.firstCase;
+  state.labs = saved.labs || {};
   state.nextCaseIndex = saved.nextCaseIndex;
   state.activeCaseIndex = saved.activeCaseIndex;
   state.collected = saved.collected;
@@ -1009,6 +1014,7 @@ function updateTitleSaveState() {
 function resetWorldState() {
   FirstCase.reset();
   state.firstCase = FirstCaseModel.normalize();
+  state.labs = {};
   window.clearInterval(state.timerId);
   window.clearTimeout(state.hintTimerId);
   window.clearTimeout(state.filedTimerId);
@@ -1055,7 +1061,7 @@ function enterGameShell() {
   preloadScenes();
   els.titleScreen.classList.add("hidden");
   els.gameScreen.classList.remove("hidden");
-  els.muteButton.textContent = state.muted ? "Sound: Off" : "Sound: On";
+  els.muteButton.dataset.tip = state.muted ? "Sound off" : "Sound on";
   els.muteButton.setAttribute("aria-pressed", String(state.muted));
   window.requestAnimationFrame(() => {
     syncSceneGeometry();
@@ -1066,7 +1072,7 @@ function enterGameShell() {
 function startTimer() {
   window.clearInterval(state.timerId);
   state.timerId = window.setInterval(() => {
-    if (CaseCinema.active || FirstCase.busy || document.visibilityState === "hidden") return;
+    if (CaseCinema.active || FirstCase.busy || !els.boardOverlay.classList.contains("hidden") || document.visibilityState === "hidden") return;
     state.seconds += 1;
     if (state.seconds % 15 === 0) saveGame();
   }, 1000);
@@ -1119,7 +1125,7 @@ function syncSceneGeometry() {
   const height = els.stage.clientHeight;
   if (!width || !height) return;
   const ratio = ["hq", "case", "finale"].includes(state.phase) ? 16 / 9 : 1;
-  const sceneWidth = Math.min(width, (height - (ratio > 1 ? 64 : 0)) * ratio);
+  const sceneWidth = Math.min(width, height * ratio);
   els.sceneWorld.style.width = `${sceneWidth}px`;
   els.sceneWorld.style.height = `${sceneWidth / ratio}px`;
 }
@@ -1153,11 +1159,12 @@ function getHQHotspots() {
       x: 16,
       y: 71,
       action: () => {
+        playSfx("receiver");
         const nextCase = CASES[state.nextCaseIndex];
         if (nextCase) {
           showDialogue([
             { speaker: "Timmy", text: [
-              "Quality Learing Center. Fifty children on the books, and the neighbors haven’t seen one. Nik, ask Mrs. Busybody what she’s seen.",
+              "Quality Learing Center. Fifty children on the books, and the neighbors haven’t seen one. Nick, ask Mrs. Busybody what she’s seen.",
               "Feeding Our Furry Friends claims two hundred rescue dogs. Henderson lives next door. Ask what he’s actually seen.",
               "Sunny Days claims a hundred meals a day. Carl has been watching the kitchen. Bring the Roster Reader."
             ][state.nextCaseIndex], avatar: ASSETS.timmy },
@@ -1240,7 +1247,7 @@ function loadFinale(showIntro = true, preservePanel = false) {
   saveGame();
   if (showIntro) {
     showDialogue([
-      { speaker: "Nik", text: "All roads lead to the tower.", avatar: ASSETS.nik },
+      { speaker: "Nick", text: "All roads lead to the tower.", avatar: ASSETS.nik },
       { speaker: "David", text: "Every fraudster loves a central filing system until someone files it against them.", avatar: ASSETS.david }
     ]);
   }
@@ -1260,6 +1267,8 @@ function setScene(src, kicker, title) {
       els.sceneBg.style.opacity = "1";
     }, 90);
   }
+  els.gameScreen.dataset.phase = state.phase;
+  Soundstage.sync();
   els.locationKicker.textContent = kicker;
   els.locationTitle.textContent = title;
   window.requestAnimationFrame(syncSceneGeometry);
@@ -1275,7 +1284,8 @@ function getVisibleEvidence(gameCase) {
 
 function getSceneLead() {
   if (state.phase === "hq") {
-    return { target: '[data-item-id="hotline"]', message: "Answer the hotline to pick up the next case." };
+    const calls = ["Timmy’s got a tip for you.", "Someone’s calling about a dog rescue.", "A caller says the lunches never arrived.", "All three paper trails lead to the tower."];
+    return { target: '[data-item-id="hotline"]', message: calls[state.nextCaseIndex] };
   }
   if (state.phase !== "case" || state.activeCaseIndex !== 0) return null;
   if (!state.interviews.daycare.witness) {
@@ -1341,7 +1351,7 @@ function renderHotspots(items, gags, sceneId) {
           saveGame();
         }
         const lines = marinaKey ? [
-          { speaker: "Nik", text: "Marina Vista, slip 12. There’s a paw print on the key tag.", avatar: ASSETS.nik },
+          { speaker: "Nick", text: "Marina Vista, slip 12. There’s a paw print on the key tag.", avatar: ASSETS.nik },
           { speaker: "David", text: "Finally, a rescue with assigned parking.", avatar: ASSETS.david }
         ] : gag.lines;
         showDialogue(lines, firstObservation ? () => {
@@ -1475,49 +1485,28 @@ function renderInventory(items, caseId) {
   const count = items.filter((item) => foundSet.has(item.id)).length;
   const total = items.length || 5;
   els.currentCount.textContent = `${count}/${total}`;
-  document.querySelector(".inventory-head > span").textContent = items.length ? "Current Evidence" : "Case Files";
+  document.querySelector(".inventory-head > span").textContent = items.length ? "Clues" : "Cases";
   els.inventoryTrack.innerHTML = "";
 
   if (!items.length) {
     els.currentCount.textContent = `${state.completedCases.size}/3`;
-    for (const gameCase of CASES) {
-      const card = document.createElement("article");
-      const closed = state.completedCases.has(gameCase.id);
-      card.className = `hq-case-card${closed ? " closed" : ""}`;
-      card.innerHTML = `<small>${closed ? "CASE CLOSED" : gameCase.kicker}</small><h3>${gameCase.title}</h3>`;
-      els.inventoryTrack.appendChild(card);
-    }
     return;
   }
-
-  for (const item of items) {
-    els.inventoryTrack.appendChild(createSlot(item, foundSet.has(item.id)));
+  for (const id of foundSet) {
+    const item = items.find(candidate => candidate.id === id);
+    if (item) els.inventoryTrack.appendChild(createSlot(item, caseId));
   }
 }
 
-function createSlot(item, found) {
+function createSlot(item, caseId) {
   const slot = document.createElement("button");
-  const fresh = found && item.id === state.justFiledId;
   slot.type = "button";
-  slot.className = `inventory-slot${found ? "" : " empty"}${fresh ? " fresh" : ""}`;
+  slot.className = "inventory-slot" + (item.id === state.justFiledId ? " fresh" : "");
   slot.dataset.evidenceId = item.id;
-  slot.setAttribute("aria-label", found ? `${item.name}. Select to ask someone about it.` : "Unknown clue. Ask for a hint.");
-  if (found) slot.setAttribute("aria-pressed", "false");
-  slot.innerHTML = `
-    <img src="${found ? item.icon : ASSETS.folder}" alt="" />
-    <span>
-      <strong>${found ? item.name : "Unknown clue"}</strong>
-      <small>${found ? "Select to ask about it" : "Explore the room"}</small>
-    </span>
-  `;
-  slot.addEventListener("click", () => {
-    if (found) {
-      if (typeof FieldKit !== "undefined") FieldKit.selectEvidence(item);
-      else showToast(item.analysis || item.find || item.name);
-    } else {
-      showHint(true);
-    }
-  });
+  slot.setAttribute("aria-label", item.name + ". Select to ask someone about it.");
+  slot.setAttribute("aria-pressed", "false");
+  slot.innerHTML = evidencePhoto(caseId, item.id) + '<span>' + item.name + '</span>';
+  slot.addEventListener("click", () => FieldKit.selectEvidence(item));
   return slot;
 }
 
@@ -1544,13 +1533,13 @@ function collectEvidence(gameCase, item, restoredReceipt = false) {
   state.collected[gameCase.id].add(item.id);
   saveGame();
   showDialogue([
-    { speaker: "Nik", text: item.find, avatar: ASSETS.nik },
+    { speaker: "Nick", text: item.find, avatar: ASSETS.nik },
     { speaker: "David", text: item.analysis, avatar: ASSETS.david }
   ], () => {
     markFreshFiled(item.id);
     const found = state.collected[gameCase.id].size;
     if (found === gameCase.evidence.length) {
-      showToast("Evidence set complete. The owner can be confronted.");
+      showToast(state.interviews[gameCase.id].owner && state.interviews[gameCase.id].witness ? "All five clues filed. Confront the owner." : "All five clues filed. Finish the interviews.");
     } else {
       showToast(`${item.name} filed.`);
     }
@@ -1568,7 +1557,7 @@ function collectFinaleEvidence(item, verified = false) {
   state.finaleFound.add(item.id);
   saveGame();
   showDialogue([
-    { speaker: "Nik", text: item.find, avatar: ASSETS.nik },
+    { speaker: "Nick", text: item.find, avatar: ASSETS.nik },
     { speaker: "David", text: item.analysis, avatar: ASSETS.david }
   ], () => {
     markFreshFiled(item.id);
@@ -1584,12 +1573,8 @@ function collectFinaleEvidence(item, verified = false) {
 function talkTo(gameCase, role) {
   if (FirstCase.interceptTalk(role)) return;
   const firstTime = !state.interviews[gameCase.id][role];
-  if (!firstTime) {
-    showDialogue(gameCase[role].lines);
-    return;
-  }
-
-  showDialogue(gameCase[role].lines, () => {
+  Interview.begin(gameCase, role, () => {
+    if (!firstTime) return;
     state.interviews[gameCase.id][role] = true;
     saveGame();
     refreshCurrentView();
@@ -1608,7 +1593,7 @@ function talkTo(gameCase, role) {
 }
 
 function talkToSwindlah() {
-  showDialogue(FINALE.owner.lines);
+  Interview.begin(FINALE, "owner");
 }
 
 function confrontCase() {
@@ -1647,7 +1632,7 @@ function renderConfrontClaim() {
   els.confrontKicker.textContent = `${source.owner.name} claims (${index + 1}/${source.claims.length})`;
   els.confrontClaim.textContent = `"${claim.text}"`;
   els.confrontClaim.classList.remove("countered");
-  els.confrontPrompt.textContent = "Match the claim to your evidence. A rejected deduction costs 2 rating points; you can always try again.";
+  els.confrontPrompt.textContent = "Match the claim to your evidence. Each wrong pick costs 2 points. You can try again.";
   els.confrontChoices.innerHTML = "";
   for (const item of source.evidence) {
     const card = document.createElement("button");
@@ -1657,7 +1642,7 @@ function renderConfrontClaim() {
     card.className = `confront-card${rejected ? " rejected" : ""}`;
     card.disabled = rejected;
     card.dataset.evidenceId = item.id;
-    card.innerHTML = `<img src="${item.icon}" alt="" /><span>${item.name}${rejected ? "<small>Rejected</small>" : ""}</span>`;
+    card.innerHTML = `${evidencePhoto(source.id, item.id)}<span>${item.name}${rejected ? "<small>Rejected</small>" : ""}</span>`;
     card.addEventListener("click", () => pickEvidence(item, card));
     els.confrontChoices.appendChild(card);
   }
@@ -1714,7 +1699,7 @@ function pickEvidence(item, card) {
     choice.disabled = true;
   });
   playSfx("clue");
-  els.confrontKicker.textContent = "Nik fires back";
+  els.confrontKicker.textContent = "Nick fires back";
   Portraits.set(els.confrontPortrait, ASSETS.nik);
   els.confrontClaim.textContent = `"${claim.win}"`;
   els.confrontClaim.classList.add("countered");
@@ -1778,14 +1763,15 @@ function showEnding() {
     state.timerId = null;
   }
   state.finished = true;
+  FrontPage.compose();
   saveBest();
   removeStoredValue(SAVE_KEY);
   updateTitleSaveState();
   playSfx("finale");
   showModal(
-    "Nik & David Will Return",
+    "The Hotline Herald",
     "$100 Million Fraud Exposed",
-    `Rank ${getRank()} · ${getScore()}/100. Case closed in ${formatTime(state.seconds)} with ${state.hintKeys.size} scored hint${state.hintKeys.size === 1 ? "" : "s"}, ${state.wrongKeys.size} rejected deduction${state.wrongKeys.size === 1 ? "" : "s"}, and ${getTotalObservations()}/${getObservationTotal()} field observations. The hotline is quiet for exactly four seconds.`,
+    "Special edition   •   The Fraud Legacy   •   City desk",
     "Back to title",
     resetGame,
     { celebrate: true }
@@ -1794,6 +1780,9 @@ function showEnding() {
 
 function showModal(kicker, title, text, buttonText, action, options = {}) {
   rememberFocus("modal");
+  els.toast.classList.add("hidden");
+  document.getElementById("pressReport").classList.toggle("hidden", !options.celebrate);
+  document.getElementById("printReport").classList.toggle("hidden", !options.celebrate);
   els.modalKicker.textContent = kicker;
   els.modalTitle.textContent = title;
   els.modalText.textContent = text;
@@ -1846,12 +1835,16 @@ function clearConfetti() {
 
 function resetGame() {
   removeStoredValue(SAVE_KEY);
+  returnToTitle();
+}
+
+function returnToTitle() {
   resetWorldState();
-  state.phase = "hq";
-  startTimer();
-  loadHQ();
-  playSfx("phone");
-  focusSceneLead();
+  state.phase = "title";
+  els.gameScreen.classList.add("hidden");
+  els.titleScreen.classList.remove("hidden");
+  updateTitleSaveState();
+  (els.continueButton.classList.contains("hidden") ? els.startButton : els.continueButton).focus();
 }
 
 function refreshCurrentView() {
@@ -1895,9 +1888,13 @@ function refreshCurrentView() {
 }
 
 function openBoard() {
-  if (!els.boardOverlay.classList.contains("hidden")) return;
+  if (!canToggleBoard() || !els.boardOverlay.classList.contains("hidden") || WalkScene.busy) return;
+  WalkScene.cancel();
   rememberFocus("board");
-  renderBoard();
+  els.toast.classList.add("hidden");
+  playSfx("page");
+  document.getElementById("deskStatus").textContent = "Case clock paused  ·  " + formatTime(state.seconds);
+  EvidenceDesk.start();
   els.boardOverlay.classList.remove("hidden");
   window.requestAnimationFrame(() => els.closeBoard.focus());
 }
@@ -1909,58 +1906,7 @@ function closeBoard() {
 }
 
 function renderBoard() {
-  els.boardStats.innerHTML = `Rank <span class="rank-mark">${getRank()}</span> · ${getScore()}/100 · ${state.hintKeys.size} hints · ${state.wrongKeys.size} rejected`;
-  const chips = [
-    ...CASES.map((gameCase) => {
-      const found = state.collected[gameCase.id].size;
-      return `
-        <div class="trail-chip">
-          <strong>${gameCase.title}</strong>
-          <small>${found}/${gameCase.evidence.length} clues · ${state.observations[gameCase.id].size}/${gameCase.gags.length} observations</small>
-        </div>
-      `;
-    }),
-    `
-      <div class="trail-chip">
-        <strong>${FINALE.title}</strong>
-        <small>${state.finaleFound.size}/${FINALE.evidence.length} clues · ${state.observations[FINALE.id].size}/${FINALE.gags.length} observations</small>
-      </div>
-    `
-  ];
-  els.boardTrail.innerHTML = chips.join("");
-
-  const allCards = [];
-  for (const gameCase of CASES) {
-    for (const item of gameCase.evidence) {
-      allCards.push({ item, found: state.collected[gameCase.id].has(item.id), source: gameCase.title });
-    }
-  }
-  for (const item of FINALE.evidence) {
-    allCards.push({ item, found: state.finaleFound.has(item.id), source: FINALE.title });
-  }
-  els.boardGrid.innerHTML = allCards.map((entry, index) =>
-    boardCard(entry.item, entry.found, entry.source, index)
-  ).join("");
-  els.boardGrid.querySelectorAll("button[data-board-index]").forEach((button) => {
-    const entry = allCards[Number(button.dataset.boardIndex)];
-    button.addEventListener("click", () => showToast(entry.item.analysis || entry.item.find));
-  });
-}
-
-function boardCard(item, found, source, index) {
-  const tag = found ? "button" : "article";
-  const attributes = found
-    ? `type="button" data-board-index="${index}" aria-label="${item.name}. Read analysis."`
-    : "";
-  return `
-    <${tag} ${attributes} class="board-card${found ? "" : " locked"}">
-      <img src="${found ? item.icon : ASSETS.folder}" alt="" />
-      <span>
-        <strong>${found ? item.name : "Unfiled clue"}</strong>
-        <small>${found ? `${source}: ${item.analysis}` : source}</small>
-      </span>
-    </${tag}>
-  `;
+  EvidenceDesk.render();
 }
 
 function getHintTarget() {
@@ -2115,14 +2061,21 @@ function renderDialogueLine() {
   state.dialogue.fullText = line.text;
   els.dialogueNext.textContent = state.dialogue.index === state.dialogue.lines.length - 1 ? "Close" : "Next";
   els.dialogueSpeaker.textContent = line.speaker;
+  els.dialogueBox.dataset.voice = line.speaker === "Nick" ? "nick" : line.speaker === "David" ? "david" : "guest";
+  els.dialogueBox.style.setProperty("--read-pct", (state.dialogue.index + 1) / state.dialogue.lines.length * 100 + "%");
+  els.dialogueNext.dataset.position = (state.dialogue.index + 1) + " / " + state.dialogue.lines.length;
   if (typeof FieldKit !== "undefined") FieldKit.speaker(line.speaker);
   Portraits.set(els.dialoguePortrait, line.avatar || ASSETS.nik);
+  frameSpeaker(line);
+  Interview.show(line);
+  els.dialogueText.dataset.line = line.text;
   els.dialogueText.textContent = "";
   els.dialogueAnnouncement.textContent = `${line.speaker}: ${line.text}`;
 
   if (reducedMotion.matches) {
     els.dialogueText.textContent = state.dialogue.fullText;
     state.dialogue.typing = false;
+    els.dialogueBox.classList.remove("voiced");
     return;
   }
   let cursor = 0;
@@ -2132,8 +2085,9 @@ function renderDialogueLine() {
     if (cursor >= state.dialogue.fullText.length) {
       window.clearInterval(state.dialogue.typeId);
       state.dialogue.typing = false;
+      els.dialogueBox.classList.remove("voiced");
     }
-  }, 15);
+  }, 13);
 }
 
 function advanceDialogue() {
@@ -2145,6 +2099,7 @@ function advanceDialogue() {
     window.clearInterval(state.dialogue.typeId);
     els.dialogueText.textContent = state.dialogue.fullText;
     state.dialogue.typing = false;
+    els.dialogueBox.classList.remove("voiced");
     return;
   }
 
@@ -2208,7 +2163,7 @@ function trapDialogFocus(event) {
 
 function canToggleBoard() {
   return !els.gameScreen.classList.contains("hidden")
-    && !FirstCase.busy
+    && !FirstCase.busy && !Adventure.busy && !CaseCinema.active
     && els.dialogueBox.classList.contains("hidden")
     && els.caseModal.classList.contains("hidden")
     && els.caseTransition.classList.contains("hidden")
@@ -2285,45 +2240,7 @@ function clamp(value, min, max) {
 }
 
 function playSfx(type) {
-  if (state.muted) return;
-  try {
-    audioContext = audioContext || new (window.AudioContext || window.webkitAudioContext)();
-    if (audioContext.state === "suspended") {
-      audioContext.resume();
-    }
-    const now = audioContext.currentTime;
-    const gain = audioContext.createGain();
-    gain.connect(audioContext.destination);
-    gain.gain.setValueAtTime(0.0001, now);
-
-    const patterns = {
-      select: [[440, 0.04], [660, 0.05]],
-      phone: [[980, 0.08], [720, 0.08], [980, 0.08], [720, 0.13]],
-      key: [[1340, 0.04], [1100, 0.08]],
-      hint: [[520, 0.06], [760, 0.08]],
-      clue: [[620, 0.06], [880, 0.07], [1180, 0.1]],
-      scan: [[220, 0.12], [330, 0.12], [440, 0.15], [660, 0.18], [880, 0.25]],
-      gag: [[880, 0.06], [660, 0.06], [440, 0.06], [1100, 0.12]],
-      stamp: [[170, 0.08], [120, 0.14]],
-      bust: [[220, 0.08], [330, 0.08], [440, 0.16]],
-      finale: [[392, 0.1], [523, 0.1], [659, 0.14], [784, 0.24]]
-    };
-    const notes = patterns[type] || patterns.select;
-    let offset = 0;
-    for (const [frequency, duration] of notes) {
-      const osc = audioContext.createOscillator();
-      osc.type = type === "stamp" ? "sawtooth" : "triangle";
-      osc.frequency.setValueAtTime(frequency, now + offset);
-      osc.connect(gain);
-      osc.start(now + offset);
-      osc.stop(now + offset + duration);
-      offset += duration + 0.025;
-    }
-    gain.gain.exponentialRampToValueAtTime(0.08, now + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + Math.max(0.12, offset + 0.05));
-  } catch (error) {
-    // Audio is a bonus; gameplay should never depend on it.
-  }
+  Soundstage.play(type);
 }
 
 let toastId = null;

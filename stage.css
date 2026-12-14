@@ -1,0 +1,272 @@
+/* Details in the painted set. The single artboard stays clear of the hit layers. */
+.stage-art { position:absolute; inset:0; z-index:1; overflow:hidden; isolation:isolate; pointer-events:none; }
+.stage-art svg { display:block; width:100%; height:100%; }
+.stage-art * { pointer-events:none; }
+.stage-leaf,.stage-mote,.stage-gleam,.stage-ring,.stage-steam,.stage-jar,.stage-flight,.stage-birds,.stage-loose-note,.stage-solved,.stage-taillight,.stage-ledger-seal { opacity:0; }
+.stage-lamp { opacity:.32; }
+.stage-sheen { opacity:.1; }
+.stage-solved.visible,.note-ready .stage-loose-note,.traced .stage-ledger-seal { opacity:1; }
+.stage-fog { opacity:.28; }
+.stage-transfer { stroke-dasharray:12 88; }
+.stage-art[data-action="hotline"] .stage-phone,.stage-art[data-action="hotline"] .stage-ring { visibility:hidden; }
+.stage-cradle,.stage-receiver { display:none; }
+.stage-art[data-action="hotline"] .stage-cradle { display:block; }
+.walkable .scene-actor.answering .actor-sprite { background-position:100% 100%; }
+.walkable .scene-actor.answering .stage-receiver { display:block; position:absolute; inset:0; width:100%; height:100%; }
+.walkable .scene-actor.answering .actor-sprite .stage-face.at-rest { display:none; }
+.walkable .scene-actor.answering .actor-sprite .stage-face.on-mic { display:block; }
+@media (prefers-reduced-motion:no-preference) {
+  .walkable .scene-actor.answering .stage-receiver { animation:set-pickup .22s cubic-bezier(.23,1,.32,1); transform-origin:45% 33%; }
+}
+@keyframes set-pickup { from { transform:translate(29%,-31%) rotate(45deg); } to { transform:none; } }
+.stage-wing { transform-box:fill-box; transform-origin:center; }
+.stage-gleam { transform-box:fill-box; transform-origin:center; }
+.stage-phone { transform-origin:519px 233px; }
+.stage-clock { transform-origin:674px 122px; }
+.stage-sign { transform-origin:714px 226px; }
+.stage-loose-note { transform-origin:836px 254px; }
+.stage-bone { transform-origin:397px 338px; }
+.stage-bingo { transform-origin:350px 255px; }
+@media (prefers-reduced-motion:no-preference) {
+  .stage-lamp { animation:set-light 5s ease-in-out infinite alternate; }
+  .stage-steam { animation:set-steam 2.75s linear infinite; }
+  .stage-mote { animation:set-mote 7s linear infinite; }
+  .stage-blink { animation:set-blink 6s steps(1) infinite; }
+  .stage-flight { animation:set-flight 16s linear infinite; }
+  .stage-gleam { animation:set-glint 6s ease-in-out infinite; }
+  .stage-phone { animation:set-phone 3.4s linear infinite; }
+  .stage-ring { animation:set-ring 3.4s linear infinite; }
+  .stage-leaf { animation:set-leaf 12s linear infinite; }
+  .stage-birds { animation:set-birds 22s linear infinite; animation-delay:-4s; }
+  .stage-wing { animation:set-wing .62s ease-in-out infinite alternate; }
+  .stage-sheen { animation:set-shine 8s ease-in-out infinite; }
+  .stage-rays { animation:set-light 7s ease-in-out infinite alternate; }
+  .stage-art.sedan-on .stage-taillight { animation:set-light 2.8s ease-in-out infinite alternate; }
+  .stage-art[data-action="gag-sedan"] .stage-taillight { animation:set-honk .42s linear 3; }
+  .note-ready .stage-loose-note { animation:set-flutter 3.8s ease-in-out infinite; }
+  .stage-sign { animation:set-swing 2.5s ease-in-out infinite alternate; }
+  .stage-art[data-action="gag-squeak"] .stage-bone { animation:set-squeak .46s ease-in-out 2; }
+  .stage-art[data-action="gag-jar"] .stage-jar { animation:set-jar .7s linear 2; }
+  .stage-clock { animation:set-rotate 60s steps(60) infinite; }
+  .stage-fan { animation:set-rotate 3.8s linear infinite; }
+  .stage-art[data-action="gag-bingo"] .stage-bingo { animation:set-rotate 1.2s linear 2; }
+  .stage-fog { animation:set-mist 4.35s linear infinite; }
+  .stage-art[data-action="gag-fog"] .stage-fog { animation-duration:2.5s; }
+  .stage-art:not(.traced) .stage-transfer { animation:set-send 1.25s linear infinite; }
+  .stage-terminal { animation:set-monitor 2.8s linear infinite; }
+}
+@keyframes set-light { from{opacity:.19} to{opacity:.46} }
+@keyframes set-steam { 0%{opacity:0;transform:translate(0,5px)} 28%{opacity:.54} 60%{transform:translate(5px,-19px)} 100%{opacity:0;transform:translate(-3px,-36px)} }
+@keyframes set-mote { 0%{opacity:0;transform:translate(12px,-12px)} 30%{opacity:.65} 62%{transform:translate(-9px,18px);opacity:.2} 80%{opacity:.53} 100%{opacity:0;transform:translate(-38px,26px)} }
+@keyframes set-blink { 0%,48%,62%{opacity:.9} 25%,59%,89%{opacity:.1} }
+@keyframes set-flight { 0%,68%{opacity:0;transform:translate(282px,-14px)} 69%,96%{opacity:.75} 100%{opacity:0;transform:translate(-50px,17px)} }
+@keyframes set-glint { 0%,70%,87%,100%{opacity:0;transform:rotate(-20deg) scale(.45)} 77%{opacity:1;transform:rotate(9deg) scale(1.1)} }
+@keyframes set-phone {
+  0%,7%,14%,22%,30%,100%{transform:none}
+  2%,9%,17%,24%{transform:translate(1px,-3px) rotate(7deg)}
+  5%,12%,20%,27%{transform:translate(-1px,-2px) rotate(-6deg)}
+}
+@keyframes set-ring { 0%,7%,14%,22%,30%,100%{opacity:0} 3%,10%,18%,25%{opacity:1} }
+@keyframes set-leaf {
+  0%,6%{opacity:0;transform:translate(0,0) rotate(28deg)} 9%{opacity:1}
+  24%{transform:translate(72px,73px) rotate(160deg)} 33%{transform:translate(48px,100px) rotate(236deg)}
+  48%{transform:translate(156px,193px) rotate(440deg)} 61%{transform:translate(284px,244px) rotate(634deg)}
+  72%{opacity:.93;transform:translate(265px,302px) rotate(705deg)}
+  87%{opacity:0;transform:translate(354px,357px) rotate(840deg)} 100%{opacity:0}
+}
+@keyframes set-birds { 0%,5%{opacity:0;transform:translate(160px,13px)} 11%,41%{opacity:.78} 51%,100%{opacity:0;transform:translate(945px,-4px)} }
+@keyframes set-wing { from{scale:1 1.2} to{scale:1 -.78} }
+@keyframes set-shine { 0%,54%,78%,100%{opacity:0} 64%{opacity:.4} }
+@keyframes set-honk { 0%,100%{opacity:0} 30%,77%{opacity:1} }
+@keyframes set-flutter { 0%,35%,94%,100%{transform:none} 43%,65%{transform:rotate(14deg)} 52%,79%{transform:rotate(-9deg)} }
+@keyframes set-swing { from{transform:rotate(-4deg)} to{transform:rotate(5deg)} }
+@keyframes set-squeak { 0%,100%{transform:none} 25%{transform:scale(1.2,.7)} 60%{transform:translateY(-12px) rotate(-8deg)} }
+@keyframes set-jar { 0%{opacity:0;transform:translateY(-26px)} 22%,88%{opacity:1} 100%{transform:none;opacity:0} }
+@keyframes set-rotate { to{transform:rotate(360deg)} }
+@keyframes set-mist { 0%{opacity:0;transform:translate(10px,4px)} 32%{opacity:.53} 58%{opacity:.39;transform:translate(-82px,-14px)} 100%{opacity:0;transform:translate(-186px,-41px)} }
+@keyframes set-send { to{stroke-dashoffset:-100} }
+@keyframes set-monitor { 0%{transform:translateY(-40px);opacity:0} 12%,88%{opacity:.42} 100%{transform:translateY(0);opacity:0} }
+
+/* The two investigators and the witnesses share a single depth order. */
+.walkable .actor-layer,.walkable .npc-layer { z-index:auto; }
+.walkable .scene-actor { width:20.4%; transform:translate(-50%,-94%) scale(var(--depth)); transform-origin:50% 94%; }
+.walkable .actor-shadow,.walkable .npc img { display:block; visibility:visible; position:absolute; left:50%; bottom:1%; width:54%; height:8%; object-position:-999px -999px; transform:translateX(-50%); background:radial-gradient(ellipse,#160d17a1 10%,#24112170 42%,transparent 72%); filter:none; }
+.walkable .npc img { width:132%; height:9%; bottom:-.5%; }
+.walkable .actor-shadow::before { content:""; position:absolute; left:-10%; bottom:-30%; width:128%; height:215%; border-radius:50%; transform:skewX(-45deg); background:radial-gradient(ellipse,#21102459 20%,transparent 70%); pointer-events:none; }
+.walkable .actor-shadow { bottom:2%; }
+.walkable .scene-actor .actor-sprite { transform-origin:50% 94%; animation:none; }
+.walkable .scene-actor.speaking .actor-sprite { background-position:100% 100%; }
+.walkable .npc { --look:1; }
+.walkable .npc-owner,.walkable[data-walk-scene="hq"] .npc-witness { --look:-1; }
+.walkable[data-walk-scene="finale"] .npc-owner,.shifty-distracted .walkable .npc-owner { --look:1; }
+.walkable .npc .stage-face { position:absolute; left:50%; top:0; width:212.5%; height:100%; pointer-events:none; }
+.walkable .npc::before,.walkable .npc .stage-face,.walkable .npc.speaking::before { transform:translateX(-50%) scaleX(var(--look)); transform-origin:50% 97%; animation:none; }
+.walkable .npc-witness::before,.walkable .npc-witness .stage-face { width:230%; height:108%; top:-8%; }
+.walkable[data-walk-scene="hq"] .npc-witness::before,.walkable[data-walk-scene="hq"] .npc-witness .stage-face { width:191%; height:90%; top:10%; }
+.walkable[data-walk-scene="finale"] .npc-owner::before,.walkable[data-walk-scene="finale"] .npc-owner .stage-face { width:265%; height:125%; top:-25%; }
+.walkable .npc i { right:0; bottom:-3%; width:21px; height:21px; font-size:11px; }
+.walkable .hotspot span,.walkable .npc span { top:auto; min-width:0; width:max-content; }
+.walkable .hotspot:focus-visible,.walkable .npc:focus-visible,.walkable .hotspot:hover,.walkable .npc:hover { z-index:104!important; }
+.walkable .actor-name { top:98%; }
+.walkable .scene-actor.speaking .actor-name { opacity:0; }
+.walkable .npc:hover span,.walkable .npc:focus-visible span { bottom:109%; }
+.walkable .walk-marker:not([hidden]) { z-index:3; border-color:#ffedaa; }
+@media (prefers-reduced-motion:no-preference) {
+  .walkable .scene-actor:not(.walking,.arrived,.speaking) .actor-sprite { animation:set-breathe 3.1s ease-in-out infinite alternate; }
+  .walkable .actor-david:not(.walking,.arrived,.speaking) .actor-sprite { animation-delay:-2.3s; animation-duration:2.6s; }
+  .walkable .npc:not(.speaking)::before,.walkable .npc:not(.speaking) .stage-face { animation:set-breathe 2.3s ease-in-out infinite alternate; }
+  .walkable .npc-owner:not(.speaking)::before,.walkable .npc-owner:not(.speaking) .stage-face { animation-delay:-2.5s; animation-duration:3.5s; }
+  .walkable .npc.speaking::before,.walkable .npc.speaking .stage-face,.walkable .scene-actor.speaking .actor-sprite { animation:set-talk .82s ease-in-out 4; }
+  .walkable .scene-actor.arrived .actor-sprite { animation:set-reach .25s cubic-bezier(.23,1,.32,1) both; }
+  .walkable .npc-owner.to-sedan { animation:set-cross .8s ease-in-out both; }
+  .walkable .walk-marker:not([hidden]) { animation:set-land .75s ease-in-out infinite alternate; }
+}
+@keyframes set-breathe { from{scale:1 1} to{scale:1.006 .984} }
+@keyframes set-talk { 0%,100%{scale:1 1;rotate:0deg} 14%{scale:.99 1.032;rotate:-1.8deg} 32%{scale:1.01 .988;rotate:.8deg} 50%{scale:1 1.017;rotate:-.6deg} 70%{scale:1 1} }
+@keyframes set-reach { from{scale:.9 1.03} 66%{scale:1.035 .98} to{scale:1 1} }
+@keyframes set-land { from{opacity:.93;scale:1} to{opacity:.55;scale:.86} }
+@keyframes set-cross { from{translate:-137% -23%} 25%{translate:-104% -21%} 50%{translate:-68% -11%} 75%{translate:-34% -9%} to{translate:0 0} }
+.walkable[data-walk-scene="daycare"] .hotspot-layer { z-index:105; }
+.walkable .scene-actor.articulated .actor-sprite,.stride-art { display:none; }
+.walkable .scene-actor.articulated .stride-art { display:block; position:absolute; inset:-50% auto auto -50%; width:200%; height:150%; transform:scaleX(var(--facing)); }
+.walkable :is(.scanning-scene,.auditing-scene) .scene-scan-beam {
+  display:block; inset:0; width:100%; height:100%; clip-path:none; background:none;
+  z-index:101; animation:none; filter:none;
+}
+.walkable .scene-scan-beam svg { display:block; width:100%; height:100%; }
+.walkable .scanning-scene .stage-scan-line { filter:drop-shadow(0 0 4px #8715ff); }
+.walkable .auditing-scene .stage-scan-line { filter:drop-shadow(0 0 4px #0affc5); }
+.walkable .auditing-scene .actor-david .actor-shadow { background:radial-gradient(ellipse,#1311208f,transparent 72%); box-shadow:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .stage-scan-line { animation:set-scan .48s ease-in-out infinite alternate; }
+}
+@keyframes set-scan { to { transform:translateY(var(--scan-height)); } }
+
+.walkable .actor-sprite .stage-face { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.stage-lids,.stage-mouth { opacity:0; }
+.walkable .scene-actor:is(.walking,.arrived) .stage-face,
+.walkable :is(.scanning-scene,.auditing-scene) .actor-david .stage-face,
+.walkable .scene-actor:not(.speaking) .on-mic,
+.walkable .scene-actor.speaking .at-rest { display:none; }
+@media (prefers-reduced-motion:no-preference) {
+  .walkable .stage-lids { animation:set-blink-lids 4.5s steps(1) infinite; }
+  .walkable .actor-david .stage-lids { animation-delay:-2.1s; animation-duration:6.25s; }
+  .walkable .npc-witness .stage-lids { animation-delay:-.6s; animation-duration:3.6s; }
+  .walkable .npc-owner .stage-lids { animation-delay:-1.6s; animation-duration:5.4s; }
+  .walkable .speaking .stage-mouth { animation:set-speech .48s steps(1) 5; }
+}
+@keyframes set-blink-lids { 0%,34%,41%,100%{opacity:0} 31%,39%{opacity:1} }
+@keyframes set-speech { 0%,28%,66%,100%{opacity:0} 9%,46%,82%{opacity:1} }
+
+/* Use the silhouette as the focus indicator. The rectangular hit area remains
+   stable even as the character moves, and high contrast users keep an outline. */
+.walkable .npc:is(.scene-lead,:focus-visible) { outline:none; filter:none; }
+.walkable .npc:is(.scene-lead,:focus-visible)::before { filter:drop-shadow(1.8px 0 #ffea9e) drop-shadow(-1.8px 0 #ffea9e) drop-shadow(0 1.8px #ffea9e) drop-shadow(0 -1.8px #ffea9e) drop-shadow(0 0 6px #ffcb4d85); }
+.walkable .npc:focus-visible span { opacity:1; transform:translateX(-50%); }
+@media (forced-colors:active) {
+  .walkable .npc:focus-visible { outline:3px solid Highlight; }
+}
+
+/* On the first ring Timmy pulls his notebook away from the receiver, Nick
+   volunteers his microphone and David gets busy with an entirely different file. */
+.walkable[data-walk-scene="hq"] .npc-witness::before,
+.walkable[data-walk-scene="hq"] .npc-witness .stage-face { width:208%; height:98%; top:2%; }
+.walkable.taking-calls .npc-witness::before,
+.walkable.taking-calls .npc-witness .stage-face {
+  transform:translateX(-50%) rotate(-10deg) scaleX(-1);
+}
+.walkable.taking-calls .actor-david .actor-sprite { background-position:33.333% 100%; }
+.walkable.taking-calls .actor-nik .actor-sprite { background-position:100% 100%; }
+.walkable.taking-calls .actor-nik .actor-sprite .stage-face.at-rest,
+.walkable.taking-calls .actor-david .actor-sprite .stage-face { display:none; }
+.walkable.taking-calls .actor-nik .actor-sprite .stage-face.on-mic { display:block; }
+@media (prefers-reduced-motion:no-preference) {
+  .walkable.taking-calls .npc-witness::before,
+  .walkable.taking-calls .npc-witness .stage-face {
+    animation:set-flinch 3.4s ease-in-out infinite;
+  }
+  .walkable.taking-calls .actor-nik.scene-actor .actor-sprite {
+    animation:set-volunteer 3.4s ease-in-out infinite;
+  }
+  .walkable.taking-calls .actor-david.scene-actor .actor-sprite {
+    animation:set-read 6.8s steps(1) infinite, set-double-take 6.8s ease-in-out infinite;
+  }
+}
+@keyframes set-flinch {
+  0%,100%{transform:translateX(-50%) rotate(-12deg) scaleX(-1)}
+  4%{transform:translate(-47%,-4%) rotate(6deg) scale(-1,1.04)}
+  8%{transform:translateX(-49%) rotate(2deg) scale(-1.04,.94)}
+  16%{transform:translateX(-50%) rotate(-4deg) scale(-1,1.01)}
+  24%{transform:translateX(-50%) rotate(-2deg) scaleX(-1)}
+  41%{transform:translateX(-50%) rotate(-11deg) scale(-1,.97)}
+  76%{transform:translateX(-50%) rotate(-8deg) scaleX(-1)}
+}
+@keyframes set-volunteer {
+  0%,100%{rotate:0deg;scale:1}
+  12%{rotate:-2deg;scale:.99 1.02}
+  29%{rotate:3deg;scale:1.01 .985}
+  64%{rotate:1deg;scale:1}
+}
+@keyframes set-read { 0%,6%,17%,61%,100%{background-position:33.333% 100%} 8%,52%{background-position:100% 100%} }
+@keyframes set-double-take {
+  0%,100%{rotate:0deg} 8%,52%{rotate:2deg} 12%,57%{rotate:-1.5deg} 27%,68%{rotate:0deg}
+}
+
+/* The overflow box on the floor is also part of the filing cabinet gag. */
+.walkable[data-walk-scene="hq"] [data-item-id="gag-cabinet"]::before {
+  display:block; position:absolute; inset:87% auto auto -92%; width:106%; height:61%;
+  pointer-events:auto; background:none; box-shadow:none; animation:none; border-radius:7px;
+}
+.walkable[data-walk-scene="hq"].show-objects [data-item-id="gag-cabinet"]::before { outline:2px solid #f9df93; }
+@media (hover:hover) and (pointer:fine) {
+  .walkable[data-walk-scene="hq"] [data-item-id="gag-cabinet"]:hover::before { outline:2px solid #f9df93; }
+}
+
+/* Push in on the complete world, including all hit targets. Client coordinates
+   for a new destination are measured against the transformed world rectangle. */
+@media (prefers-reduced-motion:no-preference) {
+  .scene-world.walkable { transition:transform .32s cubic-bezier(.23,1,.32,1); }
+  .scene-world.walkable.approaching {
+    transform:translate(-50%,-50%) translate(var(--push-x),var(--push-y)) scale(1.048);
+    transition:transform .88s cubic-bezier(.23,1,.32,1);
+  }
+  .scene-world.walkable.approaching.desk-shot {
+    transform:translate(-50%,-50%) translate(-14%,-7%) scale(1.58);
+    transition:transform .88s cubic-bezier(.31,.02,.22,1);
+  }
+}
+
+.stage-desk-top { display:none; }
+.notice-lift .stage-desk-top { display:block; }
+.walkable .scene-actor.responding .actor-sprite { background-position:100% 100%; }
+.walkable .scene-actor.responding .actor-sprite .at-rest { display:none; }
+.walkable .scene-actor.responding .actor-sprite .on-mic { display:block; }
+@media (prefers-reduced-motion:no-preference) {
+  .walkable .scene-actor.actor-nik.responding .actor-sprite { animation:set-notice .46s ease-in-out both; }
+}
+@keyframes set-notice {
+  0% { rotate:0deg;scale:1; }
+  24% { rotate:-4deg;scale:.98 1.03; }
+  55% { rotate:6deg;scale:1.02 .97; }
+  80%,100% { rotate:3deg;scale:1; }
+}
+
+/* Swap the arm at the shoulder. The actor's hit area stays put. */
+.stage-objection { display:none; }
+.walkable.caught .npc-owner .stage-objection { display:inline; }
+.walkable.caught .npc-owner::before {
+  clip-path:polygon(0 0,100% 0,100% 36%,65% 36%,61% 45%,60% 51%,65% 62%,100% 62%,100% 100%,0 100%);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .walkable.caught .npc-owner .stage-stop { transform-origin:340px 223px; animation:stop-hand .28s ease-out both; }
+  .walkable.caught .npc-owner .stage-glance { animation:follow-slip .18s ease-out both; }
+  .walkable.caught .npc-owner .stage-face,.walkable.caught .npc-owner::before { animation:lean-out .42s ease-out both; }
+}
+@keyframes stop-hand { 0% { transform:rotate(55deg) } 63% { transform:rotate(-9deg) } 100% { transform:rotate(0) } }
+@keyframes follow-slip { from { transform:translateY(5px) } to { transform:translateY(-1px) } }
+@keyframes lean-out {
+  0% { transform:translateX(-50%) scaleX(-1) }
+  24% { transform:translateX(-50%) rotate(3deg) scale(-1.03,.94) }
+  66% { transform:translateX(-50%) rotate(-8deg) scale(-1,1.025) }
+  100% { transform:translateX(-50%) rotate(-6deg) scaleX(-1) }
+}

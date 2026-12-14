@@ -21,25 +21,27 @@ const AdventureModel = (() => {
       lead:'Read the master ledger first. Its beneficiary code identifies the destination account.',
       source:['MASTER LEDGER','Beneficiary SW-001','Swindlah Holdings · controlling owner'],
       record:['LIVE TRANSFER ROUTES','Daycare → SW-001 · Charity → SW-001','Senior meals → SW-001'],
-      question:'Which account connects the entire scheme?',
+      question:'Who owns the account behind all three fronts?',
       options:['Community services · CS-010','Office supplies · OS-100','Swindlah Holdings · SW-001'], answer:2,
-      success:'All three routes lead to Swindlah. His screensaver defense is going to need work.',
+      success:'All three deposits went to Swindlah Holdings. Some screensaver.',
       retry:'Match the destination code on all three transfer routes with the master ledger.' }
   };
   Object.assign(puzzles.charity, {
-    instruction:'Use the Ledger Lens: select a detail on the boat receipt, then its match in the donation ledger. Connect the vendor AND the amount.',
-    marks:{source:[{id:'boat-vendor',label:'Vendor · MV-204'},{id:'boat-amount',label:'Amount · $118,000'}],record:[{id:'kennel',label:'Category · Kennel enrichment'},{id:'ledger-amount',label:'Transfer · $118,000'},{id:'ledger-vendor',label:'Payee · MV-204'}]},
+    instruction:'Drag a thread between matching pins, or click one pin on each document. Find both links.',
+    marks:{source:[{id:'boat-vendor',label:'Vendor',value:'MV-204'},{id:'boat-amount',label:'Total paid',value:'$118,000'}],
+      record:[{id:'kennel',label:'Puppy classes',value:'MV-240'},{id:'ledger-amount',label:'Wire transfer',value:'$118,000'},
+        {id:'bait',label:'Training grant',value:'$11,800'},{id:'ledger-vendor',label:'Transfer to',value:'MV-204'}]},
     links:[['boat-vendor','ledger-vendor'],['boat-amount','ledger-amount']]
   });
   Object.assign(puzzles.seniors, {
-    instruction:'Use the Roster Reader: connect each check on the meal claim to the detail that contradicts it in the attendance log.',
+    instruction:'Drag Tuesday’s sheet over Monday’s or use the arrows. Can you line up every pen stroke?',
     source:['DAILY MEAL CLAIM','100 diners · verified attendance','Fresh signatures · no copied entries'],
     record:['ATTENDANCE LOG','Only three names: Blanche, Dorothy & Rose','Same three signatures copied every day'],
     marks:{source:[{id:'hundred',label:'100 verified diners'},{id:'fresh',label:'Fresh signatures every day'}],record:[{id:'neat',label:'Very neat handwriting'},{id:'three',label:'Only three names listed'},{id:'copied',label:'Identical signatures, every day'}]},
     links:[['hundred','three'],['fresh','copied']]
   });
   Object.assign(puzzles.finale, {
-    instruction:'Follow the transfer routes: connect each front to its destination in the master ledger. Trace all THREE routes.',
+    instruction:'Turn the dials to trace all three deposits to the code on the ledger slip.',
     source:['TRANSFER ROUTES','Three businesses. Three transfers.','One suspiciously familiar destination.'],
     record:['MASTER LEDGER','SW-001 · Swindlah Holdings','CS-010 · Community services / OS-100 · Office supplies'],
     marks:{source:[{id:'daycare-route',label:'Daycare → SW-001'},{id:'charity-route',label:'Charity → SW-001'},{id:'senior-route',label:'Senior meals → SW-001'}],record:[{id:'office',label:'OS-100 · Office supplies'},{id:'sw-daycare',label:'SW-001 · Daycare deposits'},{id:'community',label:'CS-010 · Community services'},{id:'sw-charity',label:'SW-001 · Charity deposits'},{id:'sw-seniors',label:'SW-001 · Senior meal deposits'}]},
@@ -53,6 +55,72 @@ const AdventureModel = (() => {
     if (!found.has(p.prerequisite)) return 'prerequisite';
     return 'puzzle';
   }
-  return {puzzles,gate,connects};
+  // Only store facts and mechanical positions. Every solved state is derived.
+  function normalizeLabs(raw = {}) {
+    const labs = {};
+    if (Array.isArray(raw?.charity)) {
+      labs.charity = puzzles.charity.links.map(([id]) => id).filter(id => raw.charity.includes(id));
+    }
+    if (raw?.seniors && ['x','y'].every(key => Number.isInteger(raw.seniors[key]) && Math.abs(raw.seniors[key]) <= 3)) {
+      labs.seniors = {x:raw.seniors.x, y:raw.seniors.y};
+    }
+    if (Array.isArray(raw?.finale) && raw.finale.length === 9 &&
+      Array.from(raw.finale).every(n => Number.isInteger(n) && n >= 0 && n < 4)) {
+      labs.finale = [...raw.finale];
+    }
+    return labs;
+  }
+  function moveTracing(pos, dx, dy) {
+    const shift = n => Math.max(-3, Math.min(3, Math.round(n)));
+    return {x:shift(pos.x + dx), y:shift(pos.y + dy)};
+  }
+  // Clockwise bit order makes a quarter turn a one-bit circular shift.
+  const directions = [
+    {name:'up', bit:1, opposite:4, delta:-3},
+    {name:'right', bit:2, opposite:8, delta:1},
+    {name:'down', bit:4, opposite:1, delta:3},
+    {name:'left', bit:8, opposite:2, delta:-1}
+  ];
+  const relayShape = [3,3,3,11,3,11,10,10,3];
+  const relayStart = [1,1,3,3,3,0,1,0,1];
+  const relayGuide = [2,1,2,0,3,1,0,0,3];
+
+  function rotateRelay(turns, index, delta=1) {
+    return turns.map((n,i) => i === index ? (n+delta+4)%4 : n);
+  }
+  function ports(turns) {
+    return relayShape.map((shape,i) => ((shape << turns[i]) | (shape >> (4-turns[i]))) & 15);
+  }
+  function trace(turns) {
+    const masks = ports(turns);
+    // Follow paths from each left-hand edge. Only reciprocal ports connect.
+    const live = new Set(), verified = new Set(), sources = [], decoys = new Set();
+    for (const start of [0,3,6]) {
+      if (!(masks[start] & 8)) continue;
+      const reached = new Set([start]);
+      for (const i of reached) {
+        for (const {bit,opposite,delta} of directions) {
+          if (!(masks[i] & bit)) continue;
+          if (bit === 8 && i%3 === 0 || bit === 2 && i%3 === 2) continue;
+          if (masks[i+delta] & opposite) reached.add(i+delta);
+        }
+      }
+      for (const i of reached) live.add(i);
+      for (const i of [2,8]) if (reached.has(i) && (masks[i] & 2)) decoys.add(i);
+      if (reached.has(5) && (masks[5] & 2)) {
+        sources.push(start);
+        for (const i of reached) verified.add(i);
+      }
+    }
+    return {masks,live,verified,sources,decoys,solved:sources.length === 3 && decoys.size === 0};
+  }
+  function relayHint(turns) {
+    const now = ports(turns), goal = ports(relayGuide);
+    const index = [0,3,4,1,2,5,6,7,8].find(i => now[i] !== goal[i]);
+    if (index === undefined || trace(turns).solved) return null;
+    const steps = ((relayGuide[index] - turns[index] + 4) % 4) % (relayShape[index] === 10 ? 2 : 4);
+    return {index,steps};
+  }
+  return {puzzles,gate,connects,normalizeLabs,moveTracing,directions,relayStart,rotateRelay,trace,relayHint};
 })();
 if (typeof module !== 'undefined') module.exports=AdventureModel;
