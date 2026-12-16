@@ -47,13 +47,49 @@ const EvidenceDesk = (() => {
     'A hundred lunches a day. Why is the kitchen collecting dust?',
     'Three fronts. One tower. Can we trace the transfers to the person in charge?'
   ];
-  let selected, exhibit;
+  let selected, exhibit, linking;
   function start() {
     selected = state.phase === 'case' ? state.activeCaseIndex : state.nextCaseIndex;
     exhibit = null;
+    linking = false;
     render();
   }
+  function updateStats() {
+    els.boardStats.innerHTML = getTotalFound() + '/' + TOTAL_EVIDENCE + ' clues &nbsp; · &nbsp; ' +
+      getTotalObservations() + '/' + getObservationTotal() + ' observations &nbsp; · &nbsp; ' +
+      state.deductions.size + '/' + Deductions.stories.length + ' scoops &nbsp; · &nbsp; ' +
+      getScore() + '/100 <span class="rank-mark">' + getRank() + '</span>';
+  }
+  function toggleLinks() {
+    linking = !linking;
+    playSfx('page');
+    render();
+    if (!linking) document.getElementById('linkClues')?.focus({preventScroll:true});
+    document.querySelector('.board-shell').scrollTop = 0;
+  }
+  document.addEventListener('keydown', event => {
+    if (els.boardOverlay.classList.contains('hidden')) return;
+    // Safari normally skips buttons when tabbing. Keep the whole case file
+    // keyboard-operable and contain focus even after replacing a page.
+    if (event.key === 'Tab' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      const controls = [...els.boardOverlay.querySelectorAll('button:enabled')].filter(b => b.offsetParent);
+      if (!controls.length) return;
+      const current = controls.indexOf(document.activeElement);
+      event.preventDefault();
+      event.stopPropagation();
+      const from = current === -1 && event.shiftKey ? 0 : current;
+      controls[(from + controls.length + (event.shiftKey ? -1 : 1)) % controls.length].focus();
+      return;
+    }
+    if (event.key !== 'Escape' || !linking) return;
+    event.stopPropagation();
+    event.preventDefault();
+    toggleLinks();
+  }, true);
   function render() {
+    // A scene refresh can finish a clue's filing animation or a hint timer
+    // while the desk is open. Do not clear pins the player is working on.
+    if (linking && els.boardGrid.querySelector('.string-desk')) return;
     const file = files[selected], here = WalkScene.sceneKey() === file.id;
     const found = file === FINALE ? state.finaleFound : state.collected[file.id];
     const people = state.interviews[file.id];
@@ -62,15 +98,27 @@ const EvidenceDesk = (() => {
     const focus = filed.find(item => item.id === exhibit) || filed[0];
     const closed = state.completedCases.has(file.id);
     const pages = els.boardGrid;
-    els.boardStats.innerHTML = getTotalFound() + '/' + TOTAL_EVIDENCE + ' clues &nbsp; · &nbsp; ' +
-      getTotalObservations() + '/' + getObservationTotal() + ' observations &nbsp; · &nbsp; ' +
-      getScore() + '/100 <span class="rank-mark">' + getRank() + '</span>';
+    updateStats();
     els.boardTrail.innerHTML = files.map((source,i) => {
       const locked = i > state.nextCaseIndex;
       return '<button data-index="' + i + '" aria-pressed="' + (selected === i) + '"' +
         (locked ? ' disabled' : '') + '><b>0' + (i+1) + '</b> ' +
         (locked ? 'Sealed' : tabs[i]) + (state.completedCases.has(source.id) ? ' ✓' : '') + '</button>';
     }).join('');
+    const stack = document.querySelector('.board-shell');
+    els.boardTrail.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
+      selected = Number(button.dataset.index);
+      exhibit = null;
+      linking = false;
+      playSfx('page');
+      render();
+      els.boardTrail.querySelector('[aria-pressed=true]').focus({preventScroll:true});
+      stack.scrollTop = 0;
+    }));
+    if (linking) return StoryDesk.mount({file, found, captions, back:toggleLinks, updateStats});
+    const scoops = Deductions.cases[file.id];
+    const cuttings = scoops.filter(story => state.deductions.has(story.id)).length;
+    const playable = scoops.some(story => !state.deductions.has(story.id) && Deductions.available(story,found));
     const lead = closed ? file.bust : !here ? 'Pick up the red phone at HQ to take this case.' :
       document.getElementById('agentGoal').textContent;
     const confront = document.getElementById('adventureConfront');
@@ -90,6 +138,12 @@ const EvidenceDesk = (() => {
         <div class="people">${mugshots}</div>
         <p class="brief">${stories[selected]}</p>
         ${note ? '<small class="noted">Spotted &nbsp; ' + note + '</small>' : ''}
+        <button id="linkClues" class="${playable ? 'story-ready' : ''}">
+          ${StoryDesk.pinIcon}
+          <span>${cuttings === scoops.length ? 'Read clippings' : 'Link clues'}
+          <small>${playable ? 'Optional · Break a story' : cuttings === scoops.length ? 'The Hotline Herald' : 'Optional · File more clues'}</small></span>
+          <strong>${cuttings}/${scoops.length} scoops ›</strong>
+        </button>
       </section>
       <section class="right-file">
         <div class="next-note">${ready ?
@@ -114,15 +168,7 @@ const EvidenceDesk = (() => {
         els.sceneWorld.querySelector('.npc-' + role)?.click();
       });
     });
-    const stack = document.querySelector('.board-shell');
-    els.boardTrail.querySelectorAll('button').forEach(button => button.addEventListener('click', () => {
-      selected = Number(button.dataset.index);
-      exhibit = null;
-      playSfx('page');
-      render();
-      els.boardTrail.querySelector('[aria-pressed=true]').focus({preventScroll:true});
-      stack.scrollTop = 0;
-    }));
+    document.getElementById('linkClues').addEventListener('click',toggleLinks);
     pages.querySelectorAll('[data-look]').forEach(button => button.addEventListener('click', () => {
       exhibit = button.dataset.look;
       playSfx('select');
@@ -268,6 +314,41 @@ document.getElementById('saveAndExit').addEventListener('click', () => {
 const FrontPage = (() => {
   const printButton = document.getElementById('printReport');
   printButton.addEventListener('click', () => window.print());
+  function extras() {
+    document.getElementById('cityDesk')?.remove();
+    const earned = Deductions.stories.filter(s => state.deductions.has(s.id));
+    if (!earned.length) return;
+    const count = earned.length, full = count === Deductions.stories.length;
+    if (full) earned.push({
+      headline:'Classifieds · Help wanted',
+      copy:'Seeking one honest accountant. Office with a view, once the fog clears. Apply to Box SW-002. No detectives this time, please.'
+    });
+    const section = document.createElement('section');
+    section.id = 'cityDesk';
+    section.innerHTML = `
+      <div class="city-rail">
+        ${earned.length > 1 ? '<button aria-label="Previous clipping">‹</button>' : ''}
+        <strong></strong>
+        ${earned.length > 1 ? '<button aria-label="Next clipping">›</button>' : ''}
+      </div>
+      <div class="city-stories" aria-live="polite">
+        ${earned.map(s => '<div><h4>' + s.headline + '</h4><p>' + s.copy + '</p></div>').join('')}
+      </div>`;
+    const cards = section.querySelectorAll('.city-stories > div');
+    function select(i) {
+      cards.forEach((card, j) => card.classList.toggle('in-view', i === j));
+      section.querySelector('strong').textContent = i === count ?
+        'Bonus · Secret ad' : 'Your scoops · ' + (i+1) + '/' + count;
+      section.querySelectorAll('button').forEach((button, j) => {
+        button.onclick = () => {
+          playSfx('page');
+          select((i + (j ? 1 : -1) + earned.length) % earned.length);
+        };
+      });
+    }
+    select(full ? earned.length - 1 : 0);
+    document.getElementById('pressDetail').before(section);
+  }
   function compose() {
     const seen = id => Object.values(state.observations).some(items => items.has(id));
     const detail = seen('gag-fog') ? 'The fog machine has been impounded. Police expect everything to clear up by morning.' :
@@ -285,6 +366,7 @@ const FrontPage = (() => {
     document.getElementById('pressDetail').textContent = count === total ?
       'Special commendation for investigative reporting. Every lead followed, right down to the candy bowl.' :
       'Tomorrow’s edition   /   Nick & David and the emotional-support submarine';
+    extras();
   }
   return { compose };
 })();

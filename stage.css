@@ -106,6 +106,8 @@
 .walkable[data-walk-scene="finale"] .npc-owner::before,.walkable[data-walk-scene="finale"] .npc-owner .stage-face { width:265%; height:125%; top:-25%; }
 .walkable .npc i { right:0; bottom:-3%; width:21px; height:21px; font-size:11px; }
 .walkable .hotspot span,.walkable .npc span { top:auto; min-width:0; width:max-content; }
+.walkable.approaching :is(.hotspot,.npc):not(:focus-visible) span { visibility:hidden }
+.walkable.approaching .hotspot:hover:not(:focus-visible) {border-color:transparent;box-shadow:none;background:none}
 .walkable .hotspot:focus-visible,.walkable .npc:focus-visible,.walkable .hotspot:hover,.walkable .npc:hover { z-index:104!important; }
 .walkable .actor-name { top:98%; }
 .walkable .scene-actor.speaking .actor-name { opacity:0; }
@@ -128,7 +130,7 @@
 @keyframes set-cross { from{translate:-137% -23%} 25%{translate:-104% -21%} 50%{translate:-68% -11%} 75%{translate:-34% -9%} to{translate:0 0} }
 .walkable[data-walk-scene="daycare"] .hotspot-layer { z-index:105; }
 .walkable .scene-actor.articulated .actor-sprite,.stride-art { display:none; }
-.walkable .scene-actor.articulated .stride-art { display:block; position:absolute; inset:-50% auto auto -50%; width:200%; height:150%; transform:scaleX(var(--facing)); }
+.walkable .scene-actor.articulated .stride-art { display:block; position:absolute; inset:-50% auto auto -50%; width:200%; height:200%; transform:scaleX(var(--facing)); }
 .walkable :is(.scanning-scene,.auditing-scene) .scene-scan-beam {
   display:block; inset:0; width:100%; height:100%; clip-path:none; background:none;
   z-index:101; animation:none; filter:none;
@@ -270,3 +272,35 @@
   66% { transform:translateX(-50%) rotate(-8deg) scale(-1,1.025) }
   100% { transform:translateX(-50%) rotate(-6deg) scaleX(-1) }
 }
+
+/* Hold the room, hit targets and painted clues in registration during a
+   closer inspection. Only the artwork of the second detective reacts. */
+@media (prefers-reduced-motion:no-preference) {
+  .scene-world.walkable.approaching.detail-shot {
+    transform:translate(-50%,-50%) translate(var(--detail-x),var(--detail-y)) scale(1.235);
+    transition:transform .62s cubic-bezier(.28,.08,.24,1);
+  }
+  .walkable .scene-actor.scene-actor.noticing .actor-sprite {
+    animation:notice-evidence .27s ease-out both;
+  }
+  .walkable .scene-actor.scene-actor.startled .actor-sprite {
+    animation:flinch-at-prop .21s ease-out both;
+  }
+  .walkable .scene-actor.startled .at-rest .stage-lids {animation:surprise-blink .19s steps(1) both}
+  .walkable .scene-actor.startled .at-rest .stage-mouth {opacity:1}
+  .walkable .scene-gag.gag-coins strong {position:relative;bottom:clamp(24px,4vw,72px)}
+}
+@keyframes surprise-blink {0%,67%{opacity:1} 68%,100%{opacity:0}}
+@keyframes notice-evidence {
+  0% { rotate:0deg; }
+  35% { rotate:calc(-2deg * var(--facing));scale:1.02 .97 }
+  100% { rotate:calc(5deg * var(--facing));scale:.99 1.018 }
+}
+@keyframes flinch-at-prop {
+  0% { rotate:0deg }
+  20% { scale:1.04 .94 }
+  60% { rotate:calc(-10deg * var(--facing));scale:.98 1.055 }
+  100% { rotate:calc(-4deg * var(--facing));scale:1 1 }
+}
+.stage-box-top { display:none }
+.stage-art[data-action="gag-squeak"] .stage-box-top { display:inline }

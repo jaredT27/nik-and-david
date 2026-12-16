@@ -1,0 +1,62 @@
+/* The dialogue UI owns the frame. The performance inside it is decorative
+   and leaves the original focus, hit targets and text layout intact. */
+.acting-cel,.acting-body,.acting-head,.acting-paint,.acting-cel .stage-receiver {
+  position:absolute;inset:0;width:100%;height:100%;pointer-events:none
+}
+.acting-cel:not(.acting-solo) {display:none}
+@media (min-width:701px) and (min-height:430px), (orientation:landscape) and (min-width:600px) {
+  .close-up .acting-cel {display:block}
+}
+.acting-cel {
+  --tip:-2deg;--stress:2deg;--lift:-7deg;--lean:1%;
+  transform:scaleX(var(--turn));transform-origin:50% 50%
+}
+.acting-cel[data-mood="skeptical"] {--tip:-4deg;--stress:2deg;--lift:-10deg;--lean:1.7%}
+.acting-cel[data-mood="firm"] {--tip:2deg;--stress:4deg;--lift:-5deg;--lean:2.4%}
+.acting-cel[data-mood="proud"] {--tip:-3deg;--stress:2deg;--lift:-13deg;--lean:1.5%}
+.acting-cel[data-mood="wary"] {--tip:2deg;--stress:-3deg;--lift:5deg;--lean:-1.7%}
+.acting-cel[data-mood="alarm"] {--tip:-4deg;--stress:-5deg;--lift:-12deg;--lean:-2.7%}
+.acting-cel .acting-paint {background:var(--sheet) var(--atlas-pos)/var(--atlas-size) no-repeat}
+.acting-cel .stage-receiver {display:block}
+.acting-body {transform-origin:48% 64%}
+@media (prefers-reduced-motion:no-preference) {
+  .acting-body {animation:acting-breathe 3.2s ease-in-out infinite alternate}
+  .acting-cel:not(.acting-solo) {animation:acting-enter .32s cubic-bezier(.19,.72,.26,1) both}
+  .acting-solo {animation:acting-turn .43s ease-out both}
+  .acting-head {animation:acting-nod .76s cubic-bezier(.33,0,.22,1) both}
+  .acting-listener .acting-head {animation-delay:.14s}
+  .acting-listener .acting-body {animation-duration:3.7s;animation-delay:-1.6s}
+  .acting-hand {animation:acting-emphasize .9s cubic-bezier(.25,0,.34,1) both}
+  .acting-speaking .acting-hand {animation:acting-emphasize .9s cubic-bezier(.25,0,.34,1) both,acting-carry 1.1s .9s ease-in-out infinite alternate}
+}
+@keyframes acting-enter {
+  from {translate:-7% 5%;rotate:-4deg;opacity:.28}
+  67% {translate:var(--lean) -.8%;rotate:1deg;opacity:1}
+  to {translate:0;rotate:0deg;opacity:1}
+}
+@keyframes acting-turn {
+  from {translate:0;rotate:0deg}
+  41% {translate:calc(var(--lean)*var(--turn)) -.9%;rotate:calc(.45*var(--stress)*var(--turn))}
+  to {translate:0;rotate:0deg}
+}
+@keyframes acting-breathe {
+  from {transform:translateY(.1%) rotate(-.32deg)}
+  to {transform:translateY(-.52%) rotate(.36deg)}
+}
+@keyframes acting-nod {
+  0% {rotate:0deg}
+  29% {rotate:var(--stress)}
+  68% {rotate:var(--tip)}
+  100% {rotate:calc(.48*var(--tip))}
+}
+@keyframes acting-emphasize {
+  0% {rotate:2deg}
+  16% {rotate:4deg}
+  46% {rotate:var(--lift)}
+  72% {rotate:calc(.2*var(--lift))}
+  100% {rotate:calc(.4*var(--lift))}
+}
+@keyframes acting-carry {
+  from {translate:0}
+  to {translate:0 .55%}
+}

@@ -31,18 +31,38 @@ const WalkScene = (() => {
     actor.el.style.zIndex = Math.round(actor.y);
   }
   function face(actor, x) {
-    if (Math.abs(actor.x - x) > .1) actor.facing = x > actor.x ? 1 : -1;
+    if (Math.abs(actor.x - x) <= .1) return;
+    const facing=x>actor.x ? 1 : -1;
+    if (facing===actor.facing) return;
+    actor.facing=facing;
     paint(actor);
+    // A listening detective can turn independently of the lead's trip. Never
+    // hold up dialogue, input or the next movement waiting for this reaction.
+    if (!art?.turn || reducedMotion.matches || locked || actor.el.classList.contains('answering')) return;
+    cancelAnimationFrame(actor.pivot);
+    const start=performance.now();
+    function pivot(now) {
+      const t=(now-start)/184;
+      if(t>=1 || reducedMotion.matches) {
+        actor.el.classList.remove('articulated');
+        actor.pivot=0;
+      } else {
+        art.turn(actor,t);
+        actor.pivot=requestAnimationFrame(pivot);
+      }
+    }
+    pivot(start);
   }
   function stop(actor) {
+    cancelAnimationFrame(actor.pivot); actor.pivot=0;
     sprite(actor,4);
-    actor.el.classList.remove('walking','arrived','articulated','answering','responding');
+    actor.el.classList.remove('walking','arrived','articulated','answering','responding','noticing','startled');
   }
   function cancel() {
     ticket++; cancelAnimationFrame(frame); clearTimeout(timeout);
     job = null; locked = false; lastTarget = null;
     layer.classList.remove('scanning-scene','auditing-scene');
-    world.classList.remove('approaching','caught','desk-shot');
+    world.classList.remove('approaching','caught','desk-shot','detail-shot');
     marker.hidden = true;
     Object.values(actors).forEach(stop);
     art?.react(null);
@@ -91,37 +111,42 @@ const WalkScene = (() => {
   function trip(actor, to, passingLane, passingX) {
     const path = WalkModel.path(actor,to,passingLane,passingX);
     const length = path.reduce((sum,p,i)=>sum+WalkModel.distance(i ? path[i-1] : actor,p),0);
-    return { actor, path, length, remaining:length, stride:0, plant:0 };
+    return { actor, path, length, remaining:length, startFacing:actor.facing, plant:0 };
   }
-  function move(route, distance, hurry, lead) {
+  function move(route, distance, hurry, lead, elapsed) {
     const {actor,path} = route;
     if (!path.length) return;
+    if (!route.plan || route.hurry!==hurry) {
+      route.plan=WalkModel.footprints(actor,path,hurry);
+      route.hurry=hurry;
+    }
+    actor.facing=route.plan.facing;
     while (path.length && distance > 0) {
       const p = path[0], dx = p.x - actor.x, length = WalkModel.distance(actor,p);
-      if (Math.abs(dx) > .1) actor.facing = dx > 0 ? 1 : -1;
       const step = Math.min(distance,length), ratio = length ? step/length : 1;
       actor.x += dx*ratio; actor.y += (p.y-actor.y)*ratio;
-      route.stride += step / ((hurry ? 9.4 : 7.9) * WalkModel.depth(actor.y));
       distance -= step; route.remaining = Math.max(0,route.remaining-step);
       if (length <= step + .001) path.shift();
     }
     paint(actor);
     if (!path.length) { stop(actor); return; }
     actor.el.classList.add('walking');
-    const stride = route.stride;
-    if (lead && route.plant !== Math.floor(stride)) {
-      route.plant = Math.floor(stride);
+    const gait=WalkModel.gait(route.plan,route.plan.length-route.remaining);
+    const stride=gait.steps;
+    const pivot=elapsed/(hurry ? .085 : .144);
+    if(route.startFacing!==actor.facing && pivot<1 && art?.turn?.(actor,pivot)) return;
+    if (lead && route.plant !== Math.floor(stride+.055)) {
+      route.plant = Math.floor(stride+.055);
       if (typeof CustomEvent !== 'undefined') world.dispatchEvent(new CustomEvent('nik-step',{detail:{agent:actor.id,hurry,scene:mountedScene}}));
     }
-    const plant = Math.max(0,1-route.remaining/4.5);
-    if (!art?.stride?.(actor,stride,hurry,plant)) sprite(actor,Math.floor(stride*2)%4);
+    if (!art?.stride?.(actor,stride,hurry,gait)) sprite(actor,Math.floor(stride*2)%4);
   }
-  function travel(target, label, done, hurry = false, pose = 5, faceX = target.x, prop = null) {
+  function travel(target, label, done, hurry = false, pose = 5, faceX = target.x, prop = null, onContact = null) {
     if (blocked()) return;
     cancel();
     world.classList.remove('taking-calls');
     const id = ticket, startScene = sceneKey(), actor = actors[state.firstCase.agent];
-    if (!actor) { done?.(); return; }
+    if (!actor) { onContact?.(); done?.(); return; }
     const partner = actors[actor.id === 'nik' ? 'david' : 'nik'];
     const pickup = actor.id==='david' && prop==='receipts' && pose===5;
     const others = cast(startScene);
@@ -148,6 +173,11 @@ const WalkScene = (() => {
       world.style.setProperty('--push-x',`${(50-to.x)*.048}%`);
       world.style.setProperty('--push-y',`${(50-(to.y-16))*.048}%`);
       world.classList.add('approaching');
+      // Keep the hand, object and face together as the last steps slow down.
+      const targetY=WalkScenes[startScene][prop]?.[1] ?? to.y;
+      const centerX=to.x*.6+faceX*.4, centerY=(to.y-14)*.7+targetY*.3;
+      world.style.setProperty('--detail-x',`${(50-centerX)*.235}%`);
+      world.style.setProperty('--detail-y',`${(50-centerY)*.235}%`);
     }
     job = { hurry }; lastTarget = prop;
     status.textContent = `${actor.id === 'nik' ? 'Nick' : 'David'} → ${label}`;
@@ -160,38 +190,46 @@ const WalkScene = (() => {
       face(partner,actor.x);
       const direction = Math.abs(actor.x-faceX)>.1 ? Math.sign(faceX-actor.x) : fromFacing;
       const duration = !done || reducedMotion.matches ? 0 : hurry ? 135 :
-        pickup ? (fromFacing!==direction ? 1370 : 1170) : pose===7 ? 270 : 435;
-      if (done) { actor.el.classList.add('arrived'); art?.react(prop); }
+        pickup ? (fromFacing!==direction ? 1370 : 1170) : pose===7 ? 270 : onContact ? 660 : 435;
+      if (done) actor.el.classList.add('arrived');
       status.textContent = done ? `${prop==='hotline' ? 'Answering' : pose===7 ? 'Talking to' : 'Examining'} ${label}…` : status.dataset.idleMessage;
       function complete() {
         if (id !== ticket) return;
         if (invalid()) { cancel(); return; }
-        stop(actor); partner.el.classList.remove('responding'); face(actor,faceX); job = null;
-        world.classList.remove('approaching','caught','desk-shot');
+        stop(actor); partner.el.classList.remove('responding','startled','noticing'); face(actor,faceX); job = null;
+        world.classList.remove('approaching','caught','desk-shot','detail-shot');
         if (prop === 'hotline') actor.el.classList.add('answering');
         done?.();
       }
       if (!duration || hurry || !art) {
+        if(done) { art?.react(prop); onContact?.(); }
         face(actor,faceX); sprite(actor,done ? pose : 4);
         timeout=setTimeout(complete,duration);
         return;
       }
       const started=performance.now();
+      let touched=false;
       function reach(now) {
         if (id !== ticket) return;
         if (invalid()) { cancel(); return; }
         const t=Math.min(1,(now-started)/duration);
+        if (!touched && (pickup || t>=.54 || reducedMotion.matches)) {
+          touched=true; art?.react(prop); onContact?.();
+        }
         if (t>=1 || reducedMotion.matches) { complete(); return; }
-        actor.facing = t<.15 ? fromFacing : direction;
+        actor.facing = direction;
         paint(actor);
         // Give the pivot more screen time without shifting the grip or
         // splitting the witnesses' cues from the animation clock.
         const beat = pickup && fromFacing!==direction
-          ? (t<.30 ? t*.22/.30 : .22+(t-.30)*.78/.70) : t;
+          ? (t<.30 ? t*.22/.30 : .22+(t-.30)*.78/.70)
+          : lead.pivot && t<.54 ? t+lead.pivot*.32*(1-t/.54) : t;
         if (pickup) {
           // Her eyes follow the page first. Nick catches on a beat later.
           if (!state.firstCase.distracted && beat>=.57) world.classList.add('caught');
           if (beat>=.73) partner.el.classList.add('responding');
+        } else if (beat>=(prop==='gag-fog' ? .71 : .59) && pose!==7) {
+          partner.el.classList.add(prop?.startsWith('gag-') ? 'startled' : 'noticing');
         }
         if (!art?.reach?.(actor,pose,beat,fromFacing!==direction,prop)) sprite(actor,pose);
         frame=requestAnimationFrame(reach);
@@ -206,10 +244,21 @@ const WalkScene = (() => {
       const advance = (route,wait,pace,primary) => {
         if (elapsed<wait || !route.path.length) return;
         const step = reducedMotion.matches ? 1000 : dt*pace*WalkModel.pace(route.remaining,elapsed-wait,hurry);
-        move(route,step,hurry,primary);
+        move(route,step,hurry,primary,elapsed-wait);
       };
       advance(lead, crossing ? delay : 0,1,true);
+      // Start looking back at a nearby object during the last step. Carry
+      // the same fraction of the turn into reach(), ending at contact.
+      const toward=Math.sign(faceX-to.x);
+      if (onContact && !hurry && !reducedMotion.matches && lead.path.length &&
+          lead.remaining<2.6 && lead.length>4 && toward===-actor.facing && art?.turn) {
+        lead.pivot=.52*(1-lead.remaining/2.6);
+        actor.facing=toward;
+        paint(actor);
+        art.turn(actor,lead.pivot);
+      }
       if (pickup && !hurry && !reducedMotion.matches && lead.remaining<18) world.classList.add('desk-shot');
+      else if (done && !hurry && !reducedMotion.matches && pose!==7 && lead.remaining<16) world.classList.add('detail-shot');
       if (companion) {
         const pace = Math.min(1.28,Math.max(.86,companion.length/Math.max(lead.length,10)));
         advance(companion,crossing?0:delay,pace,false);
@@ -219,9 +268,9 @@ const WalkScene = (() => {
     }
     frame = requestAnimationFrame(tick);
   }
-  function approach(id, done, hurry) {
-    if (!enabled()) { done(); return; }
-    const key = sceneKey(), t = WalkScenes[key][id]; if (!t) { done(); return; }
+  function approach(id, done, hurry, onContact) {
+    if (!enabled()) { onContact?.(); done(); return; }
+    const key = sceneKey(), t = WalkScenes[key][id]; if (!t) { onContact?.(); done(); return; }
     const movedOwner = key === 'daycare' && id === 'owner' && state.firstCase.distracted;
     const chat = id === 'owner' || id === 'witness';
     const ready = typeof FirstCase!=='undefined' && id==='receipts' && FirstCase.armed ||
@@ -230,8 +279,16 @@ const WalkScene = (() => {
     // Inspection needs a palm on the desk. For a scan David stands farther
     // back, leaving a clear path between the lens and the ink.
     const pickup = id==='receipts' && state.firstCase.agent==='david' && !ready;
-    const destination = pickup ? {x:52,y:70} : {x:movedOwner ? 69:t[2],y:t[3]};
-    travel(destination,t[6],done,hurry,pose,movedOwner?81:t[0],id);
+    // At arm's length from the actual painted prop. The scanner keeps its
+    // wider marks so the beam and the reader's hand both stay visible.
+    const close={
+      'gag-squeak':[44.8,77], 'gag-jar':[55,72], 'gag-fog':[88,78],
+      'gag-sedan':[87,81], 'gag-crayons':[57,74], 'gag-candy':[87,72],
+      'gag-bingo':[39,70], 'gag-juice':[19,74], boat:[43,72], ledger:[48,73],
+      receipts:[50,74], signin:[45,70], 'secret-lair':[41,70], medicare:[46,70]
+    }[id];
+    const destination = pickup ? {x:52,y:70} : close && !ready ? {x:close[0],y:close[1]} : {x:movedOwner ? 69:t[2],y:t[3]};
+    travel(destination,t[6],done,hurry,pose,movedOwner?81:t[0],id,onContact);
   }
   function speaker(target) {
     if (!enabled() || !target || !actors.nik || job || locked) return;

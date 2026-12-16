@@ -48,15 +48,31 @@ Chrome and WebKit each checked 35 accessible props across five rooms at 1366×76
 
 In fresh Chrome sessions at 1366×768 with reduced motion, we counted encoded image response bodies after choosing **New Case** and before answering the phone. The previous optimized build fetched 3,941,857 bytes and the revised build fetched 1,450,336 bytes, a 63.2% reduction. Both exclude the identical 359,514-byte title image. The next room starts loading during the call. These numbers measure image traffic only.
 
+## December 16, 2026 · Character acting and gameplay
+
+We compared the game at `9b36e64` with a playable revision. Three builders worked on walking and interactions, dialogue acting, and optional deductions. The integration pass added a second line of questioning for each of nine claims. The original route remains playable. Each answer checks the current statement so a card rejected for one claim can be decisive on a follow-up.
+
+Four blind reviewers saw shuffled pairs of stills and gameplay clips. Five fresh reviewers assessed revisions over three more rounds. These are individual judgments. Silent clips show gestures and timing, with no evidence about the quality of the sound. The footage stays out of the release.
+
+| Scene | Review and response |
+| --- | --- |
+| Interviews | The new performances won both comparisons. The witness briefly smiled mid-scold. A second reviewer narrowly preferred her revised expression. We kept the sharp brow and turned down the corners of her mouth. |
+| Charity and tower | The first reviewer preferred the new toy, jar and fog interactions. We moved the sound to contact, gave Nick a recoil and adjusted David’s turn. A second reviewer preferred all three revised samples. The jar clips ended at different points in the lift, so that result says little about recovery. We then moved the label above the lens and gave the partner a delayed blink. |
+| Daycare pickup | Sam & Max won four short comparisons on weight and foot contact. One reviewer caught a shoe disappearing at the edge of the canvas. We extended the canvas, shortened uphill strides and rolled the heel up before push-off. The final reviewer preferred our acting when the woman raised her palm and David saw the price. The stop and pivot still looked stiffer. The reference shows a walk-in, and a lamp obscures an early step. |
+| Evidence board | The new board and inference screen won their first pairs. More plausible alternative explanations and a clear optional label won the follow-up. The daycare note is still a strong hint in this first puzzle. |
+| Confrontation | Reviewers preferred the two-character exchange and proof card. A reviewer found the original stamp ambiguous. The revised “Claim disproved” stamp won the next comparison. We also retained the contradicted statement beside the proof. |
+
 ## Reproduce the checks
 
-Run `npm test` for the 59 dependency-free tests. For the separate browser walkthrough, start the server in the [README](../README.md) and use an environment with Playwright and its browser binaries installed.
+Run `npm test` for the dependency-free tests. For the separate browser walkthrough, start the server in the [README](../README.md) and use an environment with Playwright and its browser binaries installed.
 
 ```sh
 node tests/playthrough.cjs
 BROWSER=webkit node tests/playthrough.cjs
+MOTION=1 CHANNEL=chrome node tests/playthrough.cjs
+EXTENDED=1 BROWSER=webkit node tests/playthrough.cjs
 ```
 
-Pass a site URL as the first argument to test the public build. Use `CHANNEL=chrome` for installed Chrome. The script starts a clean browser session, follows the UI through every case, reloads mid-scan, collects 18 clues, opens every confrontation through the board, checks the newspaper and returns to the title. It skips the movies and requests reduced motion. Screenshots are written under `output/playwright/`.
+Pass a site URL as the first argument to test the public build. Use `CHANNEL=chrome` for installed Chrome. The script starts a clean browser session, follows the UI through every case, reloads mid-scan, collects 18 clues, opens every confrontation through the board, checks the newspaper and returns to the title. It skips the movies and requests reduced motion by default. `MOTION=1` enables normal motion. `EXTENDED=1` solves all eight stories and all nine follow-ups. It checks retries, a wrong exhibit, a mid-confrontation reload, the resulting score of 98, and the bonus classified. Screenshots are written under `output/playwright/`.
 
 We also checked normal-motion recordings, all seven alternate interviews, all 18 evidence captions, 265 target centers across five desktop sizes, independent music and mute settings, blocked audio and storage, and a one-page A4 print. These were separate checks. Long-session play balance and subjective audio quality still need player feedback.

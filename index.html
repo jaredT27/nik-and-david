@@ -26,6 +26,9 @@
     <link rel="stylesheet" href="stage.css?v=1" />
     <link rel="stylesheet" href="marquee.css?v=coast" />
     <link rel="stylesheet" href="casebook.css?v=1" />
+    <link rel="stylesheet" href="acting.css?v=1" />
+    <link rel="stylesheet" href="deductions.css?v=1" />
+    <link rel="stylesheet" href="showdown.css?v=1" />
   </head>
   <body>
     <div id="app">
@@ -48,7 +51,7 @@
         <div id="creditsPanel" class="credits-panel hidden" role="dialog" aria-modal="true" aria-labelledby="creditsTitle">
           <button id="closeCredits" class="icon-button" aria-label="Close case notes">&times;</button>
           <h2 id="creditsTitle">Case Notes</h2>
-          <p><strong>How to play:</strong> Click an object to walk over and investigate. Use 1 for Nick (talk) and 2 for David (gadgets). Choose a gadget, then click an object to use it. Select a filed clue, then click a person to ask about it. Escape cancels your selection. Press H to reveal objects. Hover or use the left and right arrows to magnify one, then click or press Enter to investigate. Press B to open the evidence board, review a clue or save and return to the title. F switches full screen on and off. Space completes a line, then advances or chooses the first reply. There is no time limit. Hints are free.</p>
+          <p><strong>How to play:</strong> Click an object to walk over and investigate. Use 1 for Nick (talk) and 2 for David (gadgets). Choose a gadget, then click an object to use it. Select a filed clue, then click a person to ask about it. Escape cancels your selection. Press H to reveal objects. Hover or use the left and right arrows to magnify one, then click or press Enter to investigate. Press B to open the evidence board, review a clue or save and return to the title. Link clues on the board to break a story for the paper. In a confrontation, challenge a claim with evidence or ask a follow-up to change the subject. F switches full screen on and off. Space completes a line, then advances or chooses the first reply. There is no time limit. Hints are free.</p>
           <p>Five locations, three fake businesses, one mastermind, and enough suspicious paperwork to make David extremely calm.</p>
           <p>Screening room · replay the 23-second briefing and the animated capers. Pause to read at your own pace. Later scenes contain spoilers.</p>
           <div class="cinema-gallery">
@@ -177,15 +180,22 @@
     <section id="confrontOverlay" class="confront-overlay hidden" role="dialog" aria-modal="true" aria-label="Confrontation">
       <div class="confront-shell">
         <button id="closeConfront" class="icon-button" aria-label="Back away from the confrontation">&times;</button>
-        <header class="confront-header">
-          <div id="confrontPortrait" class="confront-portrait" aria-hidden="true"></div>
-          <div class="confront-copy">
-            <p id="confrontKicker" class="eyebrow">The claim</p>
-            <h2 id="confrontClaim"></h2>
+        <header class="hearing-floor">
+          <div class="hearing-player" aria-hidden="true"><div id="challenger"></div></div>
+          <div class="hearing-owner" aria-hidden="true"><div id="confrontPortrait"></div></div>
+          <div class="testimony">
+            <div class="claim-bubble">
+              <p><span id="confrontKicker"></span><span id="claimNumber"></span></p>
+              <h2 id="confrontClaim" aria-live="polite"></h2>
+            </div>
+            <button id="pressWitness" type="button"></button>
           </div>
         </header>
-        <p id="confrontPrompt" class="confront-prompt" aria-live="polite"></p>
-        <div id="confrontChoices" class="confront-choices"></div>
+        <div class="hearing-desk">
+          <p id="confrontPrompt" class="confront-prompt" aria-live="polite"></p>
+          <div id="confrontChoices" class="confront-choices"></div>
+          <small id="wrongCost">Each wrong exhibit costs 2 points. Questions are free.</small>
+        </div>
       </div>
     </section>
 
@@ -294,6 +304,7 @@
     <script src="walk-model.js?v=spyfox-review-3"></script>
     <script src="first-case-model.js?v=spyfox-review-3"></script>
     <script src="cutscenes.js?v=playable-opening-1"></script>
+    <script src="deductions.js?v=1"></script>
     <script src="game.js?v=playable-opening-1"></script>
     <script src="audio.js?v=1"></script>
     <script src="first-case.js?v=spyfox-review-3"></script>
@@ -303,5 +314,6 @@
     <script src="lens.js?v=1"></script>
     <script src="field-kit.js?v=playable-opening-1"></script>
     <script src="casebook.js?v=1"></script>
+    <script src="showdown.js?v=1"></script>
   </body>
 </html>

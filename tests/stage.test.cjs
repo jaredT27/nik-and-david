@@ -56,3 +56,46 @@ test('Opposing travel routes separate in depth and brake before the final plant'
   assert.ok(model.pace(.15,.5,false)<cruising);
   assert.ok(model.pace(20,.5,true)>cruising);
 });
+
+test('Every stance pins the support shoe to the set throughout contact, including the catch step', () => {
+  for(const id of ['nik','david']) for(const hurry of [false,true]) {
+    for(const [from,to,pass] of [
+      [[12,86],[90,71]], [[94,73],[11,90],94], [[37,88],[37,71]], [[47,72],[47,72]],
+      [[13,75],[13.4,75]], [[72,72],[44.8,77]]
+    ]) {
+      const actor={id,x:from[0],y:from[1],facing:-1};
+      const goal={x:to[0],y:to[1]};
+      const plan=model.footprints(actor,model.path(actor,goal,pass),hurry);
+      const {shoes,beats,length}=plan;
+      assert.equal(beats.at(-1),length);
+      for(let i=0;i<beats.length-1;i++) {
+        const span=beats[i+1]-beats[i];
+        if(!span) continue;
+        const start=model.gait(plan,beats[i]);
+        const end=model.gait(plan,beats[i+1]);
+        for(const part of [0.1,0.5,0.9]){
+          const {feet}=model.gait(plan,beats[i]+span*part);
+          assert.deepEqual(feet[1-i%2],shoes[i+1]);
+          assert.ok(feet[i%2].lift>0 && feet[i%2].lift<=1);
+        }
+        for(const [frame,mark] of [[start,shoes[i]],[end,shoes[i+2]]]) {
+          assert.ok(model.distance(frame.feet[i%2],mark)<1e-8);
+        }
+      }
+      assert.equal(model.gait(plan,0).drive,0);
+      assert.equal(model.gait(plan,length).drive,0);
+      assert.ok(shoes.every(p=>Number.isFinite(p.x)&&Number.isFinite(p.y)));
+    }
+  }
+});
+
+test('A climb to the desk ends with short steps across the floor', () => {
+  const actor={id:'david',x:90,y:88,facing:-1};
+  const desk={x:52,y:70};
+  const route=model.path(actor,desk);
+  const {shoes,beats}=model.footprints(actor,route,false);
+  const flat=model.footprints(actor,model.path(actor,{x:desk.x,y:actor.y}),false);
+  assert.ok(beats.length>flat.beats.length);
+  assert.ok(Math.abs(shoes.at(-3).y-desk.y)<3, 'avoid a steep drop between the last two footprints');
+  assert.ok(route.every((p,i)=>!i||p.y<=route[i-1].y));
+});

@@ -52,7 +52,7 @@ function gameContext() {
     document, console, FirstCaseModel: model, AdventureModel: require('../adventure-model.js'),
     window: { matchMedia: () => ({ matches: true }), addEventListener() {}, localStorage: { getItem: () => null } }
   });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../game.js'), 'utf8') + '\nthis.api = { state, serializeSave, sanitizeSave, applySave };', context);
+  vm.runInContext(fs.readFileSync(path.join(__dirname, '../game.js'), 'utf8') + '\nthis.api = { state, serializeSave, sanitizeSave, applySave, CASES, FINALE, validWrongKeys, wrongPickKey };', context);
   return context.api;
 }
 
@@ -99,4 +99,44 @@ test('Saving and continuing keeps partial work at each bench without accepting i
   assert.equal(state.collected.daycare.size, 0);
   delete raw.labs;
   assert.deepEqual(sanitizeSave(raw).labs, {});
+});
+
+test('Every statement has a distinct, answerable follow-up with independent penalties', () => {
+  const { CASES, FINALE, validWrongKeys, wrongPickKey } = gameContext();
+  const penalties = validWrongKeys();
+  const questions = new Set();
+  for (const source of [...CASES, FINALE]) {
+    source.claims.forEach((claim, index) => {
+      const other = claim.followUp;
+      questions.add(other.question);
+      assert.notEqual(claim.evidence, other.evidence);
+      for (const line of [claim, other]) {
+        assert.ok(line.text && line.win && line.retort);
+        assert.equal(source.evidence.filter(e => e.id === line.evidence).length, 1);
+        for (const e of source.evidence) {
+          const key = wrongPickKey(source, index, line, e);
+          assert.equal(penalties.has(key), e.id !== line.evidence);
+          if (line === claim) assert.equal(key, source.id + ':claim:' + index + ':evidence:' + e.id);
+        }
+      }
+    });
+  }
+  assert.equal(questions.size, 9);
+});
+
+test('A saved claim resumes only in the same case with a complete file', () => {
+  const { state, serializeSave, sanitizeSave, applySave, CASES } = gameContext();
+  state.phase = 'case';
+  state.activeCaseIndex = 0;
+  state.collected.daycare = new Set(CASES[0].evidence.map(e => e.id));
+  state.hearing = {id:'daycare', index:1};
+  const raw = JSON.parse(JSON.stringify(serializeSave()));
+  state.hearing = null;
+  applySave(sanitizeSave(raw));
+  assert.equal(state.hearing.index, 1);
+  for (const hearing of [undefined, {id:'charity',index:1}, {id:'daycare',index:2}, {id:'daycare',index:.5}]) {
+    assert.equal(sanitizeSave({...raw, hearing}).hearing, null);
+  }
+  raw.collected.daycare.pop();
+  assert.equal(sanitizeSave(raw).hearing, null);
 });

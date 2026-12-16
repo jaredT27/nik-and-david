@@ -85,14 +85,28 @@ const CASES = [
     ],
     claims: [
       {
-        text: "Fifty happy children attend every single day!",
+        text: "All fifty kids sign themselves in every morning. I never touch that pen!",
         evidence: "signin",
+        followUp: {
+          question: "Where do they go after signing in?",
+          text: "The slide gets so much use we have to wax it twice a day!",
+          evidence: "toys",
+          win: "You wax it right through the factory wrapping?",
+          retort: "Show me something from the playground."
+        },
         win: "Then why is every signature in the same handwriting, including 'Kid McChildface'?",
         retort: "Adorable. That proves nothing."
       },
       {
-        text: "Every penny goes to crayons and snacks!",
+        text: "Every penny of our snack budget went to the kids. Check the bill!",
         evidence: "receipts",
+        followUp: {
+          question: "Did you keep any audit notes?",
+          text: "I wrote one little reminder for the audit. Just a shopping list.",
+          evidence: "note",
+          win: "“Invent more children.” Which aisle are they in?",
+          retort: "Did you even read what I wrote?"
+        },
         win: "Your snack vendor is Fancy Lobster Emporium.",
         retort: "You call that evidence? I call it decor."
       }
@@ -222,15 +236,29 @@ const CASES = [
     ],
     claims: [
       {
-        text: "Two hundred real, extremely photogenic dogs live here!",
+        text: "I took that photo myself. All two hundred dogs here are rescues!",
         evidence: "stock-dogs",
+        followUp: {
+          question: "Where do they sleep?",
+          text: "Every kennel is full. We even have a waiting list!",
+          evidence: "kennels",
+          win: "The spider in number four has the whole block to himself.",
+          retort: "You haven’t seen where they sleep."
+        },
         win: "Your most photogenic dog also lives on three other websites.",
         retort: "Pfft. The dogs remain unbothered."
       },
       {
-        text: "Every donation goes straight to the dogs!",
+        text: "I bought one thing from the marina. A water bowl for the dogs!",
         evidence: "boat",
-        win: "The dogs bought a sport boat?",
+        followUp: {
+          question: "Which fund paid for that?",
+          text: "Our kennel fund paid a local builder. Never sent a dime to the marina.",
+          evidence: "ledger",
+          win: "The “builder” has the marina’s vendor number. And its bank account.",
+          retort: "Show me a transfer out of the fund."
+        },
+        win: "A $118,000 sport boat. How thirsty are these dogs?",
         retort: "That could be anyone's paperwork."
       }
     ],
@@ -358,14 +386,28 @@ const CASES = [
     ],
     claims: [
       {
-        text: "One hundred seniors dine here every single day!",
+        text: "A hundred diners, a hundred fresh signatures. Every day!",
         evidence: "attendance",
-        win: "Your attendance log stars the Golden Girls.",
+        followUp: {
+          question: "What’s on after lunch?",
+          text: "We put up a brand-new bingo banner every Monday!",
+          evidence: "bingo-banner",
+          win: "It’s dated three years ago. That’s one long Monday.",
+          retort: "We’re talking about bingo now."
+        },
+        win: "Three signatures. Even the coffee stain signed in twice.",
         retort: "Ha! Try again, junior auditor."
       },
       {
-        text: "Our kitchen never stops cooking!",
+        text: "That serving window opens for hot meals three times a day!",
         evidence: "kitchen",
+        followUp: {
+          question: "Who clears the tables?",
+          text: "I wash every tray myself. You could eat off them!",
+          evidence: "meal-trays",
+          win: "Carl wrote his initials in the dust. They’re still there.",
+          retort: "Which tray did you check?"
+        },
         win: "The cobwebs across the serving window disagree.",
         retort: "Irrelevant. Delicious, but irrelevant."
       }
@@ -509,20 +551,41 @@ const FINALE = {
   ],
   claims: [
     {
-      text: "I have never met those businesses in my life!",
+      text: "None of those three businesses is in my books. Check every page!",
       evidence: "master-ledger",
+      followUp: {
+        question: "Then where did the cash go?",
+        text: "Three independent charities. Three separate accounts. Naturally.",
+        evidence: "money-monitor",
+        win: "Then why do all three transfers land in SW-001?",
+        retort: "Follow the transfers, detective."
+      },
       win: "Your own filing cabinet links all three to Swindlah Holdings.",
       retort: "Circumstantial! Also, stop touching my cabinet."
     },
     {
-      text: "My fortune is honest money!",
+      text: "You’ll never trace a single transfer to my account!",
       evidence: "money-monitor",
+      followUp: {
+        question: "Who paid for the fog?",
+        text: "That fog comes out of my own pocket. I keep the receipts.",
+        evidence: "secret-lair",
+        win: "The daycare paid for it. Did the children request low visibility?",
+        retort: "I’d like to see an actual bill."
+      },
       win: "Your monitors show all three funds flowing into one account. Yours.",
       retort: "Those monitors are for... screensavers."
     },
     {
-      text: "There is no secret lair. This is a normal tower!",
+      text: "I’ve never ordered a drop of secret lair fog. That’s morning mist!",
       evidence: "secret-lair",
+      followUp: {
+        question: "Whose name is on the lease?",
+        text: "I rent a desk. Swindlah Holdings has nothing to do with those fronts!",
+        evidence: "master-ledger",
+        win: "Your books list all three under Swindlah Holdings. Expensive desk.",
+        retort: "Show me who owns the businesses."
+      },
       win: "You invoiced 'secret lair fog' to a daycare.",
       retort: "Fog is a legitimate business expense!"
     }
@@ -583,6 +646,8 @@ const state = {
   phase: "title",
   firstCase: FirstCaseModel.normalize(),
   labs: {},
+  deductions: new Set(),
+  hearing: null,
   nextCaseIndex: 0,
   activeCaseIndex: -1,
   collected: {},
@@ -599,7 +664,7 @@ const state = {
   justFiledId: null,
   filedTimerId: null,
   muted: false,
-  confront: { source: null, index: 0, isFinale: false, rejected: new Set(), locked: false },
+  confront: { source: null, index: 0, isFinale: false, follow: false, locked: false },
   seconds: 0,
   timerId: null,
   dialogue: {
@@ -758,13 +823,20 @@ function validHintKeys() {
   return new Set(keys);
 }
 
+// A follow-up has its own answer. A failed challenge on one line must
+// never cross out a valid exhibit on the other.
+function wrongPickKey(source, index, line, item) {
+  const branch = line === source.claims[index].followUp ? "follow" : "claim";
+  return `${source.id}:${branch}:${index}:evidence:${item.id}`;
+}
+
 function validWrongKeys() {
   const keys = [];
   for (const source of [...CASES, FINALE]) {
     source.claims.forEach((claim, claimIndex) => {
-      for (const item of source.evidence) {
-        if (item.id !== claim.evidence) {
-          keys.push(`${source.id}:claim:${claimIndex}:evidence:${item.id}`);
+      for (const line of [claim, claim.followUp]) {
+        for (const item of source.evidence) {
+          if (item.id !== line.evidence) keys.push(wrongPickKey(source, claimIndex, line, item));
         }
       }
     });
@@ -848,9 +920,17 @@ function sanitizeSave(raw) {
     phase = "finale";
   }
 
+  const current = phase === "case" ? CASES[activeCaseIndex] : phase === "finale" ? FINALE : null;
+  const heard = raw.hearing;
+  const hearing = current && heard?.id === current.id && Number.isInteger(heard.index) &&
+    heard.index > 0 && heard.index < current.claims.length &&
+    (current === FINALE ? finaleFound : collected[current.id]).size === current.evidence.length
+    ? { id: current.id, index: heard.index } : null;
   return {
     phase,
+    hearing,
     labs: typeof AdventureModel !== "undefined" && AdventureModel.normalizeLabs ? AdventureModel.normalizeLabs(raw.labs) : {},
+    deductions: typeof Deductions !== "undefined" ? Deductions.restore(raw.deductions, collected, finaleFound) : new Set(),
     firstCase: FirstCaseModel.normalize(raw.firstCase, collected.daycare.has("receipts")),
     nextCaseIndex,
     activeCaseIndex: phase === "case" ? activeCaseIndex : -1,
@@ -899,6 +979,8 @@ function serializeSave() {
     version: SAVE_VERSION,
     firstCase: state.firstCase,
     labs: state.labs,
+    deductions: [...state.deductions],
+    hearing: state.hearing,
     savedAt: Date.now(),
     phase: checkpointPhase,
     nextCaseIndex: state.nextCaseIndex,
@@ -931,6 +1013,8 @@ function applySave(saved) {
   state.phase = saved.phase;
   state.firstCase = saved.firstCase;
   state.labs = saved.labs || {};
+  state.deductions = saved.deductions;
+  state.hearing = saved.hearing;
   state.nextCaseIndex = saved.nextCaseIndex;
   state.activeCaseIndex = saved.activeCaseIndex;
   state.collected = saved.collected;
@@ -946,7 +1030,7 @@ function applySave(saved) {
   state.seconds = saved.seconds;
   state.hintedItemId = null;
   state.justFiledId = null;
-  state.confront = { source: null, index: 0, isFinale: false, rejected: new Set(), locked: false };
+  state.confront = { source: null, index: 0, isFinale: false, follow: false, locked: false };
 }
 
 function readBest() {
@@ -1012,6 +1096,8 @@ function resetWorldState() {
   FirstCase.reset();
   state.firstCase = FirstCaseModel.normalize();
   state.labs = {};
+  state.deductions = new Set();
+  state.hearing = null;
   window.clearInterval(state.timerId);
   window.clearTimeout(state.hintTimerId);
   window.clearTimeout(state.filedTimerId);
@@ -1035,7 +1121,7 @@ function resetWorldState() {
   state.justFiledId = null;
   state.seconds = 0;
   state.timerId = null;
-  state.confront = { source: null, index: 0, isFinale: false, rejected: new Set(), locked: false };
+  state.confront = { source: null, index: 0, isFinale: false, follow: false, locked: false };
   state.dialogue = { lines: [], index: 0, onDone: null, typeId: null, typing: false, fullText: "" };
   hideTransientUI();
 }
@@ -1337,8 +1423,6 @@ function renderHotspots(items, gags, sceneId) {
       event.stopPropagation();
       if (typeof FieldKit !== "undefined" && FieldKit.useOnObject(gag.id, name, event.detail > 1)) return;
       WalkScene.approach(gag.id, () => {
-        playSfx(marinaKey ? "key" : "select");
-        if (!marinaKey) FieldKit.gag(gag.id);
         const firstObservation = !observedSet.has(gag.id);
         if (firstObservation) {
           observedSet.add(gag.id);
@@ -1354,7 +1438,7 @@ function renderHotspots(items, gags, sceneId) {
         showDialogue(lines, firstObservation ? () => {
           showToast(`Field observation logged · ${observedSet.size}/${gags.length}`);
         } : null);
-      }, event.detail > 1);
+      }, event.detail > 1, () => marinaKey ? playSfx("key") : FieldKit.gag(gag.id));
     });
     els.hotspotLayer.appendChild(button);
   }
@@ -1610,55 +1694,57 @@ function confrontCase() {
 
 function openConfront(source, isFinale) {
   rememberFocus("confront");
-  state.confront = { source, index: 0, isFinale, rejected: new Set(), locked: false };
+  els.toast.classList.add("hidden");
+  const index = state.hearing?.id === source.id ? state.hearing.index : 0;
+  state.confront = { source, index, isFinale, follow: false, locked: false };
   els.confrontOverlay.classList.remove("hidden");
   renderConfrontClaim();
 }
 
 function closeConfront(restore = true) {
+  Showdown.clear();
   els.confrontOverlay.classList.add("hidden");
-  state.confront = { source: null, index: 0, isFinale: false, rejected: new Set(), locked: false };
+  state.confront = { source: null, index: 0, isFinale: false, follow: false, locked: false };
   if (restore) restoreFocus("confront");
 }
 
 function renderConfrontClaim() {
   const { source, index } = state.confront;
   if (!source) return;
-  const claim = source.claims[index];
-  Portraits.set(els.confrontPortrait, source.owner.avatar);
-  els.confrontKicker.textContent = `${source.owner.name} claims (${index + 1}/${source.claims.length})`;
+  const root = source.claims[index];
+  const claim = state.confront.follow ? root.followUp : root;
+  state.confront.line = claim;
+  Showdown.stage(state.confront);
+  els.confrontKicker.textContent = source.owner.name;
   els.confrontClaim.textContent = `"${claim.text}"`;
   els.confrontClaim.classList.remove("countered");
-  els.confrontPrompt.textContent = "Match the claim to your evidence. Each wrong pick costs 2 points. You can try again.";
+  els.confrontPrompt.textContent = "Which exhibit proves it’s a lie?";
   els.confrontChoices.innerHTML = "";
-  for (const item of source.evidence) {
+  for (const item of Showdown.exhibits(source)) {
     const card = document.createElement("button");
-    const wrongKey = `${source.id}:claim:${index}:evidence:${item.id}`;
-    const rejected = state.confront.rejected.has(item.id) || state.wrongKeys.has(wrongKey);
+    const wrongKey = wrongPickKey(source, index, claim, item);
+    const rejected = state.wrongKeys.has(wrongKey);
     card.type = "button";
     card.className = `confront-card${rejected ? " rejected" : ""}`;
     card.disabled = rejected;
     card.dataset.evidenceId = item.id;
-    card.innerHTML = `${evidencePhoto(source.id, item.id)}<span>${item.name}${rejected ? "<small>Rejected</small>" : ""}</span>`;
+    card.innerHTML = Showdown.card(source, item, rejected);
     card.addEventListener("click", () => pickEvidence(item, card));
     els.confrontChoices.appendChild(card);
   }
-  window.requestAnimationFrame(() => {
-    const firstChoice = els.confrontChoices.querySelector("button:not(:disabled)");
-    if (firstChoice) firstChoice.focus();
-  });
+  document.getElementById("pressWitness").focus({preventScroll:true});
 }
 
 function pickEvidence(item, card) {
   const confrontation = state.confront;
   const { source, index, isFinale } = confrontation;
   if (!source || state.confront.locked || card.disabled) return;
-  const claim = source.claims[index];
+  const claim = confrontation.line;
   if (item.id !== claim.evidence) {
-    const wrongKey = `${source.id}:claim:${index}:evidence:${item.id}`;
+    const wrongKey = wrongPickKey(source, index, claim, item);
     const firstPenalty = !state.wrongKeys.has(wrongKey);
     state.wrongKeys.add(wrongKey);
-    state.confront.rejected.add(item.id);
+    Showdown.rebut(confrontation, claim.retort);
     state.confront.locked = true;
     playSfx("stamp");
     card.classList.add("wrong", "rejected");
@@ -1670,21 +1756,17 @@ function pickEvidence(item, card) {
     els.confrontChoices.querySelectorAll("button").forEach((choice) => {
       choice.disabled = true;
     });
-    els.confrontPrompt.textContent = `Rejected. ${source.owner.name}: "${claim.retort}"`;
+    els.confrontPrompt.textContent = `“${claim.retort}”  −${WRONG_PENALTY} points. Try another exhibit.`;
     if (firstPenalty) {
       saveGame();
       renderObjective();
-      showToast(`Deduction rejected · rating -${WRONG_PENALTY}`);
     }
     window.setTimeout(() => {
       if (state.confront !== confrontation || state.confront.source !== source || state.confront.index !== index) return;
       state.confront.locked = false;
       card.classList.remove("wrong");
       els.confrontChoices.querySelectorAll("button").forEach((choice) => {
-        const choiceKey = `${source.id}:claim:${index}:evidence:${choice.dataset.evidenceId}`;
-        const rejectedChoice = state.confront.rejected.has(choice.dataset.evidenceId)
-          || state.wrongKeys.has(choiceKey);
-        choice.disabled = rejectedChoice;
+        choice.disabled = state.wrongKeys.has(wrongPickKey(source, index, claim, {id: choice.dataset.evidenceId}));
       });
       const nextChoice = els.confrontChoices.querySelector("button:not(:disabled)");
       if (nextChoice) nextChoice.focus();
@@ -1695,13 +1777,18 @@ function pickEvidence(item, card) {
   els.confrontChoices.querySelectorAll("button").forEach((choice) => {
     choice.disabled = true;
   });
-  playSfx("clue");
-  els.confrontKicker.textContent = "Nick fires back";
-  Portraits.set(els.confrontPortrait, ASSETS.nik);
+  playSfx("counter");
+  els.confrontKicker.textContent = confrontation.follow ? "David" : "Nick";
+
+  if (index + 1 < source.claims.length) {
+    state.hearing = {id: source.id, index: index+1};
+    saveGame();
+  }
   els.confrontClaim.textContent = `"${claim.win}"`;
   els.confrontClaim.classList.add("countered");
   els.confrontPrompt.textContent = "";
   els.confrontChoices.innerHTML = "";
+  Showdown.counter(confrontation, item);
   const continueButton = document.createElement("button");
   continueButton.className = "primary-button";
   continueButton.textContent = index + 1 < source.claims.length ? "Next claim →" : "Deliver the verdict →";
@@ -1710,10 +1797,11 @@ function pickEvidence(item, card) {
     continueButton.disabled = true;
     if (index + 1 < source.claims.length) {
       state.confront.index += 1;
-      state.confront.rejected = new Set();
+      state.confront.follow = false;
       state.confront.locked = false;
       renderConfrontClaim();
     } else {
+      state.hearing = null;
       if (isFinale) {
         state.phase = "complete";
       } else {
@@ -1893,7 +1981,7 @@ function openBoard() {
   document.getElementById("deskStatus").textContent = "Case clock paused  ·  " + formatTime(state.seconds);
   EvidenceDesk.start();
   els.boardOverlay.classList.remove("hidden");
-  window.requestAnimationFrame(() => els.closeBoard.focus());
+  els.closeBoard.focus({preventScroll:true});
 }
 
 function closeBoard() {
@@ -2064,6 +2152,7 @@ function renderDialogueLine() {
   if (typeof FieldKit !== "undefined") FieldKit.speaker(line.speaker);
   Portraits.set(els.dialoguePortrait, line.avatar || ASSETS.nik);
   frameSpeaker(line);
+  Portraits.act?.(els.dialoguePortrait, line);
   Interview.show(line);
   els.dialogueText.dataset.line = line.text;
   els.dialogueText.textContent = "";
@@ -2072,6 +2161,7 @@ function renderDialogueLine() {
   if (reducedMotion.matches) {
     els.dialogueText.textContent = state.dialogue.fullText;
     state.dialogue.typing = false;
+    Portraits.rest?.(els.dialoguePortrait);
     els.dialogueBox.classList.remove("voiced");
     return;
   }
@@ -2079,9 +2169,11 @@ function renderDialogueLine() {
   state.dialogue.typeId = window.setInterval(() => {
     cursor += 1;
     els.dialogueText.textContent = state.dialogue.fullText.slice(0, cursor);
+    Portraits.cue?.(els.dialoguePortrait, cursor);
     if (cursor >= state.dialogue.fullText.length) {
       window.clearInterval(state.dialogue.typeId);
       state.dialogue.typing = false;
+      Portraits.rest?.(els.dialoguePortrait);
       els.dialogueBox.classList.remove("voiced");
     }
   }, 13);
@@ -2096,6 +2188,7 @@ function advanceDialogue() {
     window.clearInterval(state.dialogue.typeId);
     els.dialogueText.textContent = state.dialogue.fullText;
     state.dialogue.typing = false;
+    Portraits.rest?.(els.dialoguePortrait);
     els.dialogueBox.classList.remove("voiced");
     return;
   }
@@ -2109,6 +2202,7 @@ function advanceDialogue() {
 }
 
 function finishDialogue() {
+  Portraits.clear?.(els.dialoguePortrait);
   WalkScene.cancel();
   if (typeof FieldKit !== "undefined") FieldKit.speaker(null);
   window.clearInterval(state.dialogue.typeId);

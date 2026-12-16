@@ -132,6 +132,10 @@ const StageArt = (() => {
         <rect x="698" y="242" width="32" height="24" rx="2" fill="#f5ad42" stroke="#291911" stroke-width="2"/>
         <g fill="#392011" font-family="sans-serif" text-anchor="middle" font-weight="900" font-size="7"><text x="714" y="252">DOG</text><text x="714" y="260">RESCUE</text></g>
       </g>
+      <g class="stage-box-top">
+        <path d="M379 327H415V341H379Z" fill="#25232d"/><path d="M379 332H415" stroke="#b6b1a1" stroke-width="2"/>
+        <path d="M376 342L383 336H415L418 342Z" fill="#c78734" stroke="#251c19" stroke-width="1.5"/>
+      </g>
       <g class="stage-bone" stroke="#340d13" stroke-width="1.6"><path fill="#e33525" d="M389 334q-7 -7 -7 1l1 2q-3 9 6 6l2 -3 13 1q7 7 8 0l-2 -3q4 -7 -3 -6l-3 3z"/>
         <path d="M391 336h11" stroke="#ffbb84"/></g>
       <g class="stage-jar"><path d="M644 288l9 8 -8 6z" fill="#ffce39" stroke="#965523"/>
@@ -350,8 +354,9 @@ const StageArt = (() => {
   function drawingSurface(actor) {
     if (!actor.canvas) {
       actor.canvas = document.createElement('canvas');
-      // Room for the paper in flight, off the edge of the character cel.
-      actor.canvas.width = 888; actor.canvas.height = 666;
+      // A shoe planted downstage can be well below the body cel as the
+      // hips move upstage. Keep the same half-cel bleed on all four sides.
+      actor.canvas.width = actor.canvas.height = 888;
       actor.canvas.className = 'stride-art';
       actor.el.appendChild(actor.canvas);
     }
@@ -359,20 +364,26 @@ const StageArt = (() => {
     if (!ctx) return false;
     actor.el.classList.add('articulated');
     ctx.setTransform(1,0,0,1,222,222);
-    ctx.clearRect(-222,-222,888,666);
+    ctx.clearRect(-222,-222,888,888);
     ctx.lineJoin = ctx.lineCap = 'round';
     return ctx;
   }
-  function stride(actor, steps, hurry, plant=0) {
+  function stride(actor, steps, hurry, gait) {
     const rig = rigFor(actor);
     if (!rig.sheet.naturalWidth) return false;
     const ctx = drawingSurface(actor); if (!ctx) return false;
-    const swing = Math.cos(Math.PI*steps)*(1-plant);
-    const bounce = (Math.cos(2*Math.PI*steps)-1)*(hurry ? 9 : 6)*(1-plant);
-    const reach = hurry ? 102 : 86;
-    const hip = 284 + bounce;
     const nick = actor.id === 'nik';
-
+    const drive=gait.drive, beat=steps%1;
+    const swing = Math.cos(Math.PI*(steps-.08))*drive;
+    // The pelvis sinks *after* heel strike. The shoulders and backpack
+    // arrive late. Nick bounds, David drives through the contact.
+    const load=Math.sin(Math.PI*ease(beat/.42));
+    const high=Math.sin(Math.PI*ease((beat-.24)/.76));
+    const bounce=((nick ? 10 : 15)*load-(hurry ? 21 : nick ? 17 : 10)*high)*drive;
+    const hip = (nick ? 275 : 287) + bounce;
+    const scale=444/(20.4*WalkModel.depth(actor.y));
+    const weight = (nick ? 4 : 7)*swing;
+    const lean=((hurry ? .119 : nick ? .051 : .035) + .021*load)*drive;
     function part(clip, px, py, radians, offsetY, row=0) {
       ctx.save();
       ctx.translate(px,py+offsetY);
@@ -382,60 +393,71 @@ const StageArt = (() => {
       ctx.drawImage(rig.sheet,0,row*443.5,443.5,443.5,0,0,444,444);
       ctx.restore();
     }
+    const feet=gait.feet.map(foot=>({
+      x:222+(foot.x-actor.x)*scale*actor.facing,
+      ground:416+(foot.y-actor.y)*scale*9/16,
+      lift:foot.lift || 0, phase:foot.swing
+    }));
+    for(const foot of feet) {
+      ctx.fillStyle='rgba(34,17,23,'+(.56*(1-foot.lift))+')';
+      ctx.beginPath();ctx.ellipse(foot.x+14,foot.ground,53,8,0,0,Math.PI*2);ctx.fill();
+    }
     function leg(far) {
-      const t = (steps + (far ? 1 : 0)) % 2;
-      const u = Math.max(0,t-1);
-      const lift = Math.sin(Math.PI*u)*(1-plant);
-      const travel = t<=1 ? 1-2*t : 2*u*u*(3-2*u)-1;
-      const x = 211 + (far ? 14 : -9);
-      const ankleX = x + travel * reach * (1-plant) + (far ? 25 : -32)*plant;
-      const toe = (t<=1 ? Math.max(0,t-.74)*1.45 : .38*(1-u)+.28*Math.sin(2*Math.PI*u))*(1-plant);
-      const ankleY = 381 - lift * (hurry ? 57 : 36) - Math.max(0,Math.sin(toe))*48;
-      const bend = 10+lift*38+11*(1-Math.abs(travel));
-      const kneeX = (x+ankleX)/2+bend;
-      const kneeY = (hip+ankleY)/2-travel*bend*.6;
-      const tube = (width,color,offset=0) => {
+      const {x:footX,ground,lift,phase}=feet[far?1:0];
+      const x = (far ? 232 : 195)+weight;
+      // The supporting heel rolls up before the shoe swings through. The
+      // pivot stays on the pavement, first at the heel, then under the toes.
+      const support=phase===undefined;
+      const push=support ? ease((beat-.64)/.36) : 1-ease(phase/.36);
+      const land=support ? 1-ease(beat/.22) : ease((phase-.75)/.25);
+      const toe=(.42*push-.15*land)*drive+(support ? 0 : lift*(.17+.36*Math.cos(Math.PI*phase)));
+      const pivot=toe>0 ? 43 : -23;
+      const ankleY=ground-37*Math.cos(toe)-pivot*Math.sin(toe)-lift*(hurry ? 51 : nick ? 38 : 29);
+      const ankleX=footX+pivot*(1-Math.cos(toe))+37*Math.sin(toe);
+      const bend=7+lift*(nick ? 37 : 29)+load*10*drive;
+      const kneeX=(x+ankleX)*.5+bend;
+      const kneeY=(hip+ankleY)*.5-(ankleX-x)*bend/148;
+      const tube=(width,color,offset=0)=>{
         ctx.beginPath(); ctx.moveTo(x+offset,hip);
         ctx.lineTo(kneeX+offset,kneeY);ctx.lineTo(ankleX+offset,ankleY);
-        ctx.lineWidth = width;ctx.strokeStyle = color;ctx.stroke();
+        ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
       };
-      tube(59,'#11121d');
-      tube(51,rig.denim[far ? 0 : 1]);
-      tube(33,rig.denim[far ? 1 : 2],5);
+      tube(59,'#11121d');tube(51,rig.denim[far ? 0 : 1]);tube(33,rig.denim[far ? 1 : 2],5);
       ctx.save();
-      ctx.translate(ankleX,ankleY-1);
+      ctx.translate(ankleX,ankleY);
       ctx.rotate(toe);
       ctx.translate(-rig.shoeX,-378);
       part(rig.shoe,0,0,0,0,1);
       ctx.restore();
     }
-    leg(true);
-    leg(false);
-    const angle = (hurry ? .65 : .47)*swing;
+    leg(true);leg(false);
+    const angle = (hurry ? .73 : nick ? .64 : .45)*swing;
+    ctx.save();ctx.translate(212+weight,hip);ctx.rotate(lean);
+    ctx.translate(-212,-(nick?284:298));
     if (nick) {
-      ctx.save();ctx.translate(0,bounce);
+      ctx.save();ctx.translate(165,175);ctx.rotate(.08*swing);ctx.translate(-165,-175);
       const bag = new Path2D('M182 170Q135 149 122 192Q108 230 123 264Q133 279 184 272Z');
       ctx.fillStyle='#292933';ctx.strokeStyle='#11121a';ctx.lineWidth=5;
       ctx.fill(bag);ctx.stroke(bag);ctx.restore();
     }
     ctx.save();
-    ctx.translate(265,200+bounce);ctx.rotate(-angle+.09);
+    ctx.translate(265,200);ctx.rotate(-angle+.09);
     ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(25,50);
     ctx.lineWidth=42;ctx.strokeStyle='#141620';ctx.stroke();
     ctx.lineWidth=35;ctx.strokeStyle=nick ? '#9b9fa8' : '#292b40';ctx.stroke();
     ctx.restore();
-    part(rig.farArm,265,200,-angle+.09,bounce);
-    part(rig.torso,213,280,hurry ? .07 : .015,bounce);
-    part(rig.arm,169,202,angle-.17,bounce);
+    part(rig.farArm,265,200,-angle+.09,0);
+    part(rig.torso,213,280,-.018*swing,0);
+    part(rig.arm,169,202,angle-.21,2*load);
+    ctx.restore();
     return true;
   }
   function ease(t) { const u=Math.min(1,Math.max(0,t));return u*u*(3-2*u); }
   // Lead a reversal with the eyes. The head, jacket and planted feet each
-  // pass through their own front-facing key before the hand reaches the desk.
-  function turnAtDesk(ctx, sheet, t) {
+  // pass through their own front-facing key.
+  function pivotCel(ctx, sheet, t, nick) {
     const head=ease((t-.12)/.52), chest=ease((t-.25)/.62), feet=ease((t-.45)/.55);
-    // Compress over the planted heel, carrying the upper body forward
-    // before the other foot comes around. Positive x faces the receipt.
+    // Compress over the planted heel before the other foot comes around.
     const weight=Math.sin(Math.PI*ease(t/.79));
     const dip=19*weight;
     function cut(d, x, y, scale, origin=222) {
@@ -445,30 +467,31 @@ const StageArt = (() => {
       ctx.drawImage(sheet,0,443.5,443.5,443.5,0,0,444,444);
       ctx.restore();
     }
-    const legs='M160 278H284V327H444V444H0V327H160Z';
-    const jacket='M0 168L151 168L166 144L219 142L291 154L337 184V322H281V289H166V322H0Z';
-    const face='M0 0H444V155L279 177L250 187L216 177L174 145H0Z';
+    const legs=nick ? 'M190 269H264V318H444V444H0V318H154L163 313Q199 315 191 286Z' : 'M169 278H284V327H444V444H0V327H158L168 309Z';
+    const jacket=nick ? 'M0 136H145L175 120L271 153H302V307H262V275H166V319H0Z' : 'M0 168L151 168L166 144L219 142L291 154L337 184V322H281V289H166V322H0Z';
+    const face=nick ? 'M0 0H444V127H272L247 160L216 152L174 135H0Z' : 'M0 0H444V155L279 177L250 187L216 177L174 145H0Z';
     if (feet<.3 || feet>.7) cut(legs,222,0,feet<.5 ? -1 : 1);
-    else for (const side of [1,-1]) cut('M161 278H223V419H0V327H161Z',222,0,side);
+    else for (const side of [1,-1]) cut(nick ? 'M165 278H212V419H0V327H165Z' : 'M169 282H220V419H0V327H158L168 309Z',222,0,side,nick ? 212 : 220);
     ctx.save();
     ctx.translate(-18*weight,0);
-    ctx.fillStyle='#85201d';
+    ctx.fillStyle=nick ? '#90939d' : '#85201d';
     ctx.beginPath();ctx.ellipse(222,162+dip,49,25,0,0,Math.PI*2);ctx.fill();
     if (chest<.28 || chest>.72) cut(jacket,222+12*(chest-.5),dip,chest<.5 ? -1 : 1);
-    else for (const side of [1,-1]) cut('M0 170L157 168L170 145H250V289H166V322H0Z',222,dip,side*.86,249);
-    const cx=222+18*(head-.5)+10*Math.sin(Math.PI*head);
+    else for (const side of [1,-1]) cut(nick ? 'M0 141L157 130H239V274H193V323H0Z' : 'M0 170L157 168L170 145H250V289H161V318H0Z',222,dip,side*.86,nick ? 238 : 249);
+    const cx=222+12*Math.sin(Math.PI*head);
     if (head<.22 || head>.78) cut(face,cx,dip,head<.5 ? -1 : 1);
     else {
       ctx.save();
       ctx.translate(cx,dip);
       ctx.rotate((head-.5)*.2);
-      for (const side of [1,-1]) cut('M0 0H261V186L226 181L179 146H0Z',0,0,.72*side,260);
+      for (const side of [1,-1]) cut(nick ? 'M0 0H236V159L197 158L161 126H0Z' : 'M0 0H261V186L226 181L179 146H0Z',0,0,(nick ? .85 : .72)*side,nick ? 235 : 260);
+      if(nick)ctx.translate(0,-11);
       ctx.fillStyle='#f4b17d';
       ctx.beginPath();ctx.ellipse(0,139,29,13,0,0,2*Math.PI);ctx.fill();
       ctx.fillStyle='#fff5e6';ctx.strokeStyle='#422b23';ctx.lineWidth=3;
       for (const x of [-23,23]) {
         ctx.beginPath();ctx.ellipse(x,108,15,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-        ctx.fillStyle='#201919';ctx.beginPath();ctx.arc(x+5,108,8,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle=nick ? '#135181' : '#201919';ctx.beginPath();ctx.arc(x+5,108,8,0,Math.PI*2);ctx.fill();
         ctx.fillStyle='#fff5e6';ctx.fillRect(x+6,103,3,3);
       }
       ctx.translate((head-.5)*18,0);
@@ -478,20 +501,176 @@ const StageArt = (() => {
     }
     ctx.restore();
   }
-  function reach(actor, pose, t, turn, prop) {
+  function turn(actor,t) {
+    const rig=rigFor(actor);
+    if(!rig.sheet.naturalWidth) return false;
+    const ctx=drawingSurface(actor); if(!ctx) return false;
+    pivotCel(ctx,rig.sheet,t,actor.id==='nik');
+    return true;
+  }
+  // A gag has one instant of contact. The echo lives on the actor canvas so
+  // it can overlap a sleeve or face, and vanishes on the very same cancel.
+  function accent(ctx,prop,x,y,t) {
+    if(t<.54 || x>615 || y< -150) return;
+    const u=(t-.54)/.46, progress=1-(1-u)**3;
+    ctx.save();ctx.translate(x,y);ctx.globalAlpha=1-ease((u-.62)/.38);
+    ctx.strokeStyle='#331d20';ctx.lineWidth=4;
+    if(prop==='gag-fog' || prop==='gag-coffee') {
+      // The operator recoils from the actual nozzle, not a generic marker.
+      const fog=prop==='gag-fog';
+      for(let i=0;i<5;i++){
+        const p=Math.max(0,progress-i*.09);
+        ctx.fillStyle=fog ? 'rgba(196,143,254,.64)' : 'rgba(254,238,207,.7)';
+        ctx.strokeStyle=fog ? 'rgba(238,197,255,.82)' : 'rgba(255,248,225,.92)';
+        ctx.lineWidth=3;
+        ctx.beginPath();
+        ctx.arc(-p*(fog?125:36)+18*Math.sin(i*3.8),-p*(45+i*19)+18*Math.cos(i*2.2),p*(fog?46:30),0,Math.PI*2);
+        ctx.fill();ctx.stroke();
+      }
+    } else if(prop==='gag-jar' || prop==='gag-bingo' || prop==='gag-crayons') {
+      for(let i=0;i<3;i++){
+        ctx.save();
+        ctx.translate((i-1)*64*progress,-(46+i%2*25)*Math.sin(Math.PI*u)-14*u);
+        ctx.rotate((i-1)*u*1.7);ctx.fillStyle=prop==='gag-jar' ? '#ffd051' : ['#f75544','#3ab1d2','#ffcf44'][i];
+        ctx.beginPath();
+        if(prop==='gag-crayons'){
+          ctx.moveTo(-6,16);ctx.lineTo(-6,-11);ctx.lineTo(0,-23);ctx.lineTo(6,-11);ctx.lineTo(6,16);ctx.closePath();
+        }else ctx.ellipse(0,0,12,prop==='gag-jar'?7:12,0,0,2*Math.PI);
+        ctx.fill();ctx.stroke();ctx.fillStyle='#fff9ce';ctx.fillRect(-5,-4,6,3);ctx.restore();
+      }
+    } else {
+      for(const angle of [-1.13,-.4,.3]){
+        ctx.save();ctx.rotate(angle);
+        const distance=26+progress*35;
+        ctx.beginPath();ctx.moveTo(distance,0);ctx.lineTo(distance+34,-9);ctx.lineTo(distance+35,4);ctx.closePath();
+        ctx.fillStyle='#ffdb56';ctx.fill();ctx.stroke();ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+  // The actors and props live on different scales. Project the contact into
+  // the 444px cel before posing the shoulder, wrist and whatever is in hand.
+  function inspect(ctx,rig,actor,prop,t,change) {
+    const target=WalkScenes[room]?.[prop];
+    if(!target) return false;
+    const nick=actor.id==='nik', gag=prop.startsWith('gag-');
+    const unit=444/(20.4*WalkModel.depth(actor.y));
+    const x=222+(target[0]-actor.x)*unit*actor.facing;
+    const y=417+(target[1]-actor.y)*unit*9/16;
+    const high=y<50;
+    const start=change || .09;
+    const wind=Math.sin(Math.PI*ease((t-change)/(change ? .12 : .23)));
+    const extend=ease((t-start)/(.54-start));
+    const release=ease((t-.61)/.36);
+    const look=extend-release;
+    const hit=Math.sin(Math.PI*ease((t-.57)/.37));
+    const low=!high && y>95;
+    const pull=gag ? hit : 0;
+    const tilt=low ? .112 : high ? -.116 : .022;
+    const squeak=nick && prop==='gag-squeak';
+    const lean=tilt*look-.065*wind-(squeak ? .34 : nick ? .18 : .12)*pull;
+    const squat=9*wind+look*(low ? 9 : 1)-pull*(squeak ? 18 : 8);
+    const sX=nick?248:259, sY=nick?182:211;
+    const waist=nick?274:290;
+    const shoulderX=215+(sX-215)*Math.cos(lean)-(sY-waist)*Math.sin(lean);
+    const shoulderY=waist+squat+(sX-215)*Math.sin(lean)+(sY-waist)*Math.cos(lean);
+    function cel(frame,clip) {
+      ctx.save();
+      if(clip)ctx.clip(typeof clip==='string'?new Path2D(clip):clip);
+      ctx.drawImage(rig.sheet,(frame%4)*443.5,frame<4?0:443.5,443.5,443.5,0,0,444,444);
+      ctx.restore();
+    }
+    // Both heels stay down while the shoulders load and recoil.
+    cel(4,nick ? 'M190 261H262V321H444V444H0V322H155L166 311Q197 317 191 286Z' : 'M161 275H284V321H444V444H0V321H161Z');
+    if(nick) {
+      // Point along the sightline at high or distant evidence. For things in
+      // reach, finish with the index finger exactly on the painted contact.
+      const dx=x-shoulderX, dy=y-shoulderY;
+      const aim=Math.max(-1.08,Math.min(.46,Math.atan2(dy,dx)));
+      const length=Math.max(128,Math.min(191,Math.hypot(dx,dy)));
+      const angle=1.34*(1-look)+aim*look-.34*pull+.075*wind;
+      const extension=128+(length-128)*look;
+      ctx.save();
+      ctx.translate(shoulderX,shoulderY);ctx.rotate(angle);
+      ctx.scale(extension/174,1);ctx.rotate(.20);ctx.translate(-248,-182);
+      cel(6,'M243 157L280 151L298 141L310 112H444V224H243Z');
+      ctx.restore();
+    } else {
+      // David examines a real patch of the painting through his glass. Move
+      // the glass in an arc from the hip, then track the object in his palm.
+      const softness=gag ? 1 : .58;
+      const read=extend-softness*release;
+      const cx=318+read*(Math.min(433,Math.max(360,x))-318)-pull*12;
+      const cy=246+read*(Math.min(180,Math.max(70,y))-246)-44*Math.sin(Math.PI*read)-pull*35;
+      const wristX=cx-26,wristY=cy+57;
+      const elbowX=shoulderX+(wristX-shoulderX)*.53-19*read;
+      const elbowY=shoulderY+(wristY-shoulderY)*.47+36*read;
+      for(const [width,color] of [[51,'#131321'],[43,'#24283e'],[27,'#303449']]) {
+        ctx.beginPath(); ctx.moveTo(shoulderX,shoulderY);ctx.lineTo(elbowX,elbowY);ctx.lineTo(wristX,wristY);
+        ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+      }
+      ctx.save();ctx.translate(cx,cy);
+      for(const [width,color] of [[21,'#161827'],[13,'#b46d37'],[5,'#efbd66']]) {
+        ctx.beginPath();ctx.moveTo(-12,33);ctx.lineTo(-35,78);
+        ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();
+      }
+      const bg=world.querySelector('.scene-bg');
+      ctx.save();
+      ctx.beginPath();ctx.arc(0,0,41,0,Math.PI*2);ctx.clip();
+      if(bg?.naturalWidth) {
+        const px=bg.naturalWidth/100, py=bg.naturalHeight/100;
+        const centerX=actor.x+(cx-222)*actor.facing/unit;
+        const centerY=actor.y+(cy-417)*16/9/unit;
+        const w=48/unit, h=w*16/9;
+        ctx.save();ctx.scale(actor.facing,1);
+        ctx.drawImage(bg,(centerX-w/2)*px,(centerY-h/2)*py,w*px,h*py,-42,-42,84,84);
+        ctx.restore();
+      }
+      ctx.fillStyle='#afe6f853';ctx.fillRect(-42,-42,84,84);ctx.restore();
+      for(const [width,color] of [[13,'#191724'],[6,'#e1a64e']]) {
+        ctx.beginPath();ctx.arc(0,0,41,0,Math.PI*2);ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
+      }
+      ctx.beginPath();ctx.arc(0,0,30,3.55,4.57);ctx.strokeStyle='#fff9ec';ctx.lineWidth=6;ctx.stroke();
+      ctx.restore();
+      ctx.save();ctx.translate(wristX-314,wristY-264);
+      cel(0,'M294 236H354V303H287V260Z');
+      ctx.restore();
+    }
+    ctx.save();ctx.translate(215,waist+squat);ctx.rotate(lean);
+    ctx.translate(-215,-(nick ? 284 : 298));
+    // The microphone and vest lag behind the torso on the snap back.
+    if(nick) {
+      ctx.fillStyle='#282937';ctx.strokeStyle='#171621';ctx.lineWidth=5;
+      const bag=new Path2D('M182 170Q135 149 122 192Q108 230 123 264Q133 279 184 272Z');
+      ctx.fill(bag);ctx.stroke(bag);
+    }
+    cel(0,rig.torso);
+    if(pull>.38) {
+      // Blink into the surprise, then snap the eyes open again.
+      ctx.strokeStyle='#3f1912';ctx.lineWidth=4;
+      for(const [eyeX,eyeY,r] of nick ? [[231,112,15],[269,111,9]] : [[249,120,15],[292,119,9]]) {
+        ctx.beginPath();ctx.ellipse(eyeX,eyeY,r+1,10,0,0,2*Math.PI);
+        ctx.fillStyle=nick ? '#ffa97a' : '#f0aa77';ctx.fill();
+        ctx.beginPath();ctx.moveTo(eyeX-r,eyeY-4);ctx.lineTo(eyeX+r*.8,eyeY+3);ctx.lineTo(eyeX-r,eyeY+6);ctx.stroke();
+      }
+    }
+    ctx.translate(169,202);ctx.rotate(.22-.34*look+.58*pull+.17*wind);ctx.translate(-169,-202);
+    cel(0,rig.arm);ctx.restore();
+    if(gag) accent(ctx,prop,x,y,t);
+    return true;
+  }
+  function reach(actor, pose, t, turning, prop) {
     const rig = rigFor(actor); if (!rig.sheet.naturalWidth) return false;
     const ctx = drawingSurface(actor); if (!ctx) return false;
     const nick=actor.id==='nik';
     const paper = !nick && pose===5 && prop==='receipts';
-    if (turn && paper && t<.22) {
-      // The canvas is mirrored with the actor. Paint the pivot in world space.
-      ctx.save();
-      if (actor.facing<0) { ctx.translate(444,0); ctx.scale(-1,1); }
-      turnAtDesk(ctx,rig.sheet,t/.22);
-      ctx.restore();
+    const change=turning ? (paper ? .22 : pose===7 ? .48 : .32) : 0;
+    if(t<change) {
+      pivotCel(ctx,rig.sheet,t/change,nick);
       return true;
     }
-    const pivot = Math.sin(Math.PI*Math.min(1,t/.30));
+    if(!paper && pose!==7 && (nick || pose!==6) && inspect(ctx,rig,actor,prop,t,change)) return true;
+    const dip = Math.sin(Math.PI*Math.min(1,t/.30));
     const lift = ease((t-.22)/(paper ? .26 : .35)), settle=ease((t-.57)/.32);
     function draw(frame) {
       ctx.drawImage(rig.sheet,(frame-4)*443.5,443.5,443.5,443.5,0,0,444,444);
@@ -500,8 +679,8 @@ const StageArt = (() => {
     // weight transfers, followed by the arm and the document.
     ctx.save();
     ctx.translate(222,417);
-    ctx.scale(1-(turn && !paper ? .28 : .032)*pivot,1-.045*pivot);
-    ctx.rotate(.032*pivot);
+    ctx.scale(1-.032*dip,1-.045*dip);
+    ctx.rotate(.032*dip);
     ctx.translate(-222,-417);
     if (t<.22 || pose===7) {
       draw(t<.22?4:pose);
@@ -520,18 +699,22 @@ const StageArt = (() => {
     const contact=lift-ease((t-.52)/.33);
     const glance=Math.sin(Math.PI*ease((t-.76)/.24));
     const recoil=paper ? ease((t-.78)/.09) : 0;
+    // Anticipate the weight of the page, come up through the hips and catch
+    // on the back heel as the amount registers. The grip is unchanged at .48.
+    const sink=paper ? 13*Math.sin(Math.PI*ease((t-.21)/.25))-9*Math.sin(Math.PI*ease((t-.78)/.18)) : 0;
+    const shift=paper ? 28*contact-11*glance : 0;
     const lean= -.13*(1-lift) + (paper ? .11*contact-.105*glance-.068*recoil : .048*Math.sin(Math.PI*settle));
     const rotation=(nick ? 1.0 : .82)*(1-lift) - (paper ? .85*contact+.26*glance : .19*Math.sin(Math.PI*settle));
     // The far sleeve is painted first. Its pivot stays tucked under the
     // vest or hoodie as the detective reaches out, then checks the find.
     ctx.save();
-    ctx.translate(207,283); ctx.rotate(lean); ctx.translate(-207,-283);
+    ctx.translate(207+shift,283+sink); ctx.rotate(lean); ctx.translate(-207,-283);
     ctx.save();
     if (paper && contact>0) {
       // Raise the shoulder just enough for the fingers to clear the desk edge.
       ctx.fillStyle='#242940';ctx.strokeStyle='#141620';ctx.lineWidth=4;
       ctx.beginPath();ctx.ellipse(265,207,20,24,0,0,2*Math.PI);ctx.fill();ctx.stroke();
-      ctx.translate(5*contact,-23*contact);
+      ctx.translate(5*contact-shift,-23*contact);
     }
     ctx.translate(shoulderX,shoulderY);ctx.rotate(rotation);ctx.translate(-shoulderX,-shoulderY);
     ctx.clip(new Path2D(sleeve));
@@ -568,10 +751,16 @@ const StageArt = (() => {
       ctx.drawImage(rig.reaction,0,0,444,444);
     }
     ctx.restore();
-    ctx.save();ctx.beginPath();ctx.rect(0,279,444,165);ctx.clip();draw(pose);ctx.restore();
+    // Carry the hips forward over the bent knee while both soles stay
+    // planted. The sleeve compensates above to keep the grip on the page.
+    ctx.save();
+    ctx.translate(0,417);
+    ctx.transform(1,0,-shift/138,1-sink/138,0,0);
+    ctx.translate(0,-417);
+    ctx.beginPath();ctx.rect(0,279,444,165);ctx.clip();draw(pose);ctx.restore();
     ctx.restore();
 
     return true;
   }
-  return { render, react, stride, scan, reach };
+  return { render, react, stride, scan, reach, turn };
 })();

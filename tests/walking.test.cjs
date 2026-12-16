@@ -61,3 +61,25 @@ test('Scanner locks input during its sequence and reset cancels its completion',
   assert.equal(scans,1);assert.equal(clicks,0);assert.equal(walk.busy,false);
   walk.scan(()=>scans++);walk.reset();flush();assert.equal(scans,1);
 });
+
+test('Contact plays once before a gag is logged, even when hurrying or reducing motion',()=>{
+  for(const [animated,hurry] of [[true,false],[true,true],[false,false]]){
+    const {walk,flush}=setup(animated);
+    const events=[];
+    const approach=()=>walk.approach('gag-crayons',()=>events.push('logged'),hurry,()=>events.push('sound'));
+    approach();
+    walk.cancel();
+    flush();
+    assert.deepEqual(events,[]);
+    approach();
+    for(let n=0;n<300;n++)flush();
+    assert.deepEqual(events,['sound','logged']);
+    if(animated&&!hurry){
+      approach();
+      for(let n=0;n<300&&events.length===2;n++)flush();
+      walk.cancel();
+      flush();
+      assert.deepEqual(events,['sound','logged','sound']);
+    }
+  }
+});

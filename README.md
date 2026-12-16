@@ -24,6 +24,8 @@ Open <http://127.0.0.1:4173/>. Use a current browser; the layout is best on desk
 - Press **H** or click the magnifying glass to show objects. Hover or use **←** and **→** to inspect one. Click or press **Enter** to investigate.
 - Press **Escape** to close the lens or put away the selected tool or clue. Press **Space** to finish or advance dialogue.
 - Open the evidence board with **B** to review exhibits, prepare a question, or save and return to the title.
+- Choose **Link clues** on the board. Drag one photo to another or select two photos in sequence. Pick the conclusion that fits both. Each case has two optional stories for the newspaper. You can retry without losing points.
+- In a confrontation, challenge the first statement as Nick or choose **Ask** to have David press for details. Each statement needs different proof. Switching is free. A wrong exhibit costs two points and stays crossed out for that statement.
 - Press **F** for full screen where supported. The music and master sound buttons have separate settings.
 - Use the on-screen hints whenever needed. There is no time limit.
 
@@ -60,10 +62,12 @@ For Cloudflare, `wrangler.jsonc` points at that staged directory. Run Wrangler s
 | --- | --- |
 | `index.html`, `game.js`, `game.css`, `desktop.css` | Main interface, story, inventory, dialogue, saves, and layout |
 | `marquee.css`, `casebook.js`, `casebook.css` | Title, interviews, evidence board, and newspaper |
+| `deductions.js`, `deductions.css` | Clue pairings, reasoning puzzles, and optional stories |
+| `showdown.js`, `showdown.css` | Cross-examination, exhibits, and verdicts |
 | `stage.js`, `stage.css`, `audio.js` | Character performance, room animation, music, and sound effects |
 | `first-case*` | First investigation and scanner puzzle |
 | `adventure*`, `field-kit.js`, `lens.js` | Later document puzzles, evidence topics, interactions, and magnified clues |
-| `walking*`, `walk-model.js`, `portraits.js` | Walking targets, movement, and character artwork |
+| `walking*`, `walk-model.js`, `portraits.js`, `acting.css` | Walking targets, movement, character artwork, and facial animation |
 | `cutscenes.js`, `cutscenes.css`, `trailer.html` | Cinematics and reveal screening room |
 | `assets/` | 36 active media files and two retired title images |
 | `tests/` | Dependency-free Node test suite |

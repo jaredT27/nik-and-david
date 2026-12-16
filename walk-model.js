@@ -47,15 +47,62 @@ const WalkModel = (() => {
     const points = [];
     for (let n=1; n<10; n++) {
       const t=n/10, u=1-t;
-      const line=from.y*u + to.y*t;
-      points.push({x:from.x*u+to.x*t,y:line+bow*3*u*t*(lane-line)});
+      // Distribute a climb through the middle steps. Arrive almost parallel
+      // to the furniture so the final planted leg needn't span two depths.
+      const climb=t*t*(3-2*t);
+      const line=from.y+(to.y-from.y)*climb;
+      const detour=lane-Math.max(from.y,to.y);
+      points.push({x:from.x*u+to.x*t,y:line+bow*16*u*u*t*t*detour});
     }
     return [...points,to];
   }
   function pace(remaining,elapsed,hurry) {
-    const accelerates = Math.min(1,.32+elapsed/(hurry ? .08 : .135));
-    const brakes = Math.min(1,.2+Math.sqrt(remaining/7));
+    const accelerates = Math.min(1,.16+elapsed/(hurry ? .095 : .175));
+    const brakes = Math.min(1,.17+Math.sqrt(remaining/(hurry ? 7 : 12)));
     return (hurry ? 61 : 36)*Math.min(accelerates,brakes);
+  }
+
+  // Plan footprints once, in the same coordinates as the furniture. The first
+  // and last transfers are half steps. That lets the trailing shoe catch up
+  // without dragging the planted shoe back into the standing pose.
+  function footprints(actor, path, hurry) {
+    const start={x:actor.x,y:actor.y}, end=path.at(-1);
+    const facing=Math.sign(end.x-start.x) || actor.facing;
+    const nick=actor.id==='nik';
+    const points=[start,...path], distances=[0];
+    for (let i=1;i<points.length;i++) distances.push(distances[i-1]+distance(points[i-1],points[i]));
+    const length=distances.at(-1);
+    const incline=Math.min(1,Math.abs(end.y-start.y)*9/16 / (length || 1));
+    const spacing=(nick ? 7.25 : 7.7)*(1-.34*incline)*(hurry ? 1.16 : 1)*depth((start.y+end.y)/2);
+    const count=Math.max(2,1+Math.round(length/spacing)), step=length/(count-1);
+    const anchor=(p,offset)=>({x:p.x+offset*facing*depth(p.y)*20.4/444,y:p.y});
+    const front=nick ? 16 : 30, back=nick ? -56 : -52;
+    const shoes=[anchor(start,back),anchor(start,front)];
+    const beats=[0];
+    for(let i=1;i<count-1;i++) {
+      const d=i*step;
+      const j=distances.findIndex(value=>value>=d);
+      const a=points[j-1], b=points[j], t=(d-distances[j-1])/(distances[j]-distances[j-1]);
+      shoes.push(anchor({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t},i%2 ? -16 : 0));
+      beats.push((i-.5)*step);
+    }
+    shoes.push(anchor(end,front),anchor(end,back));
+    beats.push(length-step*.5,length);
+    return {shoes,beats,length,facing};
+  }
+  function gait(plan,d) {
+    const {shoes,beats,length}=plan;
+    const last=beats.length-1;
+    let i=0;
+    while(i<last-1 && beats[i+1]<=d) i++;
+    const t=clamp((d-beats[i])/(beats[i+1]-beats[i] || 1),0,1);
+    const swing=clamp((t-.045)/.91,0,1);
+    const s=swing*swing*(3-2*swing), a=shoes[i], b=shoes[i+2];
+    const size=clamp(distance(a,b)/12,.25,1);
+    const lift=Math.sin(Math.PI*swing)*size;
+    const moving={x:a.x+(b.x-a.x)*s,y:a.y+(b.y-a.y)*s,lift,swing};
+    return {steps:i+t,feet:i%2 ? [shoes[i+1],moving] : [moving,shoes[i+1]],
+      drive:clamp(Math.min(d,length-d)/Math.min(4,length*.48 || 1),0,1)*Math.min(1,length/7)};
   }
   // Reserve actual standing room. A small step to the side is preferable to
   // stopping directly in front of a witness or covering the second detective.
@@ -70,6 +117,6 @@ const WalkModel = (() => {
     }
     return to;
   }
-  return { ground, route, distance, depth, path, mark, cast, pace };
+  return { ground, route, distance, depth, path, mark, cast, pace, footprints, gait };
 })();
 if (typeof module !== 'undefined') module.exports = WalkModel;

@@ -110,3 +110,18 @@ test('Unavailable Web Audio or blocked storage never prevents playing', () => {
   assert.equal(s.audio.musicEnabled, false);
   assert.equal(s.contexts.length, 0);
 });
+
+test('A question, an exhibit and the squeaky toy make sound only when unmuted', () => {
+  const s=setup();
+  s.audio.toggleMusic();
+  s.gesture();
+  for (const id of ['question','counter','gag-squeak']) {
+    const start=s.voices.length;
+    s.state.muted=true;
+    s.audio.play(id);
+    assert.equal(s.voices.length,start);
+    s.state.muted=false;
+    s.audio.play(id);
+    assert.ok(s.voices.length>start,id);
+  }
+});

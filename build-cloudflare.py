@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT / "output/cloudflare-site"
 ENTRY_FILES = (
     "index.html", "trailer.html",
+    "acting.css", "deductions.css", "deductions.js", "showdown.css", "showdown.js",
     "game.css", "desktop.css", "first-case.css", "walking.css", "adventure.css", "cutscenes.css",
     "marquee.css", "stage.css", "casebook.css", "stage.js", "casebook.js", "audio.js",
     "game.js", "portraits.js", "first-case-model.js", "first-case.js", "walk-model.js", "walking-scenes.js",

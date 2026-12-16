@@ -1,0 +1,158 @@
+/* Recessed wood evidence rail below a single wide comic panel. The cast
+   is clipped to the panel so neither actor can cover a playable exhibit. */
+#confrontOverlay {
+  --outline:#101c29; --butter:#fff3cf; --sun:#ffce55;
+  padding:0; background:#0d1d27e3; color:var(--butter);
+}
+#confrontOverlay .confront-shell {
+  width:min(100%, 180svh); aspect-ratio:16/9; container-type:inline-size;
+  max-height:none; overflow:hidden; padding:0; background:#163748; margin:0;
+  border:0; box-shadow:0 0 4em #0008; border-radius:0;
+}
+#closeConfront {z-index:5;right:1.5cqw;top:1.5cqw;width:3.6cqw;min-width:32px;min-height:32px;
+  height:3.6cqw;padding:0;line-height:1;font-size:max(21px,2.3cqw)}
+.hearing-floor {
+  height:55%; display:grid; place-items:center; position:relative; overflow:hidden; isolation:isolate;
+  background:linear-gradient(112deg,#085770,#0e7793 47%,#fdaa43 47.3%,#bc3a1f 90%);
+}
+.hearing-floor::before,.hearing-floor::after {content:"";position:absolute;inset:0;z-index:-1}
+.hearing-floor::before {
+  background:var(--venue) center 38% /cover;mix-blend-mode:luminosity;opacity:.34;
+}
+.hearing-floor::after {
+  background:radial-gradient(circle,#250c0029 19%,transparent 22%) 0 0/.48cqw .48cqw,
+    repeating-conic-gradient(at 50% 70%,#fffecc24 0deg 4deg,transparent 4deg 11deg),
+    radial-gradient(ellipse at bottom,#ffe28f84,transparent 70%);
+  mask-image:linear-gradient(10deg,#000 22%,#0005);
+}
+.hearing-player,.hearing-owner {
+  position:absolute; width:52%; top:1%; pointer-events:none; transform-origin:50% 47%;
+  filter:drop-shadow(.18cqw .16cqw 0 #ffefd7) drop-shadow(-.16cqw -.12cqw 0 #ffefd7) drop-shadow(.4cqw .5cqw 0 #140b1b55);
+}
+.hearing-player{left:-13%}
+.hearing-owner{right:-13%}
+#challenger,#confrontPortrait {position:relative;width:100%;aspect-ratio:1}
+.testimony {position:relative;width:46%;text-align:center;padding-top:1cqw}
+.claim-bubble {
+  position:relative; background:var(--butter); color:var(--outline); border:.32cqw solid;
+  border-radius:3cqw; padding:3.25cqw 2.35cqw 2.25cqw;
+  box-shadow:inset 0 .3cqw #fffdf3,0 .65cqw var(--outline),0 1.4cqw 1cqw #27171545;
+}
+.claim-bubble::before,.claim-bubble::after {
+  content:"";background:var(--outline);position:absolute;right:-4.15cqw;top:40%;width:4.5cqw;height:3.8cqw;
+  clip-path:polygon(0 0,100% 100%,0 73%);
+}
+.claim-bubble::after {right:-3.05cqw;top:calc(40% + .22cqw);background:var(--butter);height:2.8cqw;width:3.6cqw}
+.claim-bubble p {
+  position:absolute; margin:0;top:0;left:50%;translate:-50% -52%;rotate:-2deg;width:max-content;max-width:98%;
+  display:flex;align-items:center; gap:1.25cqw;font-weight:900; color:#fff2cc; background:var(--outline);
+  padding-right:1.2cqw;border:.25cqw solid var(--outline);border-radius:.7cqw;
+}
+#confrontKicker {line-height:1;font-size:1.78cqw;text-transform:uppercase;letter-spacing:.03em;border-radius:.45cqw;
+  background:var(--sun);color:var(--outline);padding:.68cqw 1.1cqw}
+#claimNumber {font:bold 1.18cqw 'Courier New',monospace;text-transform:uppercase;letter-spacing:.04em}
+#confrontClaim,#confrontClaim.countered {
+  font:900 2.27cqw/1.18 'Trebuchet MS',sans-serif;color:var(--outline);margin:0;text-wrap:balance;
+}
+#pressWitness {
+  display:inline-block; margin:2.35cqw auto 0; background:#193449; color:#fff2c9;
+  font:bold 1.32cqw/1.14 'Trebuchet MS',sans-serif; min-height:0; padding:.83cqw 1.48cqw;
+  border:.2cqw solid #0e1820; border-radius:2cqw; box-shadow:0 .32cqw #0c1824,inset 0 0 0 .13cqw #5c8195;
+}
+#pressWitness[hidden]{display:none}
+#pressWitness:is(:hover,:focus-visible){color:var(--outline);background:var(--sun);box-shadow:0 .32cqw #0c1824}
+.hearing-desk {
+  position:relative; height:45%; border-top:.52cqw solid #111b29; text-align:center;
+  box-shadow:0 -.3cqw #f2bb68,0 -1cqw 2cqw #16131842,inset 0 .2cqw #aa6436;
+  background:repeating-linear-gradient(2deg,#0316232e 0 .09cqw,transparent .12cqw .52cqw),
+    radial-gradient(ellipse at top,#31616b,#102634 80%);
+}
+#confrontPrompt {
+  color:var(--butter);margin:0; font:900 1.65cqw/1.15 'Trebuchet MS',sans-serif;
+  min-height:4.6cqw;display:grid;place-content:center; text-shadow:0 .16cqw .2cqw #040d18;
+}
+#confrontChoices {display:flex;justify-content:center;align-items:center;gap:1.6cqw;flex-wrap:nowrap}
+#confrontChoices .confront-card {
+  --tilt:-2deg; flex:0 0 15cqw; width:15cqw; min-width:0; aspect-ratio:1/1.07;
+  margin:0; padding:.55cqw; border:.2cqw solid #111a27;border-radius:.42cqw;
+  background:#fff3d6; color:#142536; gap:0; display:grid;grid-template-columns:1fr;grid-template-rows:10.25cqw 1fr;
+  box-shadow:0 .38cqw #0b1b28,0 .6cqw .58cqw #0005; text-align:center; outline:0;
+  font:900 1.28cqw/1.05 'Trebuchet MS',sans-serif; rotate:var(--tilt);
+}
+#confrontChoices .confront-card:nth-child(even) {--tilt:2.3deg}
+#confrontChoices .confront-card:nth-child(3) {--tilt:-.75deg}
+.exhibit-frame {height:100%;position:relative;overflow:hidden;isolation:isolate;border:.12cqw solid #51361e}
+#confrontChoices .exhibit {position:absolute;inset:0;display:block; width:100%;height:100%;border-radius:0}
+.record-slip {
+  position:absolute; display:grid;align-content:center; justify-items:center; gap:.36cqw;
+  inset:6% 9%; rotate:-6deg; background:repeating-linear-gradient(#fff9e4 0 1.19cqw,#bfd1ce 1.23cqw 1.25cqw);
+  color:#302822; padding:.35cqw; box-shadow:.12cqw .16cqw .4cqw #271400bb;font:900 1.23cqw/1.07 Georgia,serif;
+}
+.record-slip small {display:block; color:#493529; font:bold .95cqw 'Courier New',monospace; text-transform:uppercase;margin:0}
+.record-slip em {font:bold 1.22cqw 'Courier New',monospace; color:#9d311c; padding:.05cqw .3cqw;
+  border:.12cqw solid;rotate:3deg;background:#fff2d8}
+#confrontChoices .confront-card span {display:grid;place-content:center;height:100%;padding:.26cqw .2cqw 0;text-wrap:balance}
+#confrontChoices .confront-card:is(:hover,:focus-visible):not(:disabled,.proof) {
+  translate:0 -1cqw; rotate:0deg; background:var(--sun); outline:.2cqw solid #ffdf78;
+}
+#confrontChoices .confront-card.rejected {opacity:.72;filter:grayscale(.8)}
+#confrontChoices .rejected span small,.proof::after {
+  background:#fff4db; color:#b22413;position:absolute; top:38%; left:50%; translate:-50% -50%;
+  rotate:-11deg; padding:.3em .5em; text-transform:uppercase; letter-spacing:.04em;
+  font:bold 1.35cqw/1 'Courier New',monospace; border:.24cqw double; margin:0;box-shadow:0 .17cqw .4cqw #1004;
+}
+#wrongCost{display:block;font-weight:bold; color:#dce5dd; font-size:1.07cqw; margin-top:1.5cqw}
+[data-beat="miss"] #confrontPrompt {color:#ffce55}
+[data-beat="proved"] .claim-bubble::before,[data-beat="proved"] .claim-bubble::after {right:auto;left:-4.16cqw;scale:-1 1}
+[data-beat="proved"] .claim-bubble::after {left:-3.05cqw}
+[data-beat="proved"] #wrongCost, [data-beat="proved"] #confrontPrompt {display:none}
+[data-beat="proved"] #confrontChoices {
+  height:100%;display:grid;grid-template-columns:15cqw 32cqw;
+  align-content:center;justify-items:center;gap:1.7cqw 9cqw;
+}
+#confrontChoices .proof {grid-row:1/3;rotate:-5deg;scale:1.24}
+.struck-claim {
+  font:italic bold 1.7cqw/1.25 Georgia,serif;color:#fff3cf;text-wrap:balance;
+  text-decoration:line-through .16cqw #f77852;
+}
+.proof::after {content:'Claim disproved';top:57%;left:82%;width:8.8cqw;font-size:1.51cqw;border:.32cqw double;
+  color:#fff8dd;background:#b93422;text-shadow:0 .11cqw #782418}
+#confrontChoices .primary-button {
+  margin:0; min-width:0;min-height:0;padding:1.15cqw 2.5cqw;font-size:1.7cqw;
+  color:#132534;background:#ffcc52;border:.21cqw solid #121622;border-radius:.9cqw;
+  box-shadow:0 .36cqw #0c1621, inset 0 .2cqw #fff29a;
+}
+#confrontChoices .primary-button:hover{background:#ffe099}
+@media(prefers-reduced-motion:no-preference){
+  #confrontChoices button{transition:translate .13s,rotate .15s}
+  #confrontOverlay:not(.hidden) .hearing-player {animation:step-up .36s ease-out both}
+  #confrontOverlay:not(.hidden) .hearing-owner {animation:step-up .34s ease-out both;--entry:22%}
+  #confrontOverlay[data-beat="proved"] .hearing-owner {animation:double-take .64s .06s both}
+  #confrontOverlay[data-beat="proved"] .hearing-player {animation:object .5s ease-out both}
+  #confrontOverlay[data-beat="miss"] .hearing-owner {animation:object .44s ease-out both;--reach:-6%}
+  #confrontOverlay[data-beat="proved"] .proof {animation:lay-down .24s ease-out both}
+  .proof::after {animation:rubber-stamp .18s .19s ease-in both}
+  @keyframes step-up {from {translate:var(--entry,-22%) 5%;opacity:.3} 75%{translate:1% -.8%}}
+  @keyframes object {0% {translate:-2% 2%} 35% {translate:var(--reach,6%) -1%;rotate:2deg} 100%{translate:1% 0}}
+  @keyframes double-take {18% {translate:4% -3%;rotate:4deg} 45% {translate:-1% 1%;rotate:-1deg} 75% {translate:1% -.6%}}
+  @keyframes lay-down {from{translate:-17cqw 20cqw;rotate:-34deg} 78% {translate:1cqw -.8cqw}}
+  @keyframes rubber-stamp {from{scale:2.2;opacity:0} 72%{scale:.9;opacity:1}}
+}
+@media(max-aspect-ratio:1/1){
+  #confrontOverlay .confront-shell{aspect-ratio:auto;height:auto;overflow:auto;max-height:100svh}
+  .hearing-floor{height:76cqw;place-items:start center}
+  .testimony{width:84%;margin-top:4cqw}
+  .hearing-player,.hearing-owner{top:47%;width:68%}
+  .hearing-player{left:-7%}.hearing-owner{right:-7%}
+  #confrontKicker,#claimNumber,#pressWitness,#confrontPrompt,#wrongCost{font-size:3cqw}
+  #confrontClaim,#confrontClaim.countered{font-size:3.8cqw}
+  #pressWitness{padding:2cqw}#closeConfront{right:.5cqw;top:1cqw}
+  .hearing-desk{height:auto;min-height:44cqw;padding:2cqw}
+  #confrontChoices{flex-wrap:wrap;gap:2cqw}
+  #confrontChoices .confront-card{width:27cqw;flex-basis:27cqw;grid-template-rows:17cqw 1fr;font-size:2.5cqw}
+  #confrontPrompt{margin-bottom:2cqw}
+  #confrontChoices .primary-button{font-size:3.6cqw;padding:2cqw}
+  [data-beat="proved"] #confrontChoices{min-height:40cqw;grid-template-columns:27cqw 48cqw}
+  .struck-claim{font-size:3cqw}
+  .record-slip,.record-slip em{font-size:2.5cqw}.record-slip small{font-size:1.8cqw}
+}

@@ -6,7 +6,16 @@ const { chromium, webkit } = require('playwright');
 
 const url = process.argv[2] || 'http://127.0.0.1:4173/';
 const engine = process.env.BROWSER === 'webkit' ? webkit : chromium;
-const shots = path.resolve(__dirname, '../output/playwright', 'case-' + engine.name());
+const extended = process.env.EXTENDED === '1';
+const normal = process.env.MOTION === '1';
+const shots = path.resolve(__dirname, '../output/playwright',
+  'case-' + engine.name() + (extended ? '-extended' : '') + (normal ? '-motion' : ''));
+const extras = {
+  daycare: {links:[['signin','note',1], ['toys','receipts',2]], answers:['toys','note']},
+  charity: {links:[['stock-dogs','kennels',0], ['ledger','food',1]], answers:['kennels','ledger']},
+  seniors: {links:[['medicare','kitchen',2], ['bingo-banner','attendance',0]], answers:['bingo-banner','meal-trays']},
+  finale: {links:[['master-ledger','money-monitor',1], ['secret-lair','money-monitor',0]], answers:['money-monitor','secret-lair','master-ledger']}
+};
 const laterCases = [
   { id:'charity', clues:['stock-dogs','boat','kennels','food'], lab:'ledger',
     verdict:['stock-dogs','boat'], answer:1 },
@@ -20,7 +29,7 @@ async function play(page) {
   const errors = [];
   page.on('pageerror', err => errors.push(err.message));
   page.on('response', r => { if (r.status() >= 400) errors.push(r.status() + ' ' + r.url()); });
-  page.setDefaultTimeout(10000);
+  page.setDefaultTimeout(18000);
   const click = selector => page.locator(selector).first().click();
   const visible = selector => page.locator(selector).first().waitFor({state:'visible'});
   const inspect = id => click('[data-item-id="' + id + '"]');
@@ -59,14 +68,65 @@ async function play(page) {
     await inspect(target);
   }
   async function confront(id, evidence) {
+    await visible('#adventureConfront');
     await click('#boardButton');
+    await visible('#boardOverlay');
     await visible('#boardConfront');
     await capture('board-'+id);
+    if (extended) {
+      await click('#linkClues');
+      for (const [first,second,answer] of extras[id].links) {
+        const pin = key => page.locator('[data-pin="'+key+'"]');
+        if (first === 'signin') {
+          await pin(first).click();
+          await pin('toys').click();
+          assert.equal(await page.isVisible('[data-infer]'), false);
+          await pin(second).click();
+          await click('[data-infer="0"]');
+          await visible('[data-infer="0"].struck');
+        } else {
+          await pin(first).dragTo(pin(second), {steps:8});
+        }
+        await visible('[data-infer]');
+        await capture('story-'+first);
+        await click('[data-infer="'+answer+'"]');
+        await visible('.news-cutting');
+        await click('[data-clear]');
+      }
+      await click('#backToFile');
+      evidence = extras[id].answers;
+    }
     await click('#boardConfront');
     await visible('#confrontClaim');
-    for (const clue of evidence) {
-      await click('#confrontChoices [data-evidence-id="'+clue+'"]');
-      await click('#confrontChoices .primary-button');
+    for (const [i,clue] of evidence.entries()) {
+      const card = '#confrontChoices [data-evidence-id="'+clue+'"]';
+      if (extended) {
+        if (id==='daycare' && i===0) {
+          // The first alibi rejects this exhibit, the second needs it.
+          await click(card);
+          await visible(card+'.rejected');
+          await visible('#confrontChoices button:not(:disabled)');
+        }
+        await click('#pressWitness');
+        assert.equal(await page.locator(card).isEnabled(),true);
+        await capture('question-'+id+'-'+i);
+      }
+      await click(card);
+      await visible('#confrontChoices .proof');
+      assert.equal(await page.innerText('#confrontKicker').then(s=>s.toLowerCase()),extended?'david':'nick');
+      if (extended && id==='daycare' && i===0) {
+        await page.keyboard.press('Escape');
+        await page.reload();
+        await click('#continueButton');
+        await scene('daycare');
+        await click('#boardButton');
+        assert.match(await page.innerText('#boardStats'),/2\/8 scoops/);
+        await click('#boardConfront');
+        await visible('#claimNumber');
+        assert.match(await page.innerText('#claimNumber'),/2 of 2/i);
+      } else {
+        await click('#confrontChoices .primary-button');
+      }
     }
     await talk();
     if (id !== 'finale') await click('#modalButton');
@@ -176,6 +236,13 @@ async function play(page) {
   }
   await visible('#printReport');
   assert.match(await page.innerText('#pressStats'), /18 clues/);
+  if (extended) {
+    await visible('#cityDesk');
+    assert.equal(await page.locator('.city-stories > div').count(),9);
+    assert.match(await page.innerText('#pressRank'),/98\/100/);
+    await click('[aria-label="Next clipping"]');
+    await visible('.in-view');
+  }
   await capture('newspaper');
   await click('#modalButton');
   await visible('#startButton');
@@ -188,7 +255,7 @@ async function play(page) {
   if (process.env.BROWSER_PATH) options.executablePath = process.env.BROWSER_PATH;
   const browser = await engine.launch(options);
   try {
-    const page = await browser.newPage({viewport:{width:1366,height:768}, reducedMotion:'reduce'});
+    const page = await browser.newPage({viewport:{width:1366,height:768}, reducedMotion:normal?'no-preference':'reduce'});
     await play(page);
     console.log('Passed', engine.name(), shots);
   } finally {

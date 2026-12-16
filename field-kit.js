@@ -104,6 +104,7 @@ const FieldKit = (() => {
   }
   function render(){
     const device=tool(), selected=Boolean(topic||device||FirstCase.choosingSubject);
+    StoryDesk.syncIndicator();
     els.stage.classList.toggle('topic-selected',Boolean(topic));
     cancelButton.classList.toggle('hidden',!selected);
     els.inventoryTrack.querySelectorAll('[data-evidence-id]').forEach(slot=>{
@@ -143,9 +144,20 @@ const FieldKit = (() => {
         return;
       }
       const pair=comparisons[selected.id+'/'+id] || comparisons[id+'/'+selected.id];
+      const room=WalkScene.sceneKey(), story=Deductions.find(room,selected.id,id);
+      const found=room==='finale' ? state.finaleFound : state.collected[room];
+      const linked=story && found.has(id);
+      const follow=linked ? () => showToast(state.deductions.has(story.id)
+        ? 'Read this story on the evidence board · B'
+        : 'These clues could make a story. Link them on the evidence board · B') : null;
       if(pair){
         clear();
-        showDialogue([{speaker:'Nick',text:pair[0],avatar:ASSETS.nik},{speaker:'David',text:pair[1],avatar:ASSETS.david}]);
+        showDialogue([{speaker:'Nick',text:pair[0],avatar:ASSETS.nik},{speaker:'David',text:pair[1],avatar:ASSETS.david}],follow);
+      }else if(story){
+        clear();
+        const line = !linked ? 'Let’s file that clue before we go to press.' :
+          state.deductions.has(story.id) ? 'Check the Herald. We made the paper!' : story.lead;
+        showDialogue([{speaker:'Nick',text:line,avatar:ASSETS.nik}],follow);
       }else if(selected.id===id){
         clear();
         showDialogue([{speaker:'Nick',text:selected.find,avatar:ASSETS.nik},{speaker:'David',text:selected.analysis,avatar:ASSETS.david}]);

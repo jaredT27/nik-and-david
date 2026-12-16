@@ -366,6 +366,18 @@ const Soundstage = (() => {
         vibes(bus, t + .041, 69, .068);
         vibes(bus, t + .18, 74, .05);
         break;
+      case 'question':
+        paper(bus, t);
+        piano(bus, t + .025, 55, .086, .40);
+        vibes(bus, t + .13, 62, .067);
+        break;
+      case 'counter':
+        // A short wind-up, then the rubber stamp hits the photo.
+        rustle(bus, t, 950, 4050, .17, .09, .04);
+        press(bus, t + .19);
+        [62, 65, 69].forEach((note, i) => piano(bus, t + .194 + .03*i, note, .105, .64));
+        vibes(bus, t + .34, 81, .065);
+        break;
       case 'clue':
         paper(bus, t);
         piano(bus, t + .067, 62, .102);
