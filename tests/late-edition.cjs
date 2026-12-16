@@ -106,6 +106,10 @@ async function play(page) {
     await click(control);
     assert.equal(await page.getAttribute(control,'aria-pressed'),'true');
   }
+  await click('[data-harbor=parcel]');
+  await snap('letter');
+  await click('[data-harbor=owl]');
+  assert.ok((await data('nick-david-newsroom-v1')).badges.includes('mail'));
   await click('[data-visit=charity]');
   await visible('#excursionOverlay');
   for(const k of ['extra','bottle','bottle','right','right','winch','winch']) await room(k);

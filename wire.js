@@ -67,6 +67,7 @@ window.Wire = (() => {
     press:['Hot off the press', 'Finish a case at the tower.'],
     courier:['Pigeon post', 'Collect five courier feathers.'],
     star:['Private eye', 'Finish in Detective mode.'],
+    mail:['Night shift', 'Deliver the lost parcel on the map.'],
     deep:['Liquid assets', 'Close the submarine case.']
   };
   let record = {};

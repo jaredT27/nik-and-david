@@ -225,6 +225,28 @@ window.CityMap = (() => {
         l('M-115 10Q-74 20 -41 15T75 12M-65 22Q12 32 67 19','#95def2',3)+glimmer(-62,-44,.83))))+
       at(65,-19,fish,.87));
   }
+  function owl(){
+    return g('owl',p('M-15 2L-19 -28L-7 -21L9 -22L20 -30L14 7Q0 25 -15 2Z','#b87852',ink,2)+
+        d(-7,-10,8,gold,1.5)+d(7,-10,8,gold,1.5)+d(-6,-11,4,ink)+d(6,-11,4,ink)+
+        p('M-4 -3L0 4L5 -3Z',rim,ink,1.3)+l('M-6 11v4M5 11v4',rim,3));
+  }
+  // A package is snagged on a mooring post. A shipping label is also a
+  // picture clue, so the delivery can be solved with sound turned off.
+  function parcel(){
+    const label=at(4,15,r(-20,-15,40,30,paper,3,2)+at(0,3,owl(),.57),1,7);
+    const lid=r(-38,-14,76,18,brick,4,3)+r(-6,-14,12,18,gold,0,2)+
+      p('M0 -13Q-35 -20 -19 -30Q-8 -36 0 -13Q10 -36 22 -28Q31 -16 0 -13Z',rim,ink,3);
+    const letter=p('M-30 -28H30V10H-30Z',paper)+p('M-30 -28L0 -6L30 -28',gold)+
+      d(0,-5,6,brick,2)+at(48,-16,r(-22,-22,44,44,paper,7,3)+at(0,5,owl(),.78),1,11);
+    return at(714,427,
+      e(0,33,54,9,'#12365a88')+l('M-51 -47Q-48 -4 -24 4',ink,7)+l('M-51 -47Q-48 -4 -24 4',rim,3)+
+      d(1,-6,75,light)+g('bundle',
+        g('postcard',at(-4,-30,letter,.92,-9))+
+        p('M-33 -7H33L30 36H-32Z',color('wood'))+
+        p('M-32 -7H20V35H-32Z',gold)+r(-13,-6,10,41,brick,1,2)+
+        g('boxtop',lid)+label+glimmer(38,-19,1.2))+
+      g('mail-stamp',d(0,0,29,brick,3)+d(0,0,22,paper,2)+at(0,6,owl(),.86)+glimmer(26,-24,1.35)),1,10);
+  }
   function framing(){
     function side(c,t){
       const branch=p('M0 620V0H120Q55 40 34 96Q117 64 185 14L182 34Q130 72 106 89Q172 73 229 95Q128 74 46 119Q17 171 20 339Q79 255 124 297Q75 285 42 365Q9 453 66 585L100 620Z',color('night'),ink,3)+
@@ -243,9 +265,7 @@ window.CityMap = (() => {
     }
     return side('#14284e','#1f1c4b')+'<g transform="translate(1200 0) scale(-1 1)">'+side('#174358','#231d51')+'</g>'+
       repeat(25,i=>at(i*189%1187,477+i*43%139,g('bug',d(0,0,10,light)+d(0,0,1.7,paper))))+
-      at(73,78,g('owl',p('M-15 2L-19 -28L-7 -21L9 -22L20 -30L14 7Q0 25 -15 2Z','#b87852',ink,2)+
-        d(-7,-10,8,gold,1.5)+d(7,-10,8,gold,1.5)+d(-6,-11,4,ink)+d(6,-11,4,ink)+
-        p('M-4 -3L0 4L5 -3Z',rim,ink,1.3)+l('M-6 11v4M5 11v4',rim,3)));
+      at(73,78,owl());
   }
   const stops=[
     ['hq','Archive',207,240,221,205,office],
@@ -275,9 +295,11 @@ window.CityMap = (() => {
     }
     return '<div class="city-map" role="group" aria-label="Moon Tide Harbor">'+
       '<svg class="cm-chart" viewBox="0 0 1200 620" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">'+
-      defs()+sky()+country()+art+ferry()+framing()+'</svg>'+buttons+
+      defs()+sky()+country()+art+ferry()+parcel()+framing()+'</svg>'+buttons+
       '<button type="button" data-harbor="ferry" aria-label="Sound the ferry whistle" aria-pressed="false"></button>'+
       '<button type="button" data-harbor="moon" aria-label="Wake the moon" aria-pressed="false"></button>'+
+      '<button type="button" data-harbor="parcel" aria-label="Inspect the parcel on the dock" aria-pressed="false"></button>'+
+      '<span class="sr-only cm-update" role="status"></span>'+
       '<button type="button" data-harbor="owl" aria-label="Hoot at the owl" aria-pressed="false"></button></div>';
   }
   document.addEventListener('click',event=>{
@@ -285,8 +307,29 @@ window.CityMap = (() => {
     if(!target)return;
     event.stopPropagation();
     const action=target.dataset.harbor;
-    const pressed=target.closest('.city-map').classList.toggle('cm-play-'+action);
+    const map=target.closest('.city-map');
+    const pressed=map.classList.toggle('cm-play-'+action);
     target.setAttribute('aria-pressed',String(pressed));
+    const mail=map.querySelector('[data-harbor="parcel"]');
+    const update=map.querySelector('.cm-update');
+    if(action==='parcel'){
+      map.classList.remove('cm-delivered');
+      mail.setAttribute('aria-label',pressed?'Read the shipping label. The letter is for an owl.':'Inspect the parcel on the dock');
+      update.textContent=pressed?'This letter is addressed to a little brown owl.':'The package is closed.';
+      playSfx(pressed?'paper':'select');
+      return;
+    }
+    if(action==='owl' && map.classList.contains('cm-play-parcel')){
+      map.classList.remove('cm-play-parcel');
+      map.classList.add('cm-delivered');
+      mail.setAttribute('aria-pressed','false');
+      mail.setAttribute('aria-label','Play the owl delivery again');
+      update.textContent='Delivered! Find your Night shift badge in Souvenirs.';
+      Wire.award('mail');
+      saveGame();
+      playSfx('stamp');
+      return;
+    }
     target.setAttribute('aria-label',action==='ferry'?(pressed?'Send the ferry home':'Sound the ferry whistle'):action==='moon'?(pressed?'Let the moon sleep':'Wake the moon'):'Hoot at the owl');
     if(typeof playSfx==='function')playSfx(action==='moon'?'key':action==='owl'?'gag-squeak':pressed?'gag-sedan':'gag-juice');
   },true);
