@@ -1,6 +1,6 @@
 # Nick & David playtest notes
 
-December 14, 2026 · [Play on desktop](https://nik-david.jared-4be.workers.dev/) · [Reveal trailer](https://nik-david.jared-4be.workers.dev/trailer)
+December 14, 2026 · [Play on desktop](https://nickndavid.pages.dev/) · [Reveal trailer](https://nickndavid.pages.dev/trailer)
 
 ## How we tested
 

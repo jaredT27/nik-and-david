@@ -26,7 +26,23 @@ ENTRY_FILES = (
     "walking.js", "adventure-model.js", "adventure.js", "cutscenes.js", "lens.js", "field-kit.js",
 )
 ASSET = re.compile(r"\bassets/[a-zA-Z0-9_.-]+\.(?:jpg|png|svg|mp4)")
-ORIGINAL_ORIGIN = "https://nik-david-share-preview.vercel.app"
+PUBLIC_ORIGIN = "https://nickndavid.pages.dev"
+# Only the old host needs a handoff. Browser storage belongs to that origin,
+# so leave returning players there if they have progress or storage is blocked.
+LEGACY_HANDOFF = """<script>
+  if (location.hostname === "nik-david.jared-4be.workers.dev") {
+    const home = new URL(document.querySelector('link[rel="canonical"]').href);
+    const historyKeys = ["nik-david-save", "nik-david-best", "nick-david-newsroom-v1",
+                         "nick-david-last-edition", "nick-david-liquid-assets"];
+    try {
+      if (home.origin !== location.origin && !historyKeys.some(key => localStorage.getItem(key))) {
+        home.search = location.search;
+        home.hash = location.hash;
+        location.replace(home.href);
+      }
+    } catch { /* Stay on this address when storage is unavailable. */ }
+  }
+</script>"""
 TRAILER = "assets/nik-david-reveal.mp4"
 MAX_ASSET_BYTES = 25 * 1024 * 1024
 
@@ -75,7 +91,9 @@ def build(origin):
 
         for name, source in sources.items():
             content = ASSET.sub(lambda match: paths[match[0]], source)
-            content = content.replace(ORIGINAL_ORIGIN, origin)
+            content = content.replace(PUBLIC_ORIGIN, origin)
+            if name in ("index.html", "trailer.html") and origin == PUBLIC_ORIGIN:
+                content = content.replace('<meta property="og:url"', LEGACY_HANDOFF + '\n    <meta property="og:url"', 1)
             if name == "index.html":
                 revision = hashlib.sha256("".join(sources.values()).encode() + repr(paths).encode()).hexdigest()[:12]
                 content = re.sub(r'([.](?:css|js)\?v=)[\w-]+', rf'\g<1>{revision}', content)
@@ -100,5 +118,5 @@ def build(origin):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--origin", default="https://nik-david.jared-4be.workers.dev")
+    parser.add_argument("--origin", default=PUBLIC_ORIGIN)
     build(parser.parse_args().origin.rstrip("/"))

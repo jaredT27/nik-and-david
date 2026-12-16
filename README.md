@@ -2,7 +2,7 @@
 
 A point-and-click comedy mystery about three fake businesses. Follow Nick and David from the hotline desk to Swindlah Tower, poke around five hidden rooms and decide which story makes the front page.
 
-[Play the desktop game](https://nik-david.jared-4be.workers.dev/) or [watch the reveal](https://nik-david.jared-4be.workers.dev/trailer).
+[Play the desktop game](https://nickndavid.pages.dev/) or [watch the reveal](https://nickndavid.pages.dev/trailer).
 
 The game uses plain HTML, CSS, and JavaScript with local media. The browser synthesizes the music and sound effects as you play. Saves, partial puzzles, best results, and audio preferences stay in local storage.
 
@@ -67,13 +67,15 @@ The unbuilt source is playable as-is. The Cloudflare staging script requires Pyt
 ```sh
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-build.txt
-.venv/bin/python build-cloudflare.py --origin https://your-game.example
+.venv/bin/python build-cloudflare.py
 python3 -m http.server 4174 --bind 127.0.0.1 --directory output/cloudflare-site
 ```
 
 Open <http://127.0.0.1:4174/> to review the staged site. The script converts PNGs to fingerprinted WebP images, checks character transparency, recompresses the reveal trailer, rewrites social sharing URLs, and rejects files above 25 MiB. Output is generated under `output/cloudflare-site/` and is ignored by Git.
 
-For Cloudflare, `wrangler.jsonc` points at that staged directory. Run Wrangler separately using your own authenticated account after reviewing the build. Vercel or any static host can also serve the original entry files and `assets/`. The source HTML retains the existing preview's sharing URLs; update them for another host or use the build's `--origin` argument.
+The main site is [nickndavid.pages.dev](https://nickndavid.pages.dev/). Publish the contents of the staged directory to the existing Cloudflare Pages project `nickndavid` using Direct Upload or `wrangler pages deploy output/cloudflare-site --project-name nickndavid --branch main` with Pages access. For a different canonical hostname, pass `--origin` to the build script.
+
+Keep the original [Workers address](https://nik-david.jared-4be.workers.dev/) up to date with the same build via `wrangler deploy` using `wrangler.jsonc`. It forwards new players to the main site. Browsers with saved progress on the original address can keep playing there. Progress is stored locally and stays on the site where it was earned.
 
 ## Source map
 
