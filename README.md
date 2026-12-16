@@ -1,6 +1,6 @@
 # Nick & David: The Fraud Legacy
 
-A short point-and-click comedy mystery about suspicious paperwork. Explore five locations, interview witnesses, collect evidence, solve document puzzles, and confront the people behind three fake businesses.
+A point-and-click comedy mystery about three fake businesses. Follow Nick and David from the hotline desk to Swindlah Tower, poke around five hidden rooms and decide which story makes the front page.
 
 [Play the desktop game](https://nik-david.jared-4be.workers.dev/) or [watch the reveal](https://nik-david.jared-4be.workers.dev/trailer).
 
@@ -16,6 +16,14 @@ python3 -m http.server 4173 --bind 127.0.0.1
 
 Open <http://127.0.0.1:4173/>. Use a current browser; the layout is best on desktop. Serve the files over HTTP so media and browser storage behave consistently. There is no `npm install` step.
 
+## Things to try
+
+- At HQ, try the filing cabinet twice. Look for a courier with a sealed envelope at each of the five stops.
+- Enter the archive, classroom, marina, kitchen or rooftop. Each has its own puzzle and souvenir. Your first souvenir unlocks undercover outfits.
+- Ask the witness a follow-up as Nick. Test a suspect’s story with something you saw at the scene or try a bluff. If you get caught, bring more proof. Signed statements can help in a confrontation. David can still solve each case with his field kit.
+- Open **Line 2** with **L** or the phone icon. Match clues from different cases on the switchboard, visit unlocked rooms on the city map, or view badges and outfits under **Souvenirs**. Three connections unlock an editorial decision.
+- Select **Dive in** on the newspaper for a bonus investigation. Reopen the last edition from **Case Notes** without overwriting another investigation. The bonus case has a separate checkpoint.
+
 ## Controls
 
 - Click a person or object to walk over and interact.
@@ -27,7 +35,9 @@ Open <http://127.0.0.1:4173/>. Use a current browser; the layout is best on desk
 - Choose **Link clues** on the board. Drag one photo to another or select two photos in sequence. Pick the conclusion that fits both. Each case has two optional stories for the newspaper. You can retry without losing points.
 - In a confrontation, challenge the first statement as Nick or choose **Ask** to have David press for details. Each statement needs different proof. Switching is free. A wrong exhibit costs two points and stays crossed out for that statement.
 - Press **F** for full screen where supported. The music and master sound buttons have separate settings.
-- Use the on-screen hints whenever needed. There is no time limit.
+- Use the button below **New Case** to switch between **Classic** and **Detective** for a new investigation. Detective removes the lens, automatic opening leads and hint buttons. There is no time limit.
+- On a standard gamepad, use the stick or D-pad to focus a button. Triggers step through controls in order. A selects, B backs out or advances dialogue, bumpers swap detectives, X opens the evidence board and Y opens Line 2. Browser focus and gamepad support are required.
+- **Device voices** in Line 2 optionally reads dialogue with installed English speech voices. Availability and voice quality vary by device. Captions remain visible and the master mute stops speech.
 
 The title screen includes **New Case**, **Case Notes**, and the reveal trailer. **Continue** appears after a save exists. Cutscenes support captions, pause, skip, replay, and reduced motion. After the final confrontation you can print your edition of *The Hotline Herald*.
 
@@ -40,6 +50,15 @@ npm test
 ```
 
 Or run `node --test tests/*.test.cjs` directly. The tests cover puzzle logic, save migration, walking and cancellation, confrontation sequencing, cutscenes, audio, and local asset references. See the [playtest notes](docs/GAUNTLET.md) for browser coverage and comparison results.
+
+With Playwright and Chrome installed, run these optional browser tests against the server started above. The last test simulates controller and speech inputs.
+
+```sh
+CHANNEL=chrome EXTENDED=1 node tests/playthrough.cjs
+HARD=1 CASE_VARIANT=proof node tests/inquiry-play.cjs
+node tests/late-edition.cjs
+node tests/controls.cjs
+```
 
 ## Optional optimized build
 
@@ -63,6 +82,10 @@ For Cloudflare, `wrangler.jsonc` points at that staged directory. Run Wrangler s
 | `index.html`, `game.js`, `game.css`, `desktop.css` | Main interface, story, inventory, dialogue, saves, and layout |
 | `marquee.css`, `casebook.js`, `casebook.css` | Title, interviews, evidence board, and newspaper |
 | `deductions.js`, `deductions.css` | Clue pairings, reasoning puzzles, and optional stories |
+| `life.*`, `excursions.*` | Prop animation, courier, outfits and interactive side rooms |
+| `wire.*`, `city-map.*` | Hotline, cross-case deductions, travel, badges and archived editions |
+| `afterhours.*`, `controls.js` | Submarine case, controller navigation and local speech |
+| `inquiry.*` | Alternate interviews, bluffs, physical originals and remembered answers |
 | `showdown.js`, `showdown.css` | Cross-examination, exhibits, and verdicts |
 | `stage.js`, `stage.css`, `audio.js` | Character performance, room animation, music, and sound effects |
 | `first-case*` | First investigation and scanner puzzle |

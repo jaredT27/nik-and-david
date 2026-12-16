@@ -42,7 +42,7 @@ const Portraits = (() => {
       brows:["M252 142 Q266 125 277 138 Q293 153 297 149 Q296 163 286 159 L267 142 Q262 138 252 142Z","M309 149 Q312 153 321 139 Q326 131 332 135 L333 141 Q329 137 320 154 Q308 165 309 149Z"],mouth:[291,223,23,13],grin:-1
     },
     Chad: {
-      atlas:ensemble,index:0,skin:'#f58a53',ink:'#410d12',lip:'#a72d38',
+      hand:[252,168,117], atlas:ensemble,index:0,skin:'#f58a53',ink:'#410d12',lip:'#a72d38',
       neck:[[96,110],[137,122],[163,141],[196,152],[232,139],[253,113]],
       eyes:[[188,82,12,6],[225,82,9.5,6]],brows:["M179 71 Q182 65 193 70 L205 74 L203 78 Q199 79 187 72Z","M215 74 L230 67 L233 71 Q227 71 221 78 L215 78Z"],
       mouth:[206,111,13,8],grin:-.35
@@ -59,7 +59,7 @@ const Portraits = (() => {
       mouth:[165,94,13,7],grin:-.4
     },
     Carl: {
-      atlas:ensemble,index:3,skin:'#ffb887',ink:'#26100b',hand:[237,135,69],
+      neck:[[125,99],[158,103],[175,132],[200,138],[220,121],[222,110]], atlas:ensemble,index:3,skin:'#ffb887',ink:'#26100b',hand:[237,135,69],
       eyes:[[187,77,10.5,9.6],[215,78,8.1,8.6]],brows:["M175 67 Q181 54 193 64 L201 68 Q202 74 193 71 Q182 64 175 67Z","M208 72 Q210 61 220 62 L224 70 Q220 66 208 72Z"],
       mouth:[195,106,14,5],grin:-.55,beard:true
     },
@@ -69,7 +69,7 @@ const Portraits = (() => {
       mouth:[179,98,10.5,4.5],grin:-1
     },
     Timmy: {
-      atlas:ensemble,index:5,skin:'#ff9d66',ink:'#2c0d0e',
+      hand:[202,162,115], atlas:ensemble,index:5,skin:'#ff9d66',ink:'#2c0d0e',
       neck:[[94,98],[131,99],[147,109],[170,113],[193,106]],
       eyes:[[154,68,9,8],[180,66,6.5,8]],brows:["M142 62 Q143 48 162 50 L162 55 Q149 53 142 62Z","M174 50 Q181 43 188 55 Q183 51 175 55Z"],
       mouth:[168,92,15,8.7],grin:1
@@ -110,6 +110,7 @@ const Portraits = (() => {
     const column=model.index%cols, row=Math.floor(model.index/cols);
     const cel=layer(root,'acting-cel');
     cel.setAttribute('aria-hidden','true');
+    if(model===cast.Nick||model===cast.David)cel.dataset.agent=model===cast.Nick?'nik':'david';
     cel.style.setProperty('--sheet',`url("${src}")`);
     cel.style.setProperty('--atlas-size',`${cols*100}% ${rows*100}%`);
     cel.style.setProperty('--atlas-pos',`${column/(cols-1)*100}% ${rows===1?0:row/(rows-1)*100}%`);
@@ -252,6 +253,22 @@ const Portraits = (() => {
       ctx.drawImage(sheet,-sx,-sy,width,height);
       ctx.restore();
     });
+    // A glance carries the iris under the original painted lash. Stay inside
+    // the white of the eye, especially on the witness with glasses.
+    if(actor.look && blink<.28 && !m.gold && m!==cast['Slick Rick']){
+      const [dx,dy]=actor.look;
+      for(const [x,y,w,h] of m.eyes){
+        ctx.save();ctx.translate(x,y);
+        ctx.beginPath();ctx.ellipse(0,0,w*.9,h*.88,0,0,Math.PI*2);ctx.clip();
+        ctx.fillStyle=m.glasses?'#e4f4ff':'#fffaf4';ctx.fill();
+        ctx.translate(dx*w*.32,dy*h*.45);
+        ctx.beginPath();ctx.ellipse(0,0,w*.51,h*1.07,0,0,Math.PI*2);
+        ctx.fillStyle=m===cast.Nick?'#225888':m.ink;ctx.fill();
+        ctx.beginPath();ctx.arc(1,-h*.36,Math.max(1.2,w*.16),0,Math.PI*2);
+        ctx.fillStyle='white';ctx.fill();
+        ctx.restore();
+      }
+    }
     if(blink>.02)m.eyes.forEach(([x,y,w,h],i)=>{
       ctx.save();
       ctx.translate(x,y);
@@ -305,12 +322,14 @@ const Portraits = (() => {
     const {cel,sheet}=actor;
     const motion=matchMedia('(prefers-reduced-motion: reduce)');
     const emotion=options.emotion||expression(line);
+    const listener=!!options.listener;
+    const reads=model===cast.David||model===cast.Timmy||model===cast.Chad;
+    const glances=reads||emotion==='skeptical'||emotion==='wary'||listener;
     const text=line.text||'';
     const auto=options.standalone && !options.manual;
     const start=performance.now();
     const seed=(model.index+text.length)%7;
     const nativeDuration=Math.min(4800,Math.max(850,text.length*29));
-    const listener=!!options.listener;
     cel.dataset.mood=emotion;
     cel.classList.toggle('acting-listener',listener);
     cel.classList.toggle('acting-solo',!!options.standalone);
@@ -338,7 +357,9 @@ const Portraits = (() => {
       if(dt>158)nextBlink=t+2380+(seed*563+Math.floor(t))%2410;
       const beat=actor.speaking?Math.min(1,Math.max(0,1-(now-actor.accent)/230)):0;
       const brow=Math.max(beat,Math.max(0,1-Math.abs(t-(listener?390:235))/235));
-      const key=actor.pose+' '+Math.round(blink*10)+' '+Math.round(brow*7);
+      const look=glances?Math.max(0,Math.min(1,(t-60)/110,(590-t)/150)):0;
+      actor.look=look>.1?[1-(reads?.98:1.6)*look,(reads?1.08:-.46)*look]:null;
+      const key=actor.pose+' '+Math.round(blink*10)+' '+Math.round(brow*7)+' '+Math.round(look*6);
       if(sheet.naturalWidth && previous!==key){
         face(actor,blink,brow);
         previous=key;
@@ -385,5 +406,74 @@ const Portraits = (() => {
   }
 
   if (typeof module !== "undefined" && module.exports) module.exports={expression,speech,cast};
-  return {set,act,cue,rest,clear};
+  // Keep each witness in the same stamped spot. The belt anchors the chest,
+  // the neck carries the gaze, and the pointing hand finishes the gesture.
+  const players=new WeakMap();
+  function mount(button,name){
+    const model=cast[name];
+    if(!button || !model || players.has(button))return;
+    const el=layer(button,'player-rig');
+    el.setAttribute('aria-hidden','true');
+    const actor=build(el,model,{room:true},null);
+    const {cel,body,sheet}=actor;
+    players.set(button,actor);
+    cel.dataset.character=name;
+    actor.head=cel.querySelector('.acting-head');
+    actor.hand=cel.querySelector('.acting-hand');
+    const hips={'Ms. Shifty':62,'Mrs. Busybody':63,Chad:56,Henderson:57,'Old Man Henderson':57,'Slick Rick':63,Timmy:55,'Dr. Swindlah':58};
+    const hip=hips[name]||60;
+    const base=layer(cel,'acting-paint');
+    base.style.clipPath='inset('+hip+'% 0 0)';
+    body.style.clipPath='inset(0 0 '+(99-hip)+'% 0)';
+    body.style.transformOrigin='50% '+hip+'%';
+    actor.pose='rest';actor.emotion='neutral';
+    sheet.onload=()=>{
+      sheet.onload=null;
+      if(button.isConnected)button.classList.add('has-rig');
+    };
+  }
+  function react(button,kind,direction=1) {
+    const actor=players.get(button);
+    if(!actor||reducedMotion.matches)return;
+    const {body,head,hand,model:m,cel}=actor;
+    actor.animations?.forEach(a=>a.cancel());
+    actor.animations=[];
+    const surprise=kind==='jump', talking=kind==='talk';
+    const signed=direction*(m.turned?-1:1);
+    const gesture=surprise ? -10 : talking ? 8 : 5;
+    const duration=surprise?1140:talking?1250:1520;
+    function animate(node,poses,delay=0){
+      if(!node)return;
+      const sequence=node.animate(poses,{delay,duration:duration-delay,easing:'cubic-bezier(.22,.55,.44,1)',fill:'none'});
+      actor.animations.push(sequence);
+    }
+    animate(body,[
+      {transform:'none'}, {offset:.14,transform:'scaleY(.95)'},
+      {offset:.32,transform:'skewX('+(-gesture*signed)+'deg) scaleY('+(surprise?1.05:1.01)+')'},
+      {offset:.62,transform:'skewX('+(-gesture*signed*.59)+'deg)'},{transform:'none'}
+    ],85);
+    animate(head,[{rotate:'0deg'},{offset:.15,rotate:gesture*signed+'deg'},
+      {offset:.35,rotate:(surprise?-10:-2)+'deg'},{offset:.7,rotate:(talking?6:-5)+'deg'},{rotate:'0deg'}]);
+    animate(hand,[{rotate:'0deg'},{offset:.2,rotate:'6deg'},
+      {offset:.42,rotate:(surprise?-23:-14)+'deg'},{offset:.7,rotate:'-8deg'},{rotate:'0deg'}],160);
+    actor.emotion=surprise?'alarm':talking?'firm':'skeptical';
+    cancelAnimationFrame(actor.frame);
+    const start=performance.now()+(surprise&&button.classList.contains('npc-witness')?165:0);
+    let last=0;
+    function tick(now){
+      if(!button.isConnected)return;
+      const u=(now-start)/duration;
+      if(u>=1||reducedMotion.matches){actor.pose='rest';actor.emotion='neutral';actor.look=null;face(actor,0,0);return;}
+      if(u>=0&&now-last>36){
+        const rise=Math.max(0,Math.min(1,u*10,(1-u)*4));
+        actor.look=[signed*rise, (surprise?-1:m===cast.Timmy?.9:-.22)*rise];
+        actor.pose=talking?['shut','open','shut','wide','round'][Math.floor(u*13)%5]:surprise&&u>.17&&u<.74?(m.glasses||m.beard?'teeth':'round'):'rest';
+        face(actor,Math.max(0,1-Math.abs(u-.22)*13),rise);
+        last=now;
+      }
+      actor.frame=requestAnimationFrame(tick);
+    }
+    tick(start);
+  }
+  return {set,act,cue,rest,clear,mount,react};
 })();

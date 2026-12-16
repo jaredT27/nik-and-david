@@ -75,6 +75,7 @@ const FirstCase = (() => {
       receipt.querySelector("span").textContent = armed ? "Scan these receipts" : label;
       receipt.classList.toggle("scanner-target", armed);
     }
+    Inquiry.render();
   }
   function selectAgent(agent) {
     if (!WalkScene.enabled() || getActiveDialog() || CaseCinema.active || WalkScene.busy) return;
@@ -83,11 +84,15 @@ const FirstCase = (() => {
     state.firstCase.agent = agent;
     armed = false;
     render(); saveGame(); playSfx("select");
+    flashAgent(agent);
+  }
+  function flashAgent(agent) {
     const button = $(agent === "nik" ? "agentNik" : "agentDavid");
     button.classList.remove("agent-arrival"); void button.offsetWidth; button.classList.add("agent-arrival");
   }
   function interceptEvidence(item) {
     if (!active()) return false;
+    if (Inquiry.pickup(CASES[0], item)) return true;
     if (armed && item.id !== "receipts") {
       showDialogue([line("David", "The stapler detects altered ink, not existential problems. Let's try the receipts.")]);
       return true;
@@ -109,14 +114,17 @@ const FirstCase = (() => {
       showDialogue([line("David", "People are less cooperative than spreadsheets. Nick should handle this conversation.")]);
       return true;
     }
+    if (role === "owner" && state.inquiry?.daycare?.tip) return false;
     if (role === "owner" && canDistract()) {
       showDialogue([line("Ms. Shifty", "I can spare ten seconds. Unless it’s about something I love.")], () => chooseSubject(true));
       return true;
     }
     if (role === "witness" && state.interviews.daycare.witness) {
-      showDialogue([line("Mrs. Busybody", state.firstCase.distracted
+      const repeat = line("Mrs. Busybody", state.firstCase.distracted
         ? "She’s only on the cup holders. You’ve got another forty minutes."
-        : "A purple light for the papers. Leather seats for the lady. I really ought to invoice you two.")]);
+        : "A purple light for the papers. Leather seats for the lady. I really ought to invoice you two.");
+      Inquiry.decorate(CASES[0],role,repeat);
+      showDialogue([repeat]);
       return true;
     }
     if (role === "owner" && state.firstCase.distracted) {
@@ -148,7 +156,8 @@ const FirstCase = (() => {
     };
     const [ask, answer] = exchanges[id] || ["What do you love about your job?", "The commute."];
     WalkScene.approach("owner", () => showDialogue([line("Nick", ask), line("Ms. Shifty", answer),
-      line("David", "Still at her desk. What did Mrs. Busybody say had leather seats?")]), hurry);
+      line("David", state.detective ? "She’s still watching the desk." :
+        "Still at her desk. What did Mrs. Busybody say had leather seats?")]), hurry);
     return true;
   }
   function distract() {
@@ -163,10 +172,13 @@ const FirstCase = (() => {
       line("David", "I’ll get the receipts.")
     ], () => {
       state.firstCase.distracted = true;
+      state.firstCase.agent = "david";
+      armed = false;
       state.interviews.daycare.owner = true;
       state.observations.daycare.add("gag-sedan");
       refreshCurrentView(); saveGame();
-      showToast("Shifty is busy. David has all the time he needs.");
+      flashAgent("david");
+      showToast(state.detective ? "David’s turn." : "David’s turn. Choose Staple-O-Matic, then the receipts.");
     });
   }
   const paper = bench.querySelector(".paper-invoice");
@@ -298,7 +310,7 @@ const FirstCase = (() => {
       instruction = "Heat brings up a greasy thumbprint. Try a different light.";
       note = "Is that clarified butter?";
     } else {
-      instruction = "Which light made the old ink glow at Mrs. Busybody’s party?";
+      instruction = state.detective ? "Choose a light filter." : "Which light made the old ink glow at Mrs. Busybody’s party?";
       note = "In ordinary light the lie holds up beautifully.";
     }
     $("invoiceInstruction").textContent = instruction;
@@ -357,8 +369,9 @@ const FirstCase = (() => {
   for (const event of ["pointerup", "pointercancel", "lostpointercapture"]) paper.addEventListener(event, stopTracking);
 
   function showHint() {
-    if (WalkScene.busy) return;
+    if (WalkScene.busy || state.detective) return;
     WalkScene.cancel();
+    if (Inquiry.hint(CASES[0])) return;
     const step = currentStep(), p = state.firstCase;
     const tier = Math.min(p.hints[step] || 0, 2);
     p.hints[step] = Math.min(tier + 1, 3); saveGame();

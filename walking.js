@@ -59,6 +59,7 @@ const WalkScene = (() => {
     actor.el.classList.remove('walking','arrived','articulated','answering','responding','noticing','startled');
   }
   function cancel() {
+    globalThis.Life?.cancel();
     ticket++; cancelAnimationFrame(frame); clearTimeout(timeout);
     job = null; locked = false; lastTarget = null;
     layer.classList.remove('scanning-scene','auditing-scene');
@@ -107,6 +108,7 @@ const WalkScene = (() => {
       npc.style.zIndex = Math.round(y);
     }
     art?.render(key);
+    globalThis.Life?.mount(key,actors,face);
   }
   function turnDuration(actor,hurry) {
     return hurry ? 152 : actor.id==='nik' ? 320 : 374;
@@ -226,6 +228,7 @@ const WalkScene = (() => {
       function complete() {
         if (id !== ticket) return;
         if (invalid()) { cancel(); return; }
+        if(globalThis.Life?.active){Life.cancel();stop(partner);}
         stop(actor); partner.el.classList.remove('responding','startled','noticing'); face(actor,faceX); job = null;
         world.classList.remove('approaching','caught','desk-shot','detail-shot');
         if (prop === 'hotline') actor.el.classList.add('answering');
@@ -252,9 +255,12 @@ const WalkScene = (() => {
         }
         const beat=Math.min(1,(time-pivotMs)/actionMs);
         if (!touched && (pickup || beat>=.54 || reducedMotion.matches)) {
-          touched=true; art?.react(prop); onContact?.();
+          touched=true; art?.react(prop);
+          if(onContact && prop?.startsWith('gag-')) globalThis.Life?.start(prop,actor,partner);
+          onContact?.();
         }
-        if (beat>=1 || reducedMotion.matches) { complete(); return; }
+        const fallout=globalThis.Life?.active && (time-pivotMs-actionMs*.54)/1640;
+        if(reducedMotion.matches || (globalThis.Life?.active ? fallout>=1 : beat>=1)){ complete();return; }
         if (pickup) {
           // Her eyes follow the page first. Nick catches on a beat later.
           if (!state.firstCase.distracted && beat>=.57) world.classList.add('caught');
@@ -262,7 +268,8 @@ const WalkScene = (() => {
         } else if (beat>=(prop==='gag-fog' ? .71 : .59) && pose!==7) {
           partner.el.classList.add(prop?.startsWith('gag-') ? 'startled' : 'noticing');
         }
-        if (!art?.reach?.(actor,pose,beat,prop)) sprite(actor,pose);
+        if (beat<1 && !art?.reach?.(actor,pose,beat,prop)) sprite(actor,pose);
+        if(globalThis.Life?.active) Life.frame(fallout);
         frame=requestAnimationFrame(reach);
       }
       reach(started);

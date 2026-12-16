@@ -3,6 +3,12 @@
    Pitches are MIDI numbers. A zero in the melody leaves a rest. */
 const Soundstage = (() => {
   const charts = {
+    dive: { bpm: 75, beats: 4, swing: .54, bars: [
+      [33,40,[48,55,59,64],[0,0,76,0,83,0,81,0]],
+      [29,36,[48,55,57,64],[0,0,79,0,0,76,0,0]],
+      [38,45,[53,60,64,69],[0,0,74,0,81,0,79,0]],
+      [40,47,[52,56,62,65],[0,0,76,0,71]]
+    ]},
     hq: { bpm: 96, beats: 4, swing: .64, bars: [
       [38,45,[53,60,64,69], [0,0,0,69,72,0,76,75]],
       [43,38,[53,59,64,69], [74,0,0,0,0,71,69]],
@@ -180,6 +186,29 @@ const Soundstage = (() => {
     }
     return { keys, bars, kit:pan(bus,.13), upright:pan(bus,-.04) };
   }
+  // Quiet environmental accents between phrases. They live on the same
+  // bus as the room, so a change of scene also cancels future echoes.
+  function ambience({key,kit,index},time) {
+    if (key==='dive' || key==='charity') {
+      const underwater=key==='dive';
+      rustle(kit,time,underwater?260:1250,underwater?130:430,.97,.057,.35,.48);
+      if (underwater) {
+        for(let i=0;i<4;i++) tone(kit,time+i*.122,165*vary(),.17,.021,'sine',415*vary());
+      } else if (index%4===1) {
+        for(let i=0;i<2;i++) tone(kit,time+i*.44,1310,.34,.018,'triangle',760,.057);
+      }
+    } else if (key==='hq' && index%4===2) {
+      paper(kit,time);
+      knock(kit,time+.4,680,.038);
+    } else if (key==='daycare' && index%3===1) {
+      [2080,2170,1790].forEach((hz,i)=>tone(kit,time+i*.16,hz,.118,.022,'sine',hz*1.24,.028));
+    } else if (key==='seniors' && index%4===1) {
+      [910,1250].forEach((hz,i)=>tone(kit,time+i*.12,hz,.4,.019));
+    } else if(key==='finale' && index%2===1) {
+      rustle(kit,time,1620,354,.9,.062,.17);
+    }
+  }
+
   function measure(group, at) {
     const { key, keys, bars, kit, upright, index } = group;
     const chart = charts[key], beat = 60 / chart.bpm, n = index % chart.bars.length;
@@ -220,6 +249,7 @@ const Soundstage = (() => {
         else vibes(bars, time, note, .07 * vary());
       });
     }
+    ambience(group,when(.42));
     group.index++;
     group.next = at + beat * chart.beats;
   }
@@ -243,6 +273,7 @@ const Soundstage = (() => {
     band = null;
   }
   function scene() {
+    if (visible('diveOverlay')) return 'dive';
     if (state.finished || state.phase === 'complete' || state.phase === 'title') return null;
     if (visible('confrontOverlay')) return 'confront';
     return state.phase === 'case' ? CASES[state.activeCaseIndex]?.id : state.phase;
@@ -255,7 +286,7 @@ const Soundstage = (() => {
     const soundtrack = cinema && visible('cinemaInsert') && video && !video.muted;
     const hidden = document.hidden || pageHidden;
     const quiet = state.muted || paused || hidden || soundtrack;
-    if (quiet || (state.phase === 'title' && !cinema)) {
+    if (quiet || (state.phase === 'title' && !cinema && !visible('diveOverlay'))) {
       stopScore(hidden);
       retire(effects, hidden);
       effects = bell = null;
@@ -282,7 +313,7 @@ const Soundstage = (() => {
       }
     }
     if (band) {
-      const reading = visible('dialogueBox') || visible('caseModal') || visible('boardOverlay') || visible('invoiceBench') || visible('fieldPuzzle');
+      const reading = visible('dialogueBox') || visible('caseModal') || visible('boardOverlay') || visible('wireOverlay') || visible('excursionOverlay') || visible('invoiceBench') || visible('fieldPuzzle');
       const level = reading ? .24 : .46;
       if (band.level !== level) {
         band.level = level;
@@ -343,6 +374,19 @@ const Soundstage = (() => {
     const bus = type === 'finale' || type === 'bust' ? gain(effects, .57) : effects;
     const t = ctx.currentTime + .004;
     switch (type) {
+      case 'tape':
+        knock(bus, t, 340, .075);
+        rustle(bus, t+.042, 350, 2670, .52, .05, .012);
+        tone(bus,t+.18,880,.11,.035);
+        break;
+      case 'sonar':
+        for (let i=0;i<4;i++) tone(bus,t+i*.16,1020,.4,.075/(1+i*i),'sine',1010);
+        rustle(bus,t,410,118,.8,.08,.02);
+        break;
+      case 'dive':
+        for (let i=0;i<9;i++) tone(bus,t+i*.045,150+i*25,.12,.035,'sine',310+i*40);
+        rustle(bus,t,860,138,.65,.06,.05);
+        break;
       case 'phone': phone(t); break;
       case 'receiver':
         retire(bell); bell = null;
@@ -411,6 +455,9 @@ const Soundstage = (() => {
   // Give each optional sight gag its own little physical punchline.
   function gag(type, bus, t) {
     switch (type) {
+      case 'bar0': case 'bar1': case 'bar2': case 'bar3':
+        vibes(bus,t,[60,64,67,72][Number(type.at(-1))],.13);
+        break;
       case 'gag-piano':
         [62,65,67,68,69,76,75,74].forEach((note,i) => piano(bus, t + i * .123, note, .092));
         break;
@@ -479,7 +526,7 @@ const Soundstage = (() => {
   get('sceneWorld')?.addEventListener('nik-step', event => step(event.detail));
   get('cinemaVideo')?.addEventListener('volumechange', sync);
   const observer = new MutationObserver(sync);
-  for (const id of ['gameScreen','dialogueBox','boardOverlay','invoiceBench','fieldPuzzle','confrontOverlay','caseModal','cinemaOverlay','cinemaInsert']) {
+  for (const id of ['gameScreen','dialogueBox','boardOverlay','wireOverlay','diveOverlay','invoiceBench','fieldPuzzle','confrontOverlay','caseModal','cinemaOverlay','cinemaInsert']) {
     if (get(id)) observer.observe(get(id), { attributes:true, attributeFilter:['class'] });
   }
   return { play, sync, toggleMusic, get musicEnabled() { return enabled; } };

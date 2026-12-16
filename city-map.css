@@ -1,0 +1,68 @@
+.city-map {position:relative;width:min(100%,127.74svh);aspect-ratio:1200/620;margin:auto;overflow:hidden;
+  isolation:isolate;border-radius:.95em;background:#182149;box-shadow:0 0 0 .17em #0f1833,0 .18em 0 .15em #598197;}
+.cm-chart {width:100%;height:100%;display:block;pointer-events:none}
+.wire-shell .city-map button {position:absolute;display:block;min-height:0;padding:0;background:transparent;box-shadow:none;
+  border:0;border-radius:30%;outline:none;color:inherit;touch-action:manipulation;}
+.wire-shell .city-map button:enabled:is(:hover,:focus-visible) {background:transparent;box-shadow:none;outline:none}
+.wire-shell .city-map button:enabled:focus-visible {outline:3px dashed #ffe299;outline-offset:-4px}
+.city-map [data-harbor="ferry"]{left:44%;top:72%;width:19%;height:20%}
+.city-map [data-harbor="moon"]{left:27.3%;top:5%;width:11%;height:22%}
+.city-map [data-harbor="owl"]{left:3.1%;top:6%;width:6%;height:12%}
+.cm-closed .cm-building {filter:saturate(.64) brightness(.86)}
+.cm-closed .cm-window {opacity:.64}
+.cm-halo,.cm-face,.cm-whale {opacity:0}
+.cm-building,.cm-sign,.cm-owl,.cm-whale,.cm-reel,.cm-wheel,.cm-lid,.cm-swing,.cm-smoke,.cm-flag,.cm-lit,.cm-spark,.cm-signal,.cm-beam{
+ transform-box:fill-box;transform-origin:center}
+.cm-building,.cm-lid,.cm-flag,.cm-signal{transform-origin:center bottom}
+.cm-swing{transform-origin:center top}
+.city-map:has([data-visit="hq"]:enabled:is(:hover,:focus)) .cm-hq,
+.city-map:has([data-visit="daycare"]:enabled:is(:hover,:focus)) .cm-daycare,
+.city-map:has([data-visit="charity"]:enabled:is(:hover,:focus)) .cm-charity,
+.city-map:has([data-visit="seniors"]:enabled:is(:hover,:focus)) .cm-seniors,
+.city-map:has([data-visit="finale"]:enabled:is(:hover,:focus)) .cm-finale {
+ --cm-on:1;--cm-zoom:1.06;--cm-lift:-5px;--cm-pace:running;--cm-glint:1.32;
+}
+.cm-halo{opacity:var(--cm-on,0)}
+.cm-building {filter:brightness(var(--cm-glint,1))}
+.cm-sign {filter:brightness(var(--cm-glint,1))}
+.city-map.cm-play-moon .cm-face,.city-map.cm-play-ferry .cm-whale {opacity:1}
+.city-map.cm-play-ferry .cm-ferryboat{transform:translateX(-72px)}
+.city-map.cm-play-ferry [data-harbor="ferry"]{left:36%;width:31%}
+.city-map.cm-play-owl .cm-owl {transform:rotate(-25deg) scale(1.24)}
+.city-map:has([data-harbor="moon"]:hover):not(.cm-play-moon) .cm-face {opacity:.36}
+.city-map:has([data-harbor="ferry"]:hover) .cm-ferry,
+.city-map:has([data-harbor="owl"]:hover) .cm-owl{filter:brightness(1.25)}
+@media (prefers-reduced-motion:no-preference){
+ .cm-sign,.cm-halo,.cm-building,.cm-face,.cm-ferryboat,.cm-owl {transition:transform .25s cubic-bezier(.28,.95,.34,1.36),opacity .25s,filter .22s}
+ .cm-ferryboat{transition-duration:.68s}
+ .cm-sign {transform:translateY(var(--cm-lift,0)) scale(var(--cm-zoom,1))}
+ .cm-building {transform:scale(var(--cm-zoom,1))}
+ .cm-wheel,.cm-reel{animation:cm-spin 3.8s linear infinite}
+ .cm-reel{animation-duration:1.65s;animation-play-state:var(--cm-pace,paused)}
+ .cm-lid,.cm-signal{animation:cm-lift .95s ease-in-out alternate infinite;animation-play-state:var(--cm-pace,paused)}
+ .cm-drift {animation:cm-cloud 15s ease-in-out infinite alternate}
+ .cm-wave {animation:cm-wave 2s ease-in-out infinite alternate}
+ .cm-spark,.cm-lit {animation:cm-light 2.1s ease-in-out infinite alternate}
+ .cm-chart>g:nth-child(3n) :is(.cm-wave,.cm-lit,.cm-spark) {animation-delay:-1.1s}
+ .cm-flag,.cm-swing {animation:cm-swing 1.7s ease-in-out infinite alternate}
+ .cm-beam {animation:cm-sweep 5s ease-in-out infinite alternate}
+ .cm-bug {animation:cm-dance 6s ease-in-out infinite alternate}
+ .cm-chart>g:nth-child(odd) .cm-bug {animation-delay:-3s}
+ .cm-smoke {animation:cm-smoke 2.4s linear infinite}
+ g:nth-child(even)>.cm-smoke {animation-delay:-1.4s}
+ .cm-comet {animation:cm-comet 12s ease-out infinite}
+ .city-map.cm-play-ferry .cm-whale {animation:cm-rise .7s cubic-bezier(.16,.9,.29,1.22)}
+ .city-map.cm-play-owl .cm-owl {animation:cm-hoot .68s ease-in-out}
+}
+@keyframes cm-spin{to{transform:rotate(360deg)}}
+@keyframes cm-lift{to{transform:translateY(-12px) rotate(-8deg)}}
+@keyframes cm-cloud{from{transform:translateX(-28px)}to{transform:translateX(23px)}}
+@keyframes cm-wave{from{transform:translate(-3px,1px)}to{transform:translate(3px,-3px)}}
+@keyframes cm-light{from{opacity:.36;transform:scale(.76)}to{opacity:1;transform:scale(1.12)}}
+@keyframes cm-swing{from{transform:rotate(-5deg)}to{transform:rotate(6deg)}}
+@keyframes cm-sweep{from{transform:rotate(-7deg);opacity:.46}to{transform:rotate(8deg);opacity:.9}}
+@keyframes cm-dance{0%{transform:translate(0,0);opacity:.3}35%{transform:translate(-9px,-19px);opacity:.9}100%{transform:translate(16px,4px);opacity:.25}}
+@keyframes cm-smoke{0%{transform:translateY(1px) scale(.7);opacity:.6}100%{transform:translate(15px,-21px) scale(1.24);opacity:0}}
+@keyframes cm-comet{0%,22%,100%{opacity:0}2%{opacity:.93}18%{opacity:0;transform:translate(-98px,42px)}}
+@keyframes cm-rise{from{transform:translateY(52px) scale(.62);opacity:0}}
+@keyframes cm-hoot{40%{transform:translateY(-19px) rotate(7deg)}}

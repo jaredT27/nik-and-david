@@ -644,6 +644,7 @@ const HQ_GAGS = [
 
 const state = {
   phase: "title",
+  life: {}, excursions: {}, inquiry: {}, wire: {}, detective: false,
   firstCase: FirstCaseModel.normalize(),
   labs: {},
   deductions: new Set(),
@@ -766,6 +767,7 @@ window.addEventListener("pagehide", saveGame);
 
 function toggleMute() {
   state.muted = !state.muted;
+  if (state.muted) window.CastAudio?.stop();
   Soundstage.sync();
   els.muteButton.dataset.tip = state.muted ? "Sound off" : "Sound on";
   els.muteButton.setAttribute("aria-pressed", String(state.muted));
@@ -928,6 +930,11 @@ function sanitizeSave(raw) {
     ? { id: current.id, index: heard.index } : null;
   return {
     phase,
+    life: Object.fromEntries(Object.keys(observations).filter(key => raw.life?.[key] === true).map(key => [key,true])),
+    excursions: window.Excursions?.normalize?.(raw.excursions) || {},
+    inquiry: window.Inquiry?.restore?.(raw.inquiry, collected, interviews, observations) || {},
+    wire: window.Wire?.restore(raw.wire, collected, finaleFound) || {},
+    detective: raw.detective === true,
     hearing,
     labs: typeof AdventureModel !== "undefined" && AdventureModel.normalizeLabs ? AdventureModel.normalizeLabs(raw.labs) : {},
     deductions: typeof Deductions !== "undefined" ? Deductions.restore(raw.deductions, collected, finaleFound) : new Set(),
@@ -977,6 +984,7 @@ function serializeSave() {
 
   return {
     version: SAVE_VERSION,
+    life: state.life, excursions: state.excursions, inquiry: state.inquiry, wire: state.wire, detective: state.detective,
     firstCase: state.firstCase,
     labs: state.labs,
     deductions: [...state.deductions],
@@ -1001,7 +1009,9 @@ function serializeSave() {
 }
 
 function saveGame() {
-  if (state.phase === "title" || state.finished) return;
+  if (state.phase === "title") return;
+  window.Wire?.track();
+  if (state.finished) return;
   if (setStoredValue(SAVE_KEY, JSON.stringify(serializeSave()))) {
     updateTitleSaveState();
     return true;
@@ -1011,6 +1021,11 @@ function saveGame() {
 
 function applySave(saved) {
   state.phase = saved.phase;
+  state.life = saved.life;
+  state.excursions = saved.excursions;
+  state.inquiry = saved.inquiry;
+  state.wire = saved.wire;
+  state.detective = saved.detective;
   state.firstCase = saved.firstCase;
   state.labs = saved.labs || {};
   state.deductions = saved.deductions;
@@ -1093,6 +1108,11 @@ function updateTitleSaveState() {
 }
 
 function resetWorldState() {
+  state.life = {};
+  state.excursions = {};
+  state.inquiry = {};
+  state.wire = {};
+  state.detective = false;
   FirstCase.reset();
   state.firstCase = FirstCaseModel.normalize();
   state.labs = {};
@@ -1127,6 +1147,7 @@ function resetWorldState() {
 }
 
 function hideTransientUI() {
+  window.CastAudio?.stop();
   CaseCinema.close(false);
   els.creditsPanel.classList.add("hidden");
   els.boardOverlay.classList.add("hidden");
@@ -1154,7 +1175,7 @@ function enterGameShell() {
 function startTimer() {
   window.clearInterval(state.timerId);
   state.timerId = window.setInterval(() => {
-    if (CaseCinema.active || FirstCase.busy || !els.boardOverlay.classList.contains("hidden") || document.visibilityState === "hidden") return;
+    if (window.Excursions?.active || window.Wire?.active || CaseCinema.active || FirstCase.busy || !els.boardOverlay.classList.contains("hidden") || document.visibilityState === "hidden") return;
     state.seconds += 1;
     if (state.seconds % 15 === 0) saveGame();
   }, 1000);
@@ -1168,6 +1189,7 @@ function startNewGame() {
   removeStoredValue(SAVE_KEY);
   resetWorldState();
   state.phase = "hq";
+  state.detective = !!window.Wire?.detective;
   enterGameShell();
   startTimer();
   loadHQ();
@@ -1366,13 +1388,14 @@ function getVisibleEvidence(gameCase) {
 }
 
 function getSceneLead() {
+  if (state.detective) return null;
   if (state.phase === "hq") {
     const calls = ["Timmy’s got a tip for you.", "Someone’s calling about a dog rescue.", "A caller says the lunches never arrived.", "All three paper trails lead to the tower."];
     return { target: '[data-item-id="hotline"]', message: calls[state.nextCaseIndex] };
   }
   if (state.phase !== "case" || state.activeCaseIndex !== 0) return null;
   if (!state.interviews.daycare.witness) {
-    return { target: ".npc-witness", message: "Talk to Mrs. Busybody. She’s been watching the daycare." };
+    return { target: ".npc-witness", message: "Fifty kids are enrolled. Where is everybody?" };
   }
   if (state.collected.daycare.size === 0) {
     return { target: '[data-item-id="signin"]', message: "Check the sign-in sheet against the daycare’s claim." };
@@ -1382,7 +1405,7 @@ function getSceneLead() {
 
 function focusSceneLead() {
   const lead = els.sceneWorld.querySelector(".scene-lead");
-  (lead || els.hintButton).focus({ preventScroll: true });
+  (lead || (state.detective ? els.boardButton : els.hintButton)).focus({ preventScroll: true });
 }
 
 function renderHotspots(items, gags, sceneId) {
@@ -1434,7 +1457,7 @@ function renderHotspots(items, gags, sceneId) {
         const lines = marinaKey ? [
           { speaker: "Nick", text: "Marina Vista, slip 12. There’s a paw print on the key tag.", avatar: ASSETS.nik },
           { speaker: "David", text: "Finally, a rescue with assigned parking.", avatar: ASSETS.david }
-        ] : gag.lines;
+        ] : window.Life?.lines?.(gag.id, gag.lines, firstObservation) ?? gag.lines;
         showDialogue(lines, firstObservation ? () => {
           showToast(`Field observation logged · ${observedSet.size}/${gags.length}`);
         } : null);
@@ -1465,6 +1488,9 @@ function renderNPCs(people) {
 
 function renderObjective() {
   FirstCase.render();
+  window.Wire?.render();
+  window.Excursions?.render();
+  window.Inquiry?.render?.();
   els.sceneWorld.querySelector(".scene-lead")?.classList.remove("scene-lead");
   const lead = getSceneLead();
   if (lead) els.sceneWorld.querySelector(lead.target)?.classList.add("scene-lead");
@@ -1615,7 +1641,8 @@ function collectEvidence(gameCase, item, restoredReceipt = false) {
   saveGame();
   showDialogue([
     { speaker: "Nick", text: item.find, avatar: ASSETS.nik },
-    { speaker: "David", text: item.analysis, avatar: ASSETS.david }
+    { speaker: "David", text: item.analysis, avatar: ASSETS.david },
+    ...(window.Wire?.ring(item.id) || [])
   ], () => {
     markFreshFiled(item.id);
     const found = state.collected[gameCase.id].size;
@@ -1639,7 +1666,8 @@ function collectFinaleEvidence(item, verified = false) {
   saveGame();
   showDialogue([
     { speaker: "Nick", text: item.find, avatar: ASSETS.nik },
-    { speaker: "David", text: item.analysis, avatar: ASSETS.david }
+    { speaker: "David", text: item.analysis, avatar: ASSETS.david },
+    ...(window.Wire?.ring(item.id) || [])
   ], () => {
     markFreshFiled(item.id);
     if (state.finaleFound.size === FINALE.evidence.length) {
@@ -1662,7 +1690,7 @@ function talkTo(gameCase, role) {
     const unlockedClue = role === "witness"
       ? gameCase.evidence.find((item) => item.hidden && !state.collected[gameCase.id].has(item.id))
       : null;
-    if (unlockedClue) {
+    if (unlockedClue && !state.detective) {
       playSfx("hint");
       if (getSceneLead()) focusSceneLead();
       else pulseHint(unlockedClue.id);
@@ -1702,6 +1730,7 @@ function openConfront(source, isFinale) {
 }
 
 function closeConfront(restore = true) {
+  window.CastAudio?.stop();
   Showdown.clear();
   els.confrontOverlay.classList.add("hidden");
   state.confront = { source: null, index: 0, isFinale: false, follow: false, locked: false };
@@ -1813,7 +1842,7 @@ function pickEvidence(item, card) {
       if (isFinale) {
         showDialogue(FINALE.confront, () => CaseCinema.play("ending", showEnding));
       } else {
-        showDialogue(source.confront, () => completeCase(source));
+        showDialogue(window.Inquiry?.verdict(source) || source.confront, () => completeCase(source));
       }
     }
   }, { once: true });
@@ -1842,15 +1871,17 @@ function confrontFinale() {
   openConfront(FINALE, true);
 }
 
-function showEnding() {
+function showEnding({ archive = false } = {}) {
   if (state.timerId) {
     window.clearInterval(state.timerId);
     state.timerId = null;
   }
   state.finished = true;
   FrontPage.compose();
-  saveBest();
-  removeStoredValue(SAVE_KEY);
+  if (!archive) {
+    saveBest();
+    removeStoredValue(SAVE_KEY);
+  }
   updateTitleSaveState();
   playSfx("finale");
   showModal(
@@ -1858,14 +1889,16 @@ function showEnding() {
     "$100 Million Fraud Exposed",
     "Special edition   •   The Fraud Legacy   •   City desk",
     "Back to title",
-    resetGame,
+    archive ? returnToTitle : resetGame,
     { celebrate: true }
   );
+  window.Wire?.edition();
 }
 
 function showModal(kicker, title, text, buttonText, action, options = {}) {
   rememberFocus("modal");
   els.toast.classList.add("hidden");
+  for (const id of ["lateEdition", "takeDive"]) document.getElementById(id)?.classList.toggle("hidden", !options.celebrate);
   document.getElementById("pressReport").classList.toggle("hidden", !options.celebrate);
   document.getElementById("printReport").classList.toggle("hidden", !options.celebrate);
   els.modalKicker.textContent = kicker;
@@ -2055,6 +2088,7 @@ function getHintTarget() {
 }
 
 function showHint(penalize = true) {
+  if (state.detective) return;
   if (FirstCase.active()) { FirstCase.showHint(); return; }
   if (WalkScene.enabled()) { Adventure.hint(); return; }
   const target = getHintTarget();
@@ -2073,6 +2107,7 @@ function showHint(penalize = true) {
 }
 
 function pulseHint(itemId) {
+  if (state.detective) return;
   state.hintedItemId = itemId;
   window.clearTimeout(state.hintTimerId);
   refreshCurrentView();
@@ -2154,6 +2189,7 @@ function renderDialogueLine() {
   frameSpeaker(line);
   Portraits.act?.(els.dialoguePortrait, line);
   Interview.show(line);
+  window.CastAudio?.say(line.speaker, line.text);
   els.dialogueText.dataset.line = line.text;
   els.dialogueText.textContent = "";
   els.dialogueAnnouncement.textContent = `${line.speaker}: ${line.text}`;
@@ -2202,6 +2238,7 @@ function advanceDialogue() {
 }
 
 function finishDialogue() {
+  window.CastAudio?.stop();
   Portraits.clear?.(els.dialoguePortrait);
   WalkScene.cancel();
   if (typeof FieldKit !== "undefined") FieldKit.speaker(null);
@@ -2219,6 +2256,9 @@ function finishDialogue() {
 
 function getActiveDialog() {
   const candidates = [
+    document.getElementById("excursionOverlay"),
+    document.getElementById("diveOverlay"),
+    document.getElementById("wireOverlay"),
     document.getElementById("fieldPuzzle"),
     document.getElementById("invoiceBench"),
     els.caseModal,
@@ -2227,7 +2267,7 @@ function getActiveDialog() {
     els.dialogueBox,
     els.creditsPanel
   ];
-  return candidates.find((candidate) => !candidate.classList.contains("hidden")) || null;
+  return candidates.find((candidate) => candidate && !candidate.classList.contains("hidden")) || null;
 }
 
 function trapDialogFocus(event) {
@@ -2254,6 +2294,7 @@ function trapDialogFocus(event) {
 
 function canToggleBoard() {
   return !els.gameScreen.classList.contains("hidden")
+    && !window.Excursions?.active && !window.Wire?.active
     && !FirstCase.busy && !Adventure.busy && !CaseCinema.active
     && els.dialogueBox.classList.contains("hidden")
     && els.caseModal.classList.contains("hidden")

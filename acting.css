@@ -60,3 +60,24 @@
   from {translate:0}
   to {translate:0 .55%}
 }
+
+/* A matching foreground and background performance, on the original marks.
+   Keep the existing button, hit area and objection drawing on top. */
+.walkable .player-rig {
+  display:none;position:absolute;inset:0 auto auto 50%;width:212.5%;height:100%;
+  transform:translateX(-50%) scaleX(var(--look));pointer-events:none;
+}
+.walkable .npc-witness .player-rig {width:230%;height:108%;top:-8%}
+.walkable[data-walk-scene=hq] .npc-witness .player-rig {width:208%;height:98%;top:2%}
+.walkable[data-walk-scene=finale] .npc-owner .player-rig {width:265%;height:125%;top:-25%}
+.walkable .player-rig .acting-cel {display:block;animation:none;transform:none}
+.walkable .player-rig .acting-cel * {animation:none}
+.walkable .player-rig * {pointer-events:none}
+@media (prefers-reduced-motion:no-preference) {
+  .walkable:not(.caught,.taking-calls) .npc.has-rig .player-rig {display:block}
+  .walkable:not(.caught,.taking-calls) .npc.has-rig::before,
+  .walkable:not(.caught,.taking-calls) .npc.has-rig .stage-face {opacity:0;animation:none}
+  .walkable .npc.has-rig:is(.scene-lead,:focus-visible) .player-rig {
+    filter:drop-shadow(1.8px 0 #ffea9e) drop-shadow(-1.8px 0 #ffea9e) drop-shadow(0 1.8px #ffea9e) drop-shadow(0 -1.8px #ffea9e) drop-shadow(0 0 6px #ffcb4d85)
+  }
+}

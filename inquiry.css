@@ -1,0 +1,47 @@
+/* A new lead is offered in the same speech bubble as the two usual questions. */
+.has-inquiry .reply-controls {width:100%;gap:.48em}
+.has-inquiry .reply-controls button {margin:0;min-width:0;font-size:clamp(13px,1.14vw,21px);padding:.61em .91em}
+.has-inquiry .dialogue-next::before {content:none}
+.has-inquiry .reply-controls .inquiry-lead {background:#146d64;color:#fff6d9}
+.has-inquiry .reply-controls .inquiry-risk {background:#a43126;color:#fff8de}
+.has-inquiry .reply-controls .inquiry-rumor {background:#f6c462;color:#172738}
+.has-inquiry .reply-controls .inquiry-proof {background:#fffbec;color:#193844;border:2px solid #193844}
+.has-inquiry .reply-controls .inquiry-proof::after {color:#a43917}
+.inquiry-proof .exhibit {
+  display:inline-block;width:2.2em;height:1.7em;border:1px solid #735a3c;
+  vertical-align:middle;rotate:-4deg;margin:-.28em .52em -.25em -.44em;
+}
+.has-inquiry .reply-controls .inquiry-caption {
+  flex:1 0 100%;text-align:right;border-top:2px dashed #a9855d;padding-top:.7em;color:#8c391f;
+  font:900 clamp(12px,1vw,20px)/1.2 'Courier New',monospace;text-transform:uppercase;letter-spacing:.06em;
+}
+.inquiry-note {
+  font:bold .93em/1.35 'Trebuchet MS',sans-serif;margin:.9em 0 .5em;
+  color:#193a43;border-left:.25em solid #19665d;padding-left:.65em;
+}
+.inquiry-note b {
+  display:block;font:900 .89em/1.35 'Courier New',monospace;letter-spacing:.06em;
+  text-transform:uppercase;color:#893c25;
+}
+.game-screen:not(.detective) .scene-world:not(.show-objects) .hotspot.signed-copy > span {
+  opacity:1;transform:translateX(-50%);background:#136058;color:#fff4d0;
+}
+#confrontChoices .proof:has(.signed-statement)::after {left:98%;top:65%;font-size:1.24cqw}
+#citeStatement {
+  font:bold 1.2cqw/1.25 'Trebuchet MS',sans-serif;color:#fff6d7;background:#14675e;border:.18cqw solid #0b1928;
+  border-radius:.6cqw;box-shadow:0 .22cqw #0c1722;padding:.4cqw 1.2cqw;min-height:0;margin:.87cqw 0 0;
+}
+#citeStatement:is(:hover,:focus-visible) {background:#ffdc75;color:#162736}
+#citeStatement[hidden], #wrongCost:has(+ #citeStatement:not([hidden])) {display:none}
+.signed-statement {
+  display:grid;align-content:center;gap:.5cqw;background:repeating-linear-gradient(#fffde7 0 1.19cqw,#bfd1ce 1.23cqw 1.25cqw);
+  color:#212831;font:bold 1.18cqw/1.2 Georgia,serif;border:.1cqw solid #987c52;padding:.25cqw;
+}
+.signed-statement b {font:900 1cqw 'Courier New',monospace;color:#8b2f21;text-transform:uppercase}
+@media(max-aspect-ratio:1/1) {
+  #citeStatement {font-size:2.5cqw;margin:2cqw 0 0;padding:1cqw}
+  .signed-statement,.signed-statement b {font-size:2cqw}
+}
+@media(max-height:540px){
+  .has-inquiry .reply-controls button {font-size:13px;padding:.42em .7em}
+}

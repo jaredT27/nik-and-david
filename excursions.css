@@ -1,0 +1,112 @@
+/* A painted marker lives in scene coordinates and follows the walking set. */
+#excursionDoor {
+  position:absolute; z-index:106; translate:-50% -50%; rotate:-3deg;
+  display:flex; align-items:center; gap:.4em; padding:.35em .8em .35em .45em;
+  min-height:0; width:max-content; border:2px solid #251f2c; border-radius:.55em;
+  background:linear-gradient(#79e4c4,#4ec4ad); color:#172b35;
+  font:900 clamp(11px,min(1.02vw,1.86vh),21px)/1.2 "Trebuchet MS",system-ui,sans-serif;
+  box-shadow:inset 0 2px #e9ffca99,0 3px 0 #302331,0 4px 8px #100d2670;
+  transition:scale .15s, rotate .15s;
+}
+#excursionDoor svg { width:1.55em; height:1.55em; }
+#excursionDoor.ex-won {background:#fff2d0}
+#excursionDoor:is(:hover,:focus-visible){rotate:0deg;scale:1.08;background:#ffdb72;outline:2px solid #fff4b2;outline-offset:2px}
+#excursionDoor:active{scale:.96}
+#excursionOverlay {
+  position:fixed; inset:0; z-index:5000; background:#121626; color:#fff0cb;
+  display:grid; place-items:center; overflow:hidden; user-select:none; isolation:isolate;
+}
+#excursionOverlay.hidden{display:none}
+.ex-room {
+  position:relative; width:min(100%,174svh); max-height:100svh;
+  font:700 clamp(12px,min(1.55vw,2.65svh),32px)/1.25 "Trebuchet MS",system-ui,sans-serif;
+  box-shadow:0 0 90px #0a0b12;
+}
+.ex-board {position:relative;width:100%;aspect-ratio:1100/540;overflow:hidden;isolation:isolate}
+.ex-board::after {
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 53%, transparent 50%,#25112925 81%,#17112269),
+    linear-gradient(#0a102440,transparent 16%,transparent 90%,#0a102444);
+}
+#exArt,.ex-set,#exObjects {position:absolute;inset:0;width:100%;height:100%;display:block}
+#exObjects {pointer-events:none;z-index:2}
+#excursionOverlay button{min-height:0;touch-action:manipulation;line-height:1.2;font-weight:900;cursor:pointer}
+#exObjects button {position:absolute;pointer-events:auto;padding:0;border:none;background:none;border-radius:45%;box-shadow:none;outline:none}
+#exObjects button:is(:focus-visible,:hover),#exObjects.ex-seek button {
+  outline:.15em dashed #fffbdbda; outline-offset:-.12em;
+  background:radial-gradient(ellipse,#fff9ba25,#ffdc4a23 67%,transparent 74%);
+  box-shadow:inset 0 0 1em #fff59855,0 0 .35em #3b29468c
+}
+#exObjects button:focus-visible{outline:.22em solid #fff4a3;box-shadow:0 0 0 .19em #3b2336}
+#excursionBack,#exHint,#exPlace,#exLabel {
+  margin:0; padding:.44em .86em; border:.15em solid #20192a;
+  border-radius:.5em; box-shadow:0 .14em #191322,0 .25em .4em #14112444;
+  line-height:1.18;font-weight:900;background:#173440;color:#fff3ce;
+}
+#exPlace,#excursionBack,#exLabel {position:absolute;z-index:3}
+#excursionBack {left:1.6%;top:2.9%;font-size:.92em}
+#exPlace {right:1.6%;top:2.9%;pointer-events:none;font-size:.92em;rotate:1deg}
+#exLabel {
+  font-size:.88em;visibility:hidden;pointer-events:none;
+  z-index:4;width:max-content;max-width:25%;text-align:center;translate:-50% -107%;
+  background:#ffdf75;color:#292133;
+}
+#exLabel.ex-show{visibility:visible}
+.ex-script {
+  display:flex;align-items:center;gap:1em;width:100%;height:auto;
+  min-height:4.35em; padding:.5em 1.2em; color:#fff3d1;
+  background:linear-gradient(#223b47,#122532);border-top:.18em solid #141525;
+}
+#exFace {
+  flex:none;display:block; width:3.3em;height:3.3em;aspect-ratio:1;object-fit:cover;border-radius:50%;
+  border:.15em solid #fdd170;box-shadow:0 0 0 .13em #151b23,0 .18em .2em #0909177c;
+}
+.ex-caption {flex:1}
+#exSpeaker {color:#ffda74;display:block;font-size:.8em;letter-spacing:.04em}
+#exLine {margin:.1em 0 0;line-height:1.2;font-size:.96em}
+#exPrize:not([hidden]){display:flex;align-items:center;gap:.35em;max-width:25%;font-size:.84em;color:#ffdf7f}
+#exPrize svg{width:3.4em;height:3.4em;flex:none}
+#exHint {background:#ffcf60;color:#282634;font-size:.93em}
+#excursionBack:is(:hover,:focus-visible),#exHint:is(:hover,:focus-visible){background:#fff0c2;color:#1f2334;outline:.16em solid #fdd469;outline-offset:.14em}
+@media(max-aspect-ratio:1/1){
+  .ex-room{font-size:clamp(10px,2.3vw,18px)}
+  .ex-script{gap:.6em;padding:.6em}
+  #exPrize:not([hidden]){flex-direction:column}
+}
+@media(prefers-reduced-motion:no-preference){
+  .ex-room {animation:ex-enter .33s cubic-bezier(.11,.78,.32,1)}
+  #excursionDoor svg {animation:ex-hand 3.5s ease-in-out infinite}
+  .ex-wave {animation:ex-wave 2.8s ease-in-out infinite alternate}
+  .ex-wave:nth-child(odd){animation-duration:1.7s}
+  .ex-sway,.ex-hop,.ex-twinkle,.ex-breathe,.ex-blink,.ex-float {transform-box:fill-box;transform-origin:center}
+  .ex-sway {animation:ex-sway 2.3s ease-in-out infinite alternate;transform-origin:center top}
+  .ex-float {animation:ex-float 1.7s ease-in-out infinite alternate}
+  .ex-twinkle {animation:ex-glow 2.8s ease-in-out infinite}
+  .ex-hop {animation:ex-hop .65s cubic-bezier(.39,0,.37,1) infinite;transform-origin:bottom}
+  .ex-blink {animation:ex-blink 5s ease-in-out infinite}
+  .ex-breathe {animation:ex-breathe 1.45s ease-in-out infinite alternate;transform-origin:bottom}
+  #exPrize.ex-new {animation:ex-award .75s cubic-bezier(.19,.94,.28,1.24)}
+}
+@keyframes ex-enter{from{opacity:.55;transform:scale(.94)}}
+@keyframes ex-hand{0%,76%,89%,100%{translate:0}83%,95%{translate:12%}}
+@keyframes ex-wave{from{transform:translate(-1px,-3px)}to{transform:translate(2px,4px)}}
+@keyframes ex-sway{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+@keyframes ex-float{from{transform:translate(-4px,-9px) rotate(-5deg)}to{transform:translate(9px,6px) rotate(7deg)}}
+@keyframes ex-hop{0%,100%{transform:scale(1.04,.91)}44%{transform:translateY(-19px) scale(.95,1.08)}}
+@keyframes ex-breathe{from{transform:scale(1,.98)}to{transform:scale(.97,1.02)}}
+@keyframes ex-blink{0%,35%,39%,75%,79%,100%{transform:scaleY(1)}37%,77%{transform:scaleY(.08)}}
+@keyframes ex-glow{0%,90%,100%{opacity:.1;transform:scale(.36)}30%{opacity:1;transform:scale(1.35) rotate(18deg)}}
+@keyframes ex-award{from{transform:translate(-130%,-145%) scale(2.2) rotate(-15deg)}}
+
+.ex-line {transform-box:fill-box;transform-origin:center top}
+
+/* The entrance is a resting cue. Keep it off the actors during travel, the
+   close-up, the sight gag and the conversation that follows the action. */
+#sceneWorld:is(.approaching,.detail-shot,.desk-shot) #excursionDoor,
+#sceneWorld:has(#walkMarker:not([hidden]), .scene-actor:is(.walking,.performing,.arrived,.answering), .prop-flight) #excursionDoor,
+body:has(#dialogueBox:not(.hidden)) #excursionDoor {
+  visibility:hidden;
+  pointer-events:none;
+}
+.ex-seal {transform-box:fill-box;transform-origin:center}
+#exHint[hidden]{display:none}

@@ -120,7 +120,7 @@ const EvidenceDesk = (() => {
     const cuttings = scoops.filter(story => state.deductions.has(story.id)).length;
     const playable = scoops.some(story => !state.deductions.has(story.id) && Deductions.available(story,found));
     const lead = closed ? file.bust : !here ? 'Pick up the red phone at HQ to take this case.' :
-      document.getElementById('agentGoal').textContent;
+      (state.detective ? file.subtitle : Inquiry.lead(file) || document.getElementById('agentGoal').textContent);
     const confront = document.getElementById('adventureConfront');
     const ready = here && !closed && !confront.classList.contains('hidden');
     const note = observations.size ? file.gags.filter(g => observations.has(g.id)).map(g => g.name).join(' · ') : '';
@@ -136,7 +136,7 @@ const EvidenceDesk = (() => {
       <section class="left-file">
         <figure class="site-print"><img alt="" src="${file.background}"><figcaption>${file.title}</figcaption></figure>
         <div class="people">${mugshots}</div>
-        <p class="brief">${stories[selected]}</p>
+        ${Inquiry.board(file) || '<p class="brief">' + stories[selected] + '</p>'}
         ${note ? '<small class="noted">Spotted &nbsp; ' + note + '</small>' : ''}
         <button id="linkClues" class="${playable ? 'story-ready' : ''}">
           ${StoryDesk.pinIcon}
@@ -148,7 +148,7 @@ const EvidenceDesk = (() => {
       <section class="right-file">
         <div class="next-note">${ready ?
           '<strong>Evidence complete</strong><button id="boardConfront">Confront ' + file.owner.name + ' →</button>' :
-          '<strong>' + (closed ? 'Case closed' : 'Current lead') + '</strong>' + lead}</div>
+          '<strong>' + (closed ? 'Case closed' : state.detective ? 'Case brief' : 'Current lead') + '</strong>' + lead}</div>
         <h3>Evidence <small>${found.size} of ${file.evidence.length}</small></h3>
         <div class="photo-strip">${filed.map(item => '<button title="' + item.name + '" aria-label="' + item.name +
           '" aria-pressed="' + (item === focus) + '" data-look="' + item.id + '">' +
@@ -156,7 +156,9 @@ const EvidenceDesk = (() => {
         <div class="analysis" aria-live="polite">${focus ?
           '<h4>' + focus.name + '</h4><p>' + focus.find + ' ' + focus.analysis + '</p>' +
           (here ? '<button id="questionClue">Ask about this clue →</button>' : '') :
-          '<div class="pencil-note">No exhibits yet.</div><p>Check the scene with the magnifying glass or press H. Your discoveries will appear here.</p>'}
+          '<div class="pencil-note">No exhibits yet.</div><p>' + (state.detective ?
+            'Interview people and inspect the scene. Your discoveries will appear here.' :
+            'Check the scene with the magnifying glass or press H. Your discoveries will appear here.') + '</p>'}
         </div>
       </section>`;
     pages.querySelectorAll('[data-mug]').forEach(el => {
@@ -248,6 +250,7 @@ const Interview = (() => {
     const person = file[role];
     const [primary, second, response, target] = questions[file.id][role];
     const initial = { ...person.lines[0], primary, second };
+    Inquiry.decorate(file, role, initial);
     const followup = {speaker:person.lines[0].speaker, avatar:person.avatar, text:response};
     // Keep the witness tip on both routes. Owners give separate alibis.
     const tail = role === 'witness' ? person.lines.slice(3) : [];
@@ -258,7 +261,7 @@ const Interview = (() => {
     };
     showDialogue([initial, ...person.lines.slice(1)], () => {
       done?.();
-      if (!alternate) return;
+      if (!alternate || state.detective) return;
       const found = file.id === 'finale' ? state.finaleFound : state.collected[file.id];
       if (found.has(target) || state.observations[file.id].has(target)) return;
       const prop = els.sceneWorld.querySelector('[data-item-id="' + target + '"]');
@@ -269,6 +272,7 @@ const Interview = (() => {
     });
   }
   function show(line) {
+    Inquiry.show(line);
     els.dialogueBox.classList.toggle('asking', !!line.choose);
     other.classList.toggle('hidden', !line.choose);
     if (!line.choose) return;

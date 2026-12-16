@@ -150,6 +150,7 @@ function createFieldLens(world,blocked,refresh) {
   document.addEventListener('keydown',e=>{
     if (e.altKey || e.ctrlKey || e.metaKey || blocked()) return;
     if (e.key.toLowerCase()==='h') {
+      if (state.detective) return;
       if (!e.repeat) toggle.click();
       return;
     }

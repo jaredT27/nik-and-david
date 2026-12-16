@@ -185,7 +185,9 @@ async function play(page) {
   await click('#invoiceNext');
   await inspect('gag-sedan');
   await talk();
-  await scan('receipts');
+  assert.equal(await page.getAttribute('#agentDavid','aria-pressed'),'true','David takes over when Shifty leaves');
+  await click('#scannerButton');
+  await inspect('receipts');
   await click('[data-filter="uv"]');
   await click('#inkItem');
   await capture('uv');

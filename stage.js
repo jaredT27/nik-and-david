@@ -99,6 +99,42 @@ const StageArt = (() => {
       <circle cy="-15" r="2.5" fill="#b13616" stroke="#502922"/></g>`)}`;
   }
 
+  function entryway(){
+    return `<g transform="translate(486 181)" stroke="#351d29" stroke-width="2.1" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M-44 42H44V154H-44Z" fill="#4f2d3e"/>
+      <path d="M-39 44H38V148H-39Z" fill="#ffcf78"/>
+      <path d="M-37 48H36V126L-37 111Z" fill="#ca6741" stroke="none"/>
+      <path d="M-32 68H23V104H-32Z" fill="#397475"/>
+      <path d="M-16 83H11M-14 87H14" stroke="#ddf5c0" stroke-width="1"/>
+      <path d="M-8 142L9 126H26L26 132L14 142Z" stroke="none" fill="#ffedb1"/>
+      <g class="classroom-door">
+        <path d="M-42 38L-5 39V147L-42 153Z" fill="#318f93"/>
+        <path d="M-37 51H-10V95L-37 97Z" fill="#85c7d5"/>
+        <path d="M-36 71L-24 52H-15L-36 82ZM-36 91L-11 57V62L-36 96Z" fill="#dbf2da" stroke="none"/>
+        <path d="M-37 105L-11 104V141L-37 145Z" fill="#267780"/>
+        <path d="M-34 108L-14 107M-34 112V140" stroke="#63b0ae" fill="none"/>
+        <rect x="-16" y="85" width="8" height="19" rx="4" fill="#ffa735"/>
+        <path d="M-13 88V96" stroke="#fff3ae"/>
+      </g>
+      <path d="M6 42H42V154H6Z" fill="#33949a"/>
+      <path d="M12 52H36V96H12Z" fill="#80bfcd"/>
+      <path d="M13 63L21 53H32L13 78ZM13 87L35 57V62L13 92Z" fill="#dff4ef" stroke="none"/>
+      <path d="M12 104H36V147H12Z" fill="#287882"/>
+      <path d="M15 108H34M15 113V142" fill="none" stroke="#63b0ae"/>
+      <rect x="8" y="85" width="8" height="19" rx="4" fill="#ffa735"/>
+      <path d="M11 88V96" stroke="#fff3ae"/>
+      <path d="M-53 148L45 150L51 155H-59Z" fill="#eea455"/>
+      <path d="M-49 39L-49 149H-42V41M49 39V149H42V41" fill="#f7bb39"/>
+      <path d="M-51 39L-60 20L-46 0H46L60 20L51 39Z" fill="#762630"/>
+      ${repeat(7,i=>`<path d="M${i*13-45.5} 1L${i*13-32.5} 1L${i*17-42.5} 20Q${i*17-50} 30 ${i*17-59.5} 20Z" fill="${i%2?'#fff1b4':'#f04f2d'}"/>`)}
+      <path d="M-45 2H45" stroke="#ffbf65"/>
+      <g transform="translate(-55 27)"><g class="school-bell">
+        <circle r="4" cy="23" fill="#d88222"/>
+        <path fill="#ffb024" d="M-5 3Q-6 -4 1 -4Q6 -3 5 4Q10 5 10 12L14 20Q0 26 -14 20L-10 12Q-10 4 -5 3Z"/>
+        <path d="M-9 16L-6 8M-5 18H9" stroke="#fff4a1" fill="none" stroke-width="2.4"/>
+      </g></g>
+    </g>`;
+  }
   function daycare() {
     return `
       <path d="M940 0H1060V90L356 505L120 473Z" opacity=".32" fill="url(#set-beam)"/>
@@ -108,7 +144,7 @@ const StageArt = (() => {
         ${repeat(3, i => `<path d="M-9 2Q-4 -4 0 0Q4 -4 9 2" class="stage-wing" style="animation-delay:-${i*.18}s" transform="translate(${i*22} ${[26,37,28][i]})"/>`)}
       </g>
       <path class="stage-sheen" fill="#eeffff" d="M154 254L190 209H201L165 254ZM746 262L790 209H798L754 262ZM902 257L942 212H950L910 257Z"/>
-      ${leaves('#b6c744')}
+      ${leaves('#b6c744')}${entryway()}
       ${gleam(120,304,-.8)}${gleam(929,286,-3)}
       <g class="stage-taillight">
         <path d="M988 335Q1007 341 1036 337L1021 347Q1001 351 988 335" fill="#ff7444"/>
@@ -174,6 +210,73 @@ const StageArt = (() => {
     </g>`;
   }
 
+  // Give each room one curious object with an unmistakable silhouette.
+  // They're all optional observations. The evidence layers remain untouched.
+  const shelf = {
+    hq: () => `<g transform="translate(885 212)" class="curiosity">
+      <ellipse cy="23" rx="26" ry="5" fill="#2c151b" opacity=".55" stroke="none"/>
+      <g class="pot reveal-prop">
+        <path fill="none" stroke-width="6" d="M12 -5Q36 -8 27 9Q25 14 16 14"/>
+        <path fill="none" stroke="#f25a34" stroke-width="2.5" d="M12 -5Q36 -8 27 9Q25 14 16 14"/>
+        <path fill="#c8edf3" d="M-15 -10H14Q22 3 18 16Q16 22 0 21Q-28 24 -15 -10Z"/>
+        <path fill="#51241d" d="M-16 -2Q-7 1 0 -2Q7 -6 16 -2Q24 20 3 19Q-22 21 -16 -2Z"/>
+        <path fill="#d9431c" d="M-22 -12L14 -13L16 -6H-16Z"/>
+        <path fill="#f36c2c" d="M-16 16Q0 20 18 16V20Q2 25 -16 21Z"/>
+        <path fill="none" stroke="#fffcdd" stroke-width="2.4" d="M-10 -4Q-14 3 -12 9"/>
+        <path fill="#ffd956" d="M3 -1L-3 8H2L-1 14L9 5H4L8 -1Z" stroke="#6a2a15" stroke-width=".7"/>
+      </g></g>`,
+    daycare: () => `<g class="curiosity" transform="translate(679 313)">
+      <ellipse cx="-7" cy="1" rx="35" ry="4" fill="#6f2b14" opacity=".55" stroke="none"/>
+      <g class="wax-box reveal-prop">
+        <path d="M-26 -28L-20 -34H24L27 -25L23 0L-20 1Z" fill="#cf6522"/>
+        ${['#128ec8','#7d60c9','#7eba40','#ffcf26','#ec4334'].map((color,i)=>`<g transform="translate(${[-17,17,-8,9,1][i]} -29) rotate(${[-17,16,-7,10,1][i]})">
+          <g class="wax-stick" style="animation-delay:${-i*1.04}s">
+            <path d="M-6 5V${i===4?-22:-13}L-2 ${i===4?-36:-24}H2L6 ${i===4?-22:-13}V5Z" fill="${color}"/>
+            <path d="M-6 -11H6M-6 -8H6M-6 0H6" fill="none" stroke-width="1.6"/>
+            <path d="M-3 -13V${i===4?-21:-15}" fill="none" stroke="#fffde1" stroke-width="1.6"/>
+          </g></g>`).join('')}
+        <path d="M-26 -28L-8 -29Q1 -22 10 -29H26L23 0L-23 1Z" fill="#ffcd38"/>
+        <path d="M-24 -20L23 -14L23 -6L-24 -12Z" fill="#f07e21" stroke="none"/>
+        <path d="M-22 -26V-4" fill="none" stroke="#fff3ac"/>
+        <ellipse rx="13" ry="11" cy="-14" fill="#1380ad"/>
+        <path d="M0 -22L3 -17L9 -17L4 -12L6 -6L0 -9L-6 -6L-4 -12L-9 -17L-3 -17Z" fill="#fff6b1" stroke-width="1.1"/>
+      </g></g>`,
+    charity: () => `<g transform="translate(647 315)" class="curiosity">
+      <ellipse cy="1" rx="31" ry="4" fill="#6f2b14" opacity=".46" stroke="none"/>
+      <g class="gift-jar reveal-prop">
+        <path d="M-18 -41H18Q24 -38 24 -30V-5Q24 2 14 1H-14Q-24 1 -24 -5V-31Q-24 -39 -18 -41Z" fill="#92b6b9"/>
+        ${repeat(5,i=>`<g transform="translate(${-13+i*6} ${-7-i%2*3}) rotate(${i*13-16}) scale(.33)">${coinArt()}</g>`)}
+        <path d="M-20 -32Q1 -28 19 -32V-12Q0 -7 -20 -12Z" fill="#fff2c8"/>
+        <path d="M-18 -38Q-23 -28 -20 -6M20 -22V-12" fill="none" stroke="white"/>
+        <ellipse rx="6" ry="4" cy="-18" fill="#bd4930" stroke-width="1.4"/>
+        ${repeat(4,i=>`<ellipse cx="${-8+i*5.3}" cy="${i===0||i===3?-22:-25}" rx="1.9" ry="2.3" fill="#bd4930" stroke-width=".8"/>`)}
+        <path fill="#c97418" d="M-20 -45H20V-39Q0 -35 -20 -39Z"/>
+        <ellipse rx="20" ry="4.5" cy="-45" fill="#ffda60"/><path d="M-9 -45H10" stroke-width="2.7"/>
+        <g transform="translate(1 -54) rotate(13) scale(.65)"><g class="tip-coin">${coinArt()}</g></g>
+      </g></g>`,
+    seniors: () => `<g transform="translate(350 252)" class="curiosity">
+      <g class="bingo-wheel reveal-prop">
+        <circle r="26" fill="#14475e"/>
+        ${repeat(9,i=>`<circle cx="${(i%3-1)*13}" cy="${Math.floor(i/3)*10-6}" r="6" fill="${['#f16b37','#ffda45','#68d2cc','#eee6c7'][i%4]}" stroke-width="1.3"/>`)}
+        <ellipse cy="0" rx="19" ry="26" fill="none" stroke="#87b5be"/><ellipse rx="10" ry="26" fill="none" stroke="#87b5be"/>
+        <path fill="none" stroke="#87b5be" d="M-25 -8Q0 -12 24 -8M-25 6Q0 9 25 6"/>
+        <path d="M20 5H32V-9" stroke-width="4" fill="none"/><circle cx="32" cy="-9" r="5" fill="#f8532a"/>
+        <circle r="11.5" fill="#ffda45"/><path fill="none" stroke-width="3" d="M0 -6L-5 2H5M2 -4V6"/>
+      </g></g>`,
+    finale: () => `<g transform="translate(991 345)" class="curiosity">
+      <g class="fog-dial reveal-prop">
+        <path d="M-9 -6V-27H9V-6" fill="#81606f"/>
+        <circle cy="-32" r="17" fill="#efaa40"/>
+        <circle cy="-32" r="13" fill="#ffe9b6"/>
+        <path d="M4 -42Q10 -40 11 -33" fill="none" stroke="#d6463b" stroke-width="4"/>
+        <path d="M-10 -32H-8M-6 -39L-5 -37M0 -43V-40" fill="none"/>
+        <path class="fog-needle" d="M0 -32L8 -39" fill="none" stroke-width="3" stroke="#a3392d"/>
+        <circle cy="-32" r="3" fill="#563635"/>
+      </g></g>`
+  };
+  function coinArt(){
+    return '<circle r="13" fill="#ffbf32" stroke-width="3"/><path d="M-8 -5Q-7 -10 0 -10" stroke="#fff8be" fill="none"/><path d="M3 -5Q-4 -6 -4 -3T0 0Q5 0 4 4L-5 5M0 -7V7" stroke="#a15624" fill="none"/>';
+  }
   const sets = { hq: office, daycare, charity: rescue, seniors: center, finale: tower };
 
   // Landmarks are local to each cel, so the lids, mouth and props follow the
@@ -232,6 +335,7 @@ const StageArt = (() => {
       if (!figure || figure.querySelector('.stage-face')) continue;
       const reaction = key==='daycare' && role==='owner' ? objection() : '';
       figure.insertAdjacentHTML('beforeend',face(detail,'',reaction));
+      Portraits.mount(figure,figure.querySelector('span')?.textContent);
     }
     for (const id of ['nik','david']) {
       const body = world.querySelector('.actor-'+id+' .actor-sprite');
@@ -271,7 +375,7 @@ const StageArt = (() => {
       set.className = 'stage-art';
       set.setAttribute('aria-hidden','true');
       set.innerHTML = `<svg viewBox="0 0 1060 596" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
-        ${definitions}${sets[key]()}<rect x="0" y="377" width="1060" height="219" fill="url(#set-shade)"/></svg>`;
+        ${definitions}${sets[key]()}<g stroke="#311d20" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">${shelf[key]()}</g><rect x="0" y="377" width="1060" height="219" fill="url(#set-shade)"/></svg>`;
       world.insertBefore(set, document.getElementById('hotspotLayer'));
     }
     if (!sets[key]) return;
@@ -334,7 +438,7 @@ const StageArt = (() => {
     const nick = actor.id === 'nik';
     sheet.src = nick ? 'assets/nik-walk-sheet.png' : 'assets/david-walk-sheet.png';
     return rigs[actor.id] = {
-      sheet, reaction:nick ? null : reactionCel(),
+      get sheet(){return globalThis.Life?.alternate(actor.id)||sheet;}, reaction:nick ? null : reactionCel(),
       torso: new Path2D(nick
         ? 'M0 0H445V175H279L268 259L262 289L175 283L154 220L150 165H0Z'
         : 'M0 0H445V213H287L283 252V306L171 302L157 270L164 209L144 171H0Z'),
@@ -368,7 +472,7 @@ const StageArt = (() => {
     ctx.lineJoin = ctx.lineCap = 'round';
     return ctx;
   }
-  function strideBody(ctx,rig,nick,steps,hurry,gait,pose) {
+  function strideBody(ctx,rig,nick,steps,hurry,gait,pose,gesture) {
     // Cut the resting drawing at the collar, cuffs and hem. Reuse its actual
     // hands (including Nick's microphone) through both halves of the stride.
     const art=rig.walkBody ??= {
@@ -408,9 +512,10 @@ const StageArt = (() => {
     // the loaded side dips, then follows the recovery a few frames later.
     ctx.transform(1,.027*turn,-.034*turn,1-.021*catchUp,0,0);
     ctx.translate(-222,-hip);
-    if (drive<.04) {
+    if (drive<.04 && !gesture) {
       cel(art.idle);ctx.restore();return;
     }
+    const uniform=globalThis.Life?.alternate(nick?'nik':'david');
     function arm(far) {
       const side=far?-1:1;
       const sx=(far?(nick?252:274):(nick?162:159))+side*turn*(nick?9:7);
@@ -419,8 +524,8 @@ const StageArt = (() => {
       const rest=far?-.39:nick?.38:.46;
       // Advance the elbow before the wrist. David keeps his fists high
       // and close, Nick lets his mic describe a longer, looser arc.
-      const upper=rest+drive*((hurry?.37:.25)-rest-(hurry?.94:nick?.79:.7)*swing);
-      const lower=(far?-.18:.06)*(1-drive)+drive*((hurry?-.72:nick?-.3:-.43)-(hurry?.93:nick?.87:.78)*trail);
+      const upper=gesture ? (far?gesture.far:gesture.near)[0] : rest+drive*((hurry?.37:.25)-rest-(hurry?.94:nick?.79:.7)*swing);
+      const lower=gesture ? (far?gesture.far:gesture.near)[1] : (far?-.18:.06)*(1-drive)+drive*((hurry?-.72:nick?-.3:-.43)-(hurry?.93:nick?.87:.78)*trail);
       const ex=sx-Math.sin(upper)*44,ey=sy+Math.cos(upper)*44;
       const wx=ex-Math.sin(lower)*(nick?41:31),wy=ey+Math.cos(lower)*(nick?41:31);
       function hand() {
@@ -440,9 +545,9 @@ const StageArt = (() => {
       // One continuous, shaded sleeve so the bent elbow never opens up.
       const a=r*Math.cos(middle),b=r*Math.sin(middle);
       const shade=ctx.createLinearGradient(ex-a,ey-b,ex+a,ey+b);
-      shade.addColorStop(0,nick?'#999eaa':'#1c2031');
-      shade.addColorStop(.53,nick?(far?'#adb0ba':'#c3c6cc'):(far?'#262a40':'#30354a'));
-      shade.addColorStop(1,nick?'#aaadb6':'#222537');
+      shade.addColorStop(0,nick?(uniform?'#0f5b70':'#999eaa'):'#1c2031');
+      shade.addColorStop(.53,nick?(uniform?'#23899b':far?'#adb0ba':'#c3c6cc'):(far?'#262a40':'#30354a'));
+      shade.addColorStop(1,nick?(uniform?'#145e73':'#aaadb6'):'#222537');
       ctx.beginPath();ctx.arc(sx,sy,r,upper+Math.PI,upper+2*Math.PI);
       for(const s of [1,-1]){
         const x=ex+s*a,y=ey+s*b;
@@ -474,13 +579,13 @@ const StageArt = (() => {
       ink('M165 154Q123 149 117 198Q104 251 137 261L182 266L185 173Z','#282932');
       ink('M145 162Q116 169 119 230Q124 205 145 162Z','#40404a',2);
       ctx.restore();
-      ink('M159 152Q208 168 245 157L261 262Q214 279 164 264Z','#9ca0aa');
+      ink('M159 152Q208 168 245 157L261 262Q214 279 164 264Z',uniform?'#175a70':'#9ca0aa');
       ink('M148 166Q160 148 184 166Q208 200 168 240Q140 255 148 166Z','#2a2a32');
       ink('M164 114L249 122L250 157L232 165L179 147Z','#c77650');
     } else {
       // The quilted hem follows the shoulders a fraction later.
       ctx.translate(220,170);ctx.transform(1,.028*lag,0,1+.023*catchUp,0,0);ctx.translate(-220,-170);
-      ink('M149 178L172 165L262 178L284 277Q245 295 164 286Q146 214 149 178Z','#991e20');
+      ink('M149 178L172 165L262 178L284 277Q245 295 164 286Q146 214 149 178Z',uniform?'#ba721b':'#991e20');
       ink('M173 129L276 146Q281 191 225 188L170 164Z','#bc714c');
     }
     cel(art.coat);
@@ -489,14 +594,119 @@ const StageArt = (() => {
     ctx.save();
     const neck=nick?144:164;
     ctx.translate(218+(nick?7:4)*drive-2*turn,neck+(nick?3:4)*catchUp-2*lag);
-    ctx.rotate(-lean*.61-.03*turn+(nick?.045:.032)*catchUp);
+    ctx.rotate(gesture ? gesture.tip : -lean*.61-.03*turn+(nick?.045:.032)*catchUp);
     ctx.translate(-218,-neck);
     cel(art.face);
+    if(gesture) expression(ctx,nick,gesture);
     if(nick) {
       ctx.translate(207,68+3*catchUp);ctx.rotate(.046*lag);ctx.translate(-207,-68);
       cel(art.hair);
     }
+    if(gesture?.dazed)aftermath(ctx,nick,gesture);
     ctx.restore();
+    ctx.restore();
+  }
+  // The same neck, cuffs and planted ankles also take the reaction acting.
+  function expression(ctx,nick,{blink,dy=0,dx=1,surprise=0,dazed=0,impact=0}) {
+    ctx.save();
+    const skin=nick?'#ffb681':'#f3b37f', ink='#30140f';
+    for (const [x,y,r] of nick ? [[215,97,13],[253,97,9]] : [[235,108,13],[279,108,9]]) {
+      ctx.save();ctx.translate(x,y);
+      ctx.beginPath();ctx.ellipse(0,0,r+2,11,0,0,2*Math.PI);
+      ctx.fillStyle=skin;ctx.fill();
+      if(blink){
+        ctx.beginPath();ctx.moveTo(-r,-3);ctx.lineTo(r,1);ctx.lineTo(-r,6);
+        ctx.lineWidth=4;ctx.strokeStyle=ink;ctx.stroke();
+      }else{
+        ctx.beginPath();ctx.ellipse(0,0,r,8.4+surprise*2,0,0,2*Math.PI);
+        ctx.fillStyle='#fffdf6';ctx.fill();ctx.lineWidth=2;ctx.strokeStyle=ink;ctx.stroke();ctx.clip();
+        ctx.translate(dx*r*.38+dazed*Math.cos(impact*11)*4,dy*4+dazed*Math.sin(impact*11)*3);
+        ctx.scale(1-.39*dazed,1-.38*dazed);
+        ctx.beginPath();ctx.ellipse(0,0,r*.59,8.4,0,0,Math.PI*2);
+        ctx.fillStyle=nick?'#307eb1':'#533932';ctx.fill();
+        ctx.beginPath();ctx.ellipse(1,-1,r*.39,5.6,0,0,Math.PI*2);ctx.fillStyle='#15111b';ctx.fill();
+        ctx.beginPath();ctx.arc(3,-4,2.4,0,Math.PI*2);ctx.fillStyle='white';ctx.fill();
+      }
+      ctx.restore();
+    }
+    if(surprise>.35) {
+      ctx.translate(nick?231:250,nick?126:149);
+      ctx.fillStyle=skin;ctx.beginPath();ctx.ellipse(0,0,21,7,0,0,2*Math.PI);ctx.fill();
+      ctx.rotate(-.17*dazed);
+      ctx.beginPath();ctx.ellipse(0,1,9+3*dazed,11*surprise-5*dazed,0,0,Math.PI*2);
+      ctx.fillStyle='#5f1920';ctx.fill();ctx.strokeStyle=ink;ctx.lineWidth=3;ctx.stroke();ctx.clip();
+      ctx.fillStyle='#ee7163';ctx.beginPath();ctx.ellipse(0,11,9,5,0,0,2*Math.PI);ctx.fill();
+    }
+    ctx.restore();
+  }
+  function poseActor(actor,pose,gesture) {
+    const rig=rigFor(actor);
+    if(!rig.sheet.naturalWidth) return false;
+    const ctx=drawingSurface(actor); if(!ctx) return false;
+    const nick=actor.id==='nik';
+    legs(ctx,rig,nick,pose,WalkModel.turnFeet(1,nick),ease(pose.dip/35));
+    strideBody(ctx,rig,nick,0,false,{drive:0},pose,gesture);
+    return true;
+  }
+  function perform(actor,amount,t,blink,duck,impact=0,prop='') {
+    // The head follows the chest, the elbows lag, then the knees take the
+    // weight. Keep the second pose alive until we actually cut to dialogue.
+    const nick=actor.id==='nik', watch=Math.sin(t*Math.PI);
+    const land=duck?0:impact;
+    const fold=ease((land-.08)/.21)-ease((land-.31)/.31);
+    const load=ease(land/.14);
+    const dazed=ease((land-.23)/.15);
+    const settle=load-ease((land-.36)/.43);
+    const bend=duck?amount:fold;
+    const lag=duck?amount:ease((land-.055)/.14)-ease((land-.46)/.39);
+    const weight=prop==='cabinet'||prop==='candy'?1.12:1;
+    const pose={
+      shift:-11*bend+(duck?0:16*amount)-6*dazed,
+      dip:duck?53*bend:weight*(42*fold+13*load+3*settle)-4*watch,
+      lean:duck?.43*amount-.084*impact:-.49*amount+.24*fold-.105*dazed-.045*watch
+    };
+    const lift=watch*.24+lag*.9;
+    const gesture={
+      near:[(nick?.38:.46)+lift*.68-.36*bend, .06-lift*(duck?1.88:1.36)-.29*dazed],
+      far:[-.39-lift*.8-.32*fold, -.18-lift*(duck?1.91:2.27)-.51*dazed],
+      tip:duck?.32*amount-.28*impact:-.18*amount+.21*fold-.08*watch+.29*dazed,
+      blink,dy:-watch+.32*fold-.3*dazed,dx:duck?1-2*impact:1-t,
+      surprise:duck?Math.min(1,watch*1.8+amount):Math.min(1,watch*1.8+Math.max(0,t-.76)*3+load),
+      dazed,impact:land,hat:prop==='cabinet'&&!duck
+    };
+    return poseActor(actor,pose,gesture);
+  }
+  function aftermath(ctx,nick,{dazed,impact,hat}) {
+    if(!dazed)return;
+    ctx.save();ctx.translate(218,nick?22:27);
+    if(hat) {
+      // The loose report jackknifes into a crooked party hat on the rebound.
+      ctx.save();ctx.translate(1,13);
+      ctx.rotate(-.18+.36*Math.sin(impact*16)*(1-impact));
+      ctx.scale(.72+.28*dazed,dazed);
+      ctx.lineWidth=4;ctx.strokeStyle='#311f25';
+      const paper=new Path2D('M-59 0L-20 -61L38 -51L55 7L-52 12Z');
+      ctx.fillStyle='#fff2c3';ctx.fill(paper);ctx.stroke(paper);
+      ctx.fillStyle='#d59d68';ctx.fill(new Path2D('M-59 0L-20 -61L-31 3Z'));
+      ctx.fillStyle='#ffdc94';const brim=new Path2D('M-58 -5L57 -11L61 6L-54 14Z');
+      ctx.fill(brim);ctx.stroke(brim);
+      ctx.rotate(.12);
+      ctx.strokeStyle='#bf4134';ctx.lineWidth=2.5;
+      ctx.strokeRect(-18,-47,50,22);
+      ctx.fillStyle='#b83427';ctx.font='900 17px sans-serif';ctx.textAlign='center';
+      ctx.fillText('FILE',7,-30);
+      ctx.restore();
+    }
+    // Different size and pace in the far half of the orbit.
+    const star=new Path2D('M0 -13L4 -4L14 -4L6 3L9 12L0 7L-8 12L-6 3L-14 -4L-4 -4Z');
+    for(let i=0;i<3;i++){
+      const phase=i*2*Math.PI/3+impact*7;
+      ctx.save();ctx.translate(82*Math.cos(phase),-24+20*Math.sin(phase));
+      const size=(1.06+.32*Math.sin(phase))*dazed;
+      ctx.scale(size,size);ctx.rotate(phase*2);
+      ctx.fillStyle=i===1?'#fffabe':'#ffd948';ctx.strokeStyle='#492620';ctx.lineWidth=3;
+      ctx.fill(star);ctx.stroke(star);ctx.restore();
+    }
     ctx.restore();
   }
   function stride(actor, steps, hurry, gait) {
@@ -999,5 +1209,5 @@ const StageArt = (() => {
 
     return true;
   }
-  return { render, react, stride, scan, reach, turn };
+  return { render, react, stride, scan, reach, turn, perform, poseActor };
 })();

@@ -93,3 +93,24 @@ EXTENDED=1 BROWSER=webkit node tests/playthrough.cjs
 Pass a site URL as the first argument to test the public build. Use `CHANNEL=chrome` for installed Chrome. The script starts a clean browser session, follows the UI through every case, reloads mid-scan, collects 18 clues, opens every confrontation through the board, checks the newspaper and returns to the title. It skips the movies and requests reduced motion by default. `MOTION=1` enables normal motion. `EXTENDED=1` solves all eight stories and all nine follow-ups. It checks retries, a wrong exhibit, a mid-confrontation reload, the resulting score of 98, and the bonus classified. Screenshots are written under `output/playwright/`.
 
 We also checked normal-motion recordings, all seven alternate interviews, all 18 evidence captions, 265 target centers across five desktop sizes, independent music and mute settings, blocked audio and storage, and a one-page A4 print. These were separate checks. Long-session play balance and subjective audio quality still need player feedback.
+
+## December 16 · A second line
+
+This round used only [Spy Fox in Dry Cereal](https://store.steampowered.com/app/283980/) and [Pajama Sam in No Need to Hide When It’s Dark Outside](https://store.steampowered.com/app/283960/) as commercial references. We inspected their public Steam trailers, sampled the continuous cereal reaction near 16 seconds and the tumble near 27 seconds, and used the village and forest for still comparisons. The trailers do not establish how the full games play. No commercial footage or asset is included in this release.
+
+Fresh reviewers received randomized A/B samples with filenames and build details withheld. Characters and styles were recognizable. We used real browser actions, sampled the filing cabinet at 24 frames per second with a controlled browser clock and kept gameplay controls visible. A preliminary sample with a cut at the start was dropped. We checked real-time playback, gameplay and audio separately.
+
+| Question | First comparison | After revisions |
+| --- | --- | --- |
+| Does the physical gag read against the Spy Fox reaction? | Nick & David, with different camera framing | Nick & David. The walk-up, arc, impact and second detective’s reaction were visible. |
+| Does the gag read against Pajama Sam’s tumble? | Pajama Sam | Nick & David narrowly. The duck, delayed hit and paper hat helped. The reference still had stronger full-body motion. |
+| Which outdoor scene invites exploration, daycare or Spy Fox’s town? | Spy Fox | Spy Fox again after the first prop pass. Daycare narrowly after a larger mail carrier, working classroom door and bell. |
+| Which invites exploration, marina or Pajama Sam’s forest? | Pajama Sam | Pajama Sam on both further passes. The gull rescue, bottle and lighthouse helped the scene, but a crane puzzle has a narrower goal than a crossroads. |
+
+The two comedy matches share the same gag. These judgments concern the samples and criteria above. They do not rank the games overall.
+
+We added an explorable harbor so both sides of the final comparison offered several destinations. The reviewer preferred the forest’s winding path, hanging bucket and hints of places beyond the frame. The harbor’s labels made routes easier to scan. A separate playtester used both builds through the daycare receipt hunt and preferred the new witness, bluff and recovery route. They also found a handoff problem. The successful distraction now selects David automatically.
+
+Chrome cleared the original extended route with full motion and the packaged extended route with reduced motion. WebKit finished a reduced-motion playthrough and a Detective investigation using signed evidence in all three cases. Browser tests cover the five side rooms, a previous build’s save, cross-case clues, both bylines, replay, the bonus dive and an archived edition alongside a newer save. The gamepad and speech tests use simulated interfaces. Actual device voice quality varies.
+
+We checked 325 button centers across five desktop sizes. A separate 1280 × 720 Chrome run sampled 1,147 moving frames during walks, pivots, a redirect and a receipt pickup. Intervals had a median of 16.7 ms and a 95th percentile of 16.8 ms. The sample includes seven gaps above 50 ms between moving-frame observations, including pauses between actions. This is one machine, with recording disabled. A 13.8-second Web Audio capture of the archive and music corner peaked at −5.9 dBFS, with a silent interval across the mute test.

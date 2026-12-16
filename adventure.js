@@ -33,6 +33,7 @@ const Adventure = (() => {
     const ready=state.phase==='hq' ? state.nextCaseIndex>0 : (s && found().size===s.evidence.length && (state.phase==='finale' || (state.interviews[s.id].owner && state.interviews[s.id].witness)));
     $('adventureConfront').classList.toggle('hidden',!ready);
     $('adventureConfront').textContent=state.phase==='hq'?(state.nextCaseIndex<CASES.length?'Answer hotline':'Go to Swindlah Tower'):state.phase==='finale'?'Confront Swindlah':'Confront Owner';
+    Inquiry.render();
   }
   function action() {
     if (getActiveDialog() || CaseCinema.active || WalkScene.busy) return;
@@ -49,6 +50,7 @@ const Adventure = (() => {
   }
   function intercept(item, file) {
     const s=source(), f=found(); if (!s || !f) return false;
+    if (Inquiry.pickup(s, item)) return true;
     const gate=AdventureModel.gate(s.id,item.id,f,state.firstCase.agent), p=AdventureModel.puzzles[s.id];
     if (gate==='pass') return false;
     if (gate==='agent') { showDialogue(line('Let me compare the records. Switch to David and I’ll put the numbers under a little pressure.')); return true; }
@@ -80,7 +82,7 @@ const Adventure = (() => {
     $('fieldInstruction').textContent = p.instruction;
     panel.querySelector('header .eyebrow').textContent = 'David’s field lab   /   ' + p.tool;
     $('fieldFile').classList.add('hidden');
-    labHelp.classList.remove('hidden');
+    labHelp.classList.toggle('hidden', state.detective);
     panel.classList.remove('hidden','solved');
     shell.scrollTop = 0;
     device = {charity: ledger, seniors: roster, finale: monitor}[key](p);
@@ -111,7 +113,11 @@ const Adventure = (() => {
       FieldKit.render();
     }
   }
-  labHelp.addEventListener('click', () => { device?.help(); playSfx('hint'); });
+  labHelp.addEventListener('click', () => {
+    if (state.detective) return;
+    device?.help();
+    playSfx('hint');
+  });
   $('closeField').addEventListener('click', () => close());
   $('fieldFile').addEventListener('click', () => {
     if (!panel.classList.contains('solved') || !done) return;
@@ -507,9 +513,10 @@ const Adventure = (() => {
   }
 
   function hint() {
-    if(WalkScene.busy || getActiveDialog())return;
+    if(state.detective || WalkScene.busy || getActiveDialog())return;
     WalkScene.cancel();
     const message=goal(), s=source();
+    if (Inquiry.hint(s)) return;
     const target=s?.evidence.find(item=>message.includes(item.name));
     showDialogue(line(message),()=>{ if(target) pulseHint(target.id); });
   }

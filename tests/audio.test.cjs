@@ -115,7 +115,7 @@ test('A question, an exhibit and the squeaky toy make sound only when unmuted', 
   const s=setup();
   s.audio.toggleMusic();
   s.gesture();
-  for (const id of ['question','counter','gag-squeak']) {
+  for (const id of ['question','counter','gag-squeak','tape','sonar','dive','bar0','bar1','bar2','bar3']) {
     const start=s.voices.length;
     s.state.muted=true;
     s.audio.play(id);

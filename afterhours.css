@@ -1,0 +1,38 @@
+.dive-card {width:min(96vw,147svh,1510px);max-height:98svh;overflow:auto;background:#102938;
+  border:4px solid #061421;border-radius:1em;box-shadow:0 10px 40px #02101ccc,inset 0 3px #4d6475}
+.dive-card header,.dive-card footer,.dive-card #diveConsole {display:flex;align-items:center;gap:.8em}
+.dive-card :is(header,footer) {padding:.72em 1.35em}
+.dive-card header {background:linear-gradient(#28475b,#102938)}
+.dive-card h2 {font:italic 900 1.85em/1 Georgia,serif;color:#ffd565;margin:.05em 0}
+.dive-card small,#diveGauge,#diveVoice {font:800 .83em/1.15 'Courier New',monospace;letter-spacing:.08em;text-transform:uppercase}
+#diveGauge {margin-left:auto;color:#96f3dd}
+.dive-card button {color:#fff4dc;background:#244459;font:inherit;border:2px solid #041523;padding:.52em .86em;border-radius:.55em;box-shadow:0 3px #07141c}
+.dive-card button:is(:hover,:focus-visible) {outline:3px solid #ffca51;outline-offset:2px;cursor:pointer}
+.dive-chart {position:relative;overflow:hidden;background:#073050;border-block:3px solid #07141c}
+.dive-chart svg {display:block;width:100%}
+#bathysphere {transform:translate(524px,303px)}
+.dive-chart button {position:absolute;padding:0;background:none;border-radius:48%;box-shadow:none;border:none}
+.dive-chart button span {position:absolute;bottom:100%;left:50%;translate:-50%;white-space:nowrap;background:#ffdf83;border:2px solid #102938;color:#11263e;opacity:0;pointer-events:none;font-size:.9em;border-radius:.36em;padding:.32em .54em}
+.dive-chart button:is(:hover,:focus-visible) span {opacity:1}
+.dive-card footer {min-height:5.65em}
+.dive-card footer p {margin:.14em 0 0;text-wrap:pretty}
+.dive-card #diveConsole {margin-left:auto}
+#diveVoice {color:#ffcd62}
+#diveConsole button {background:linear-gradient(#ffe584,#f3aa31);color:#172535;min-width:6em}
+.dive-mark,.wave-one {opacity:0}
+.pinged .dive-mark {opacity:1}
+.dive-mark.lit circle {fill:#008160;stroke:#9affd6}
+.resolved .dive-chart button,.resolved .dive-mark {display:none}
+@media (prefers-reduced-motion:no-preference) {
+  #bathysphere {transition:transform .67s cubic-bezier(.42,.02,.33,1.08)}
+  .deep-bob,#deep-buoy {animation:deep-rock 3.3s ease-in-out infinite alternate}
+  #deep-fish .deep-bob {animation-duration:1.65s;animation-direction:alternate-reverse}
+  .deep-bubble {animation:deep-float 7s var(--delay) linear infinite}
+  @keyframes deep-rock {from {translate:0 -6px}to {translate:0 7px}}
+  @keyframes deep-float {0% {translate:0 0;opacity:0} 25% {opacity:.5} 100% {translate:13px -156px;opacity:0}}
+}
+@media(max-width:720px){
+  .dive-card header,.dive-card footer {padding:.6em;flex-wrap:wrap}
+  .dive-card h2 {font-size:1.5em}
+  .dive-card small {display:none}
+}

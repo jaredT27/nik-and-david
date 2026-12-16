@@ -304,3 +304,52 @@
 }
 .stage-box-top { display:none }
 .stage-art[data-action="gag-squeak"] .stage-box-top { display:inline }
+
+/* Extend the existing button over the silhouettes above the old painting.
+   Never add a second focus stop or make the decoration itself clickable. */
+.walkable [data-item-id="gag-crayons"].hotspot::before,
+.walkable [data-item-id="gag-jar"].hotspot::before,
+.walkable [data-item-id="gag-fog"].hotspot::before {
+  content:"";display:block;position:absolute;inset:-52% 15% 99%;pointer-events:auto;
+  background:none;box-shadow:none;animation:none;
+}
+.walkable [data-item-id="gag-crayons"].hotspot::before {inset:-111% 4% 99%}
+.walkable [data-item-id="gag-fog"].hotspot::before {inset:-25% 30% 99%}
+.reveal-prop { transform-origin:0 0; transition:transform .21s cubic-bezier(.23,.8,.21,1.6) }
+.walkable:has([data-item-id="gag-crayons"]:is(:hover,:focus-visible)) .wax-box,
+.walkable:has([data-item-id="gag-coffee"]:is(:hover,:focus-visible)) .pot,
+.walkable:has([data-item-id="gag-jar"]:is(:hover,:focus-visible)) .gift-jar,
+.walkable:has([data-item-id="gag-bingo"]:is(:hover,:focus-visible)) .bingo-wheel,
+.walkable:has([data-item-id="gag-fog"]:is(:hover,:focus-visible)) .fog-dial {
+  transform:rotate(-4deg) scale(1.09);filter:drop-shadow(0 0 3px #ffe869)
+}
+@media (prefers-reduced-motion:no-preference) {
+  .wax-stick {animation:wax-hop 5.2s ease-in-out infinite}
+  .tip-coin {animation:coin-tip 3.5s ease-in-out infinite}
+  .fog-needle {transform-origin:0 -32px;animation:pressure 2.5s ease-in-out infinite}
+  .stage-art[data-action=gag-crayons] .wax-stick {animation:pop-tips .62s ease-out}
+  .stage-art[data-action=gag-bingo] .bingo-wheel {animation:set-rotate .68s ease-in-out}
+}
+@media (prefers-reduced-motion:reduce) { .reveal-prop {transition:none;transform:none!important} }
+@keyframes wax-hop { 0%,20%,100% {transform:none} 7% {transform:translateY(-6px)} 14% {transform:translateY(1px)} }
+@keyframes pop-tips { 26% {transform:translateY(15px)} }
+@keyframes coin-tip { 0%,70%,100% {transform:none} 86% {transform:translateY(-9px) scaleX(.24)} }
+@keyframes pressure { 0%,100% {transform:rotate(-37deg)} 56% {transform:rotate(8deg)} 70% {transform:rotate(-5deg)} 87% {transform:rotate(4deg)} }
+
+/* Put the object name clear of the tallest tip of the displayed crayons. */
+.walkable .hotspot[data-item-id="gag-crayons"] span {bottom:calc(202% + 12px)}
+.walkable .hotspot[data-item-id="gag-jar"] span {bottom:calc(143% + 10px)}
+
+/* The artwork above the classroom door and its actual handle activate the
+   same button. Keep the sign-in clipboard just to the left accessible. */
+.walkable[data-walk-scene=daycare] #excursionDoor::before {
+  content:"";position:absolute;inset:-88% 7% -255% 14%;background:none;pointer-events:auto
+}
+.classroom-door {transform-origin:-42px 96px}
+@media(prefers-reduced-motion:no-preference) {
+  .school-bell {transform-origin:0 0;animation:bell-swing 6.3s ease-in-out infinite}
+  .classroom-door {transition:transform .42s cubic-bezier(.22,.6,.2,1)}
+  .walkable:has(#excursionDoor:is(:hover,:focus-visible)) .classroom-door {transform:skewY(-7deg) scaleX(.46)}
+  .walkable:has(#excursionDoor:is(:hover,:focus-visible)) .school-bell {animation:bell-swing .9s ease-in-out infinite}
+}
+@keyframes bell-swing {0%,45%,100%{transform:rotate(-6deg)}7%{transform:rotate(22deg)}18%{transform:rotate(-23deg)}31%{transform:rotate(12deg)}}

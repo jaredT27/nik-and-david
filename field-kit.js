@@ -174,6 +174,7 @@ const FieldKit = (() => {
       const scene=WalkScene.sceneKey();
       const entry=person.role==='owner' ? replies[scene]?.[selected.id] : witnesses[selected.id];
       clear();
+      if (window.Inquiry?.ask(scene, person.role, selected)) return;
       showDialogue([
         {speaker:'Nick',text:entry?.[0] || `What can you tell me about ${selected.name.toLowerCase()}?`,avatar:ASSETS.nik},
         {speaker:person.name,text:entry?.[1] || 'Keep that record. You may need it.',avatar:person.avatar}
@@ -188,6 +189,7 @@ const FieldKit = (() => {
     'gag-coffee':['steam','AUDIT FUEL'], 'gag-cabinet':['papers','PAPER TRAIL'], 'gag-window':['window','CITY OF OPPORTUNITY']
   };
   function gag(id){
+    if(typeof Life!=='undefined' && Life.active){ playSfx(id);return; }
     if(id==='gag-crayons'){FirstCase.gag(id);return;}
     const t=WalkScenes[WalkScene.sceneKey()]?.[id],effect=effects[id];if(!t||!effect)return;
     const el=document.createElement('div');el.className=`scene-gag gag-${effect[0]}`;el.setAttribute('aria-hidden','true');
@@ -200,7 +202,9 @@ const FieldKit = (() => {
     if(!name){WalkScene.speaker?.(null);return;}
     const scene=WalkScene.sceneKey(),source=scene==='finale'?FINALE:CASES.find(c=>c.id===scene);
     const target=name==='Nick'?'.actor-nik':name==='David'?'.actor-david':name===source?.owner.name?'.npc-owner':'.npc-witness';
-    world.querySelector(target)?.classList.add('speaking');
+    const actor=world.querySelector(target);
+    actor?.classList.add('speaking');
+    if(actor?.classList.contains('npc'))Portraits.react(actor,'talk');
     WalkScene.speaker?.(target);
   }
   for(const event of ['pointerover','focusin'])world.addEventListener(event,e=>{hover=e.target.closest('.hotspot,.npc');render();});

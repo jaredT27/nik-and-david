@@ -29,6 +29,12 @@
     <link rel="stylesheet" href="acting.css?v=1" />
     <link rel="stylesheet" href="deductions.css?v=1" />
     <link rel="stylesheet" href="showdown.css?v=1" />
+    <link rel="stylesheet" href="life.css?v=1" />
+    <link rel="stylesheet" href="inquiry.css?v=1" />
+    <link rel="stylesheet" href="excursions.css?v=1" />
+    <link rel="stylesheet" href="wire.css?v=1" />
+    <link rel="stylesheet" href="city-map.css?v=1" />
+    <link rel="stylesheet" href="afterhours.css?v=1" />
   </head>
   <body>
     <div id="app">
@@ -45,16 +51,17 @@
             <button id="creditsButton" class="ghost-button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h8l2 3h10v12H2Z M6 12h12m-12 4h8"/></svg>Case Notes</button>
             <a href="trailer.html" class="ghost-button trailer-link"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 3 21 12 4 21Z"/></svg>Trailer</a>
           </div>
-          <p class="title-play-note">A point-and-click mystery · Saves automatically</p>
+          <p class="title-play-note"><button id="caseMode" aria-pressed="false">Classic</button> · Saves automatically <button id="returnDive" class="hidden">★ Play the bonus case</button></p>
           <p id="saveSummary" class="save-summary hidden"></p>
         </div>
         <div id="creditsPanel" class="credits-panel hidden" role="dialog" aria-modal="true" aria-labelledby="creditsTitle">
           <button id="closeCredits" class="icon-button" aria-label="Close case notes">&times;</button>
           <h2 id="creditsTitle">Case Notes</h2>
-          <p><strong>How to play:</strong> Click an object to walk over and investigate. Use 1 for Nick (talk) and 2 for David (gadgets). Choose a gadget, then click an object to use it. Select a filed clue, then click a person to ask about it. Escape cancels your selection. Press H to reveal objects. Hover or use the left and right arrows to magnify one, then click or press Enter to investigate. Press B to open the evidence board, review a clue or save and return to the title. Link clues on the board to break a story for the paper. In a confrontation, challenge a claim with evidence or ask a follow-up to change the subject. F switches full screen on and off. Space completes a line, then advances or chooses the first reply. There is no time limit. Hints are free.</p>
-          <p>Five locations, three fake businesses, one mastermind, and enough suspicious paperwork to make David extremely calm.</p>
+          <p><strong>How to play:</strong> Click an object to walk over and investigate. Use 1 for Nick (talk) and 2 for David (gadgets). Choose a gadget, then click an object to use it. Select a filed clue, then click a person to ask about it. Escape cancels your selection. Press H to reveal objects. Hover or use the left and right arrows to magnify one, then click or press Enter to investigate. Press B to open the evidence board, review a clue or save and return to the title. Link clues on the board to break a story for the paper. In a confrontation, challenge a claim with evidence or ask a follow-up to change the subject. F switches full screen on and off. Space completes a line, then advances or chooses the first reply. There is no time limit. In Classic, hints are free. Select the mode below the title to start a new game in Detective, with no automatic leads, hint bulb or object lens.</p>
+          <p>Look for a way into a second room at each stop. Check Line 2 (L) for intercepted calls, the city map, souvenirs and device voices. Follow that thread to decide who gets the last word. With a standard gamepad, use the stick or D-pad to navigate, A to act, B to back out, bumpers to switch partners, X for the board and Y for Line 2.</p>
           <p>Screening room · replay the 23-second briefing and the animated capers. Pause to read at your own pace. Later scenes contain spoilers.</p>
           <div class="cinema-gallery">
+            <button id="pastEdition" class="hidden">Reopen your last edition · Revisit rooms and finish Line 2</button>
             <button data-cinema="opening">Watch opening · Operation: Paper Trail · 23 sec</button>
             <button data-cinema="interlude">Watch villain interlude · Rescue yacht · 13 sec (spoilers)</button>
             <button data-cinema="charityAfter">Watch charity aftermath · The lunch special · 12 sec (spoilers)</button>
@@ -97,6 +104,7 @@
             <h2 id="locationTitle">Hotline Desk</h2>
           </div>
           <div class="hud-actions">
+            <button id="wireButton" aria-keyshortcuts="L" aria-label="Line 2 and souvenirs" data-tip="Line 2 · L"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 4 3 8q1 17 21 21l4-5-6-6-4 3c-4-1-6-4-7-7l3-4Z"/><path d="M19 6q8 0 8 8m-8-3q3 0 3 3"/></svg></button>
             <button id="revealObjects" aria-pressed="false" aria-label="Magnify objects" aria-keyshortcuts="H" data-tip="Magnify objects · H"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="13" cy="13" r="9"/><path d="m20 20 8 8M8 13q1-4 5-5"/></svg></button>
             <button id="hintButton" aria-label="Need a lead?" data-tip="Get a hint"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M12 22C12 18 7 18 7 11A9 9 0 0 1 25 11C25 18 20 18 20 22Z M13 26H19M15 30H17M12 11q0-4 4-4"/></svg></button>
             <button id="musicButton" aria-pressed="true" aria-label="Background music" data-tip="Music on"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 24V8L26 4V20M10 13L26 9"/><ellipse cx="6.5" cy="24.6" rx="3.8" ry="3.1" fill="currentColor"/><ellipse cx="22.5" cy="20.3" rx="3.8" ry="3.1" fill="currentColor"/><path class="no-music" d="M4 3L29 28"/></svg></button>
@@ -216,6 +224,8 @@
           <div class="byline"><strong id="pressRank"></strong><span id="pressStats"></span></div>
           <p id="pressDetail"></p>
         </article>
+        <button id="lateEdition" class="ghost-button hidden">Line 2</button>
+        <button id="takeDive" class="ghost-button hidden">Dive in →</button>
         <button id="printReport" class="ghost-button hidden">Print front page</button>
         <button id="modalButton" class="primary-button">Continue</button>
       </div>
@@ -231,6 +241,8 @@
     </section>
 
     <div id="toast" class="toast hidden" aria-live="polite"></div>
+    <section id="wireOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="Line two"></section>
+    <section id="diveOverlay" class="hidden" role="dialog" aria-modal="true" aria-label="Bonus case"></section>
     <section id="cinemaOverlay" class="cinema-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cinemaTitle">
       <header class="cinema-top">
         <div><p class="cinema-eyebrow">NICK &amp; DAVID / SHORT SUBJECTS</p><h2 id="cinemaTitle"></h2></div>
@@ -305,6 +317,7 @@
     <script src="first-case-model.js?v=spyfox-review-3"></script>
     <script src="cutscenes.js?v=playable-opening-1"></script>
     <script src="deductions.js?v=1"></script>
+    <script src="inquiry.js?v=1"></script>
     <script src="game.js?v=playable-opening-1"></script>
     <script src="audio.js?v=1"></script>
     <script src="first-case.js?v=spyfox-review-3"></script>
@@ -315,5 +328,11 @@
     <script src="field-kit.js?v=playable-opening-1"></script>
     <script src="casebook.js?v=1"></script>
     <script src="showdown.js?v=1"></script>
+    <script src="life.js?v=1"></script>
+    <script src="excursions.js?v=1"></script>
+    <script src="city-map.js?v=1"></script>
+    <script src="wire.js?v=1"></script>
+    <script src="afterhours.js?v=1"></script>
+    <script src="controls.js?v=1"></script>
   </body>
 </html>
