@@ -24,7 +24,7 @@ function setup(animated=false) {
   document.getElementById('caseTransition').classList.add('hidden');
   ctx.walk.render();
   const flush=()=>{now+=16;for(const [id,fn] of [...frames]){frames.delete(id);fn(now)}for(const [id,fn] of [...timers]){timers.delete(id);fn()}};
-  return {walk:ctx.walk,flush,state,world:document.getElementById('sceneWorld')};
+  return {walk:ctx.walk,flush,state,art:ctx.StageArt,world:document.getElementById('sceneWorld')};
 }
 test('The receipt reaction cancels with the pickup and stays off when the owner is distracted',()=>{
   const {walk,flush,state,world}=setup(true);
@@ -82,4 +82,40 @@ test('Contact plays once before a gag is logged, even when hurrying or reducing 
       assert.deepEqual(events,['sound','logged','sound']);
     }
   }
+});
+
+test('A reversal plants before departure and can be interrupted without triggering the old action',()=>{
+  const {walk,flush,art}=setup(true);
+  const marks=[];
+  art.turn=(actor,t)=>{
+    if(actor.id==='nik') marks.push([actor.x,actor.y,t]);
+    return true;
+  };
+  let old=0,next=0;
+  walk.approach('gag-crayons',()=>old++);
+  for(let i=0;i<10;i++) flush();
+  assert.ok(marks.length>5);
+  assert.ok(marks.every(([x,y])=>x===45 && y===82));
+  assert.ok(marks[0][2]<marks.at(-1)[2]);
+  walk.approach('toys',()=>next++);
+  for(let i=0;i<260;i++) flush();
+  assert.equal(old,0);
+  assert.equal(next,1);
+  assert.equal(walk.moving,false);
+});
+
+test('David sets both feet, turns at the desk, then reaches without changing ground position',()=>{
+  const {walk,flush,art,state}=setup(true);
+  state.firstCase.agent='david';
+  const action=[];
+  for (const kind of ['stride','turn','reach']) art[kind]=(actor)=>{
+    if(actor.id==='david') action.push({kind,x:actor.x,y:actor.y});
+    return true;
+  };
+  let count=0;
+  walk.approach('receipts',()=>count++);
+  for(let i=0;i<360;i++)flush();
+  assert.equal(count,1);
+  assert.deepEqual(action.filter((p,i)=>p.kind!==action[i-1]?.kind).map(p=>p.kind),['stride','turn','reach']);
+  assert.ok(action.filter(p=>p.kind!=='stride').every(p=>p.x===52&&p.y===70));
 });

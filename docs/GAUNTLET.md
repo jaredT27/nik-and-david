@@ -62,6 +62,23 @@ Four blind reviewers saw shuffled pairs of stills and gameplay clips. Five fresh
 | Evidence board | The new board and inference screen won their first pairs. More plausible alternative explanations and a clear optional label won the follow-up. The daycare note is still a strong hint in this first puzzle. |
 | Confrontation | Reviewers preferred the two-character exchange and proof card. A reviewer found the original stamp ambiguous. The revised “Claim disproved” stamp won the next comparison. We also retained the contradicted statement beside the proof. |
 
+## Walking and turning · December 16
+
+We replayed the daycare receipt pickup from `3536e08` in a clean Chrome profile at 1280×720. The reference was the same [Sam & Max Save the World](https://store.steampowered.com/app/1440440/Sam__Max_Save_the_World/) excerpt at seven seconds. The comparison used the game at normal speed with its controls visible. Every pair used 53 frames at 24 fps, silent, with randomized labels. Each new reviewer saw one pair, with access to the clips and frame strips. The two game excerpts overlap. One starts 3.12 seconds before the invoice opens to cover traveling and stopping. The other starts 2.24 seconds before it opens to show the last few steps and turn into the pickup.
+
+| Revision | Approach and turn | Stop and pickup | Deciding detail |
+| --- | --- | --- | --- |
+| 1 | Sam & Max | Sam & Max | Our planted shoe held, but David came to a standstill before he turned. |
+| 2 | Sam & Max | Nick & David | The last stride now starts the turn. The hips still rose too quickly between steps. |
+| 3 | Sam & Max | Sam & Max | Slowing the steps helped the pivot, but the knees overlapped at the passing pose. |
+| 4 | Sam & Max | Sam & Max | A higher shoe arc and longer compression exposed the supporting knee. Both reviewers flagged a sudden rise out of the lunge. |
+| 5 | Sam & Max | Nick & David | Keeping the knees bent through the swivel fixed the sudden rise. The approach still ended in a long lunge. |
+| 6 | Nick & David | Nick & David | Sharing the distance across earlier steps brought David's last stride down from 241 to 173 pixels in the 444-pixel character drawing. His final position at the desk stayed fixed. |
+
+The sixth approach reviewer preferred Nick & David for weight transfer, contact and turning. The second reviewer preferred our foot plants and turn, giving Sam & Max the edge on weight. They also caught the rear shoe jumping sideways when the drawing changed to the receipt pose after the turn. We kept the planted leg positions through that reach.
+
+These judgments cover a single walk in two short windows. The reference character turns through a smaller angle, a foreground lamp obscures part of the stride, and both cameras move. Nick's quicker cadence, both characters' reversals, double-click hurrying and redirected walks were checked separately. The added tests check world-space contact, load timing, changing directions, and continuity from the last stride into the turn.
+
 ## Reproduce the checks
 
 Run `npm test` for the dependency-free tests. For the separate browser walkthrough, start the server in the [README](../README.md) and use an environment with Playwright and its browser binaries installed.

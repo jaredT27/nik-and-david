@@ -341,12 +341,12 @@ const StageArt = (() => {
       arm: new Path2D(nick
         ? 'M177 174Q196 175 196 196L169 236L162 278L183 288Q209 308 177 329L97 317L104 282L120 271L124 232Q139 185 177 174Z'
         : 'M169 190Q214 197 184 236L164 254L160 278L168 300L154 325L99 317L107 266Q123 204 169 190Z'),
-      farArm: new Path2D(nick
-        ? 'M267 190L281 193L307 205H353V278L269 264L263 227Z'
-        : 'M284 212L299 208H355V307L288 286L287 263Z'),
       shoe: new Path2D(nick
         ? 'M211 379L239 377L270 367L310 387V420H202Z'
         : 'M220 382L250 379L278 375L319 382V420H219Z'),
+      frontShoe:new Path2D(nick
+        ? 'M130 384L154 376L173 372L195 382L204 404V420H125Z'
+        : 'M129 389L147 382L164 377L183 379L204 391V420H128Z'),
       shoeX:nick ? 237 : 252,
       denim:nick ? ['#243951','#344d69','#456386'] : ['#263d56','#385877','#4a749a']
     };
@@ -368,144 +368,388 @@ const StageArt = (() => {
     ctx.lineJoin = ctx.lineCap = 'round';
     return ctx;
   }
-  function stride(actor, steps, hurry, gait) {
-    const rig = rigFor(actor);
-    if (!rig.sheet.naturalWidth) return false;
-    const ctx = drawingSurface(actor); if (!ctx) return false;
-    const nick = actor.id === 'nik';
-    const drive=gait.drive, beat=steps%1;
-    const swing = Math.cos(Math.PI*(steps-.08))*drive;
-    // The pelvis sinks *after* heel strike. The shoulders and backpack
-    // arrive late. Nick bounds, David drives through the contact.
-    const load=Math.sin(Math.PI*ease(beat/.42));
-    const high=Math.sin(Math.PI*ease((beat-.24)/.76));
-    const bounce=((nick ? 10 : 15)*load-(hurry ? 21 : nick ? 17 : 10)*high)*drive;
-    const hip = (nick ? 275 : 287) + bounce;
-    const scale=444/(20.4*WalkModel.depth(actor.y));
-    const weight = (nick ? 4 : 7)*swing;
-    const lean=((hurry ? .119 : nick ? .051 : .035) + .021*load)*drive;
-    function part(clip, px, py, radians, offsetY, row=0) {
-      ctx.save();
-      ctx.translate(px,py+offsetY);
-      ctx.rotate(radians);
-      ctx.translate(-px,-py);
-      ctx.clip(clip);
+  function strideBody(ctx,rig,nick,steps,hurry,gait,pose) {
+    // Cut the resting drawing at the collar, cuffs and hem. Reuse its actual
+    // hands (including Nick's microphone) through both halves of the stride.
+    const art=rig.walkBody ??= {
+      idle:new Path2D(nick
+        ? 'M0 0H444V307H262V266Q225 281 168 267L168 274C194 269 208 309 173 313L157 308L137 318H0Z'
+        : 'M0 0H444V320H280V286L229 286Q207 296 167 286L165 301L152 320H0Z'),
+      coat:new Path2D(nick
+        ? 'M149 125L185 135L215 154L230 159L241 157L252 146L261 167Q270 183 264 225L268 247L264 266Q226 283 167 266L170 231Q199 152 150 164L142 168Z'
+        : 'M149 164L167 148L211 173L228 186L257 183L288 163L296 177L284 193L292 274Q291 295 268 288L230 286Q215 296 166 286L164 267Q165 242 180 220Q195 172 145 181Z'),
+      face:new Path2D(nick
+        ? 'M115 57Q208 32 305 59V120L268 124Q250 169 218 154L184 136L182 132L157 130L121 124Z'
+        : 'M107 0H332V155L285 158Q271 191 225 177L178 151L167 146H107Z'),
+      hair:nick && new Path2D('M109 0H311V68L271 71L253 62Q247 78 231 74L233 61L205 61L198 74L156 83L128 74Z'),
+      palm:new Path2D(nick
+        ? 'M125 264H164L169 269L169 274C189 267 202 285 193 302Q182 319 157 308L109 311L101 266Z'
+        : 'M109 272H159L166 280Q172 300 162 304L155 316L95 325Z'),
+      fist:new Path2D(nick
+        ? 'M304 226Q312 220 316 220H348V275L305 266Q287 251 304 226Z'
+        : 'M296 244Q301 238 312 238H348V302L295 285Q283 270 296 244Z')
+    };
+    function cel(clip,row=1) {
+      ctx.save();ctx.clip(clip);
       ctx.drawImage(rig.sheet,0,row*443.5,443.5,443.5,0,0,444,444);
       ctx.restore();
     }
-    const feet=gait.feet.map(foot=>({
-      x:222+(foot.x-actor.x)*scale*actor.facing,
-      ground:416+(foot.y-actor.y)*scale*9/16,
-      lift:foot.lift || 0, phase:foot.swing
-    }));
-    for(const foot of feet) {
-      ctx.fillStyle='rgba(34,17,23,'+(.56*(1-foot.lift))+')';
-      ctx.beginPath();ctx.ellipse(foot.x+14,foot.ground,53,8,0,0,Math.PI*2);ctx.fill();
+    function ink(d,color,width=4) {
+      const path=new Path2D(d);
+      ctx.fillStyle=color;ctx.fill(path);
+      ctx.strokeStyle='#13121b';ctx.lineWidth=width;ctx.stroke(path);
     }
-    function leg(far) {
-      const {x:footX,ground,lift,phase}=feet[far?1:0];
-      const x = (far ? 232 : 195)+weight;
-      // The supporting heel rolls up before the shoe swings through. The
-      // pivot stays on the pavement, first at the heel, then under the toes.
-      const support=phase===undefined;
-      const push=support ? ease((beat-.64)/.36) : 1-ease(phase/.36);
-      const land=support ? 1-ease(beat/.22) : ease((phase-.75)/.25);
-      const toe=(.42*push-.15*land)*drive+(support ? 0 : lift*(.17+.36*Math.cos(Math.PI*phase)));
-      const pivot=toe>0 ? 43 : -23;
-      const ankleY=ground-37*Math.cos(toe)-pivot*Math.sin(toe)-lift*(hurry ? 51 : nick ? 38 : 29);
-      const ankleX=footX+pivot*(1-Math.cos(toe))+37*Math.sin(toe);
-      const bend=7+lift*(nick ? 37 : 29)+load*10*drive;
-      const kneeX=(x+ankleX)*.5+bend;
-      const kneeY=(hip+ankleY)*.5-(ankleX-x)*bend/148;
-      const tube=(width,color,offset=0)=>{
-        ctx.beginPath(); ctx.moveTo(x+offset,hip);
-        ctx.lineTo(kneeX+offset,kneeY);ctx.lineTo(ankleX+offset,ankleY);
-        ctx.lineWidth=width;ctx.strokeStyle=color;ctx.stroke();
-      };
-      tube(59,'#11121d');tube(51,rig.denim[far ? 0 : 1]);tube(33,rig.denim[far ? 1 : 2],5);
-      ctx.save();
-      ctx.translate(ankleX,ankleY);
-      ctx.rotate(toe);
-      ctx.translate(-rig.shoeX,-378);
-      part(rig.shoe,0,0,0,0,1);
-      ctx.restore();
+    const {shift,dip,lean}=pose, drive=gait.drive*(gait.shuffle?.48:1), hip=nick?280:292;
+    const phase=(steps+(gait.shuffle?1:0))*Math.PI, turn=Math.cos(phase+.12)*drive;
+    const catchUp=Math.cos(2*phase-2.19)*drive, lag=Math.cos(2*phase-.26)*drive;
+    ctx.save();
+    ctx.translate(222+shift,hip+dip);ctx.rotate(lean);
+    // The chest twists first. The chin stays level while the shoulder on
+    // the loaded side dips, then follows the recovery a few frames later.
+    ctx.transform(1,.027*turn,-.034*turn,1-.021*catchUp,0,0);
+    ctx.translate(-222,-hip);
+    if (drive<.04) {
+      cel(art.idle);ctx.restore();return;
     }
-    leg(true);leg(false);
-    const angle = (hurry ? .73 : nick ? .64 : .45)*swing;
-    ctx.save();ctx.translate(212+weight,hip);ctx.rotate(lean);
-    ctx.translate(-212,-(nick?284:298));
-    if (nick) {
-      ctx.save();ctx.translate(165,175);ctx.rotate(.08*swing);ctx.translate(-165,-175);
-      const bag = new Path2D('M182 170Q135 149 122 192Q108 230 123 264Q133 279 184 272Z');
-      ctx.fillStyle='#292933';ctx.strokeStyle='#11121a';ctx.lineWidth=5;
-      ctx.fill(bag);ctx.stroke(bag);ctx.restore();
+    function arm(far) {
+      const side=far?-1:1;
+      const sx=(far?(nick?252:274):(nick?162:159))+side*turn*(nick?9:7);
+      const sy=(nick?185:204)-side*turn*3+2*catchUp;
+      const swing=side*Math.cos(phase-.05), trail=side*Math.cos(phase-.34);
+      const rest=far?-.39:nick?.38:.46;
+      // Advance the elbow before the wrist. David keeps his fists high
+      // and close, Nick lets his mic describe a longer, looser arc.
+      const upper=rest+drive*((hurry?.37:.25)-rest-(hurry?.94:nick?.79:.7)*swing);
+      const lower=(far?-.18:.06)*(1-drive)+drive*((hurry?-.72:nick?-.3:-.43)-(hurry?.93:nick?.87:.78)*trail);
+      const ex=sx-Math.sin(upper)*44,ey=sy+Math.cos(upper)*44;
+      const wx=ex-Math.sin(lower)*(nick?41:31),wy=ey+Math.cos(lower)*(nick?41:31);
+      function hand() {
+        ctx.save();ctx.translate(wx,wy);ctx.rotate(lower+(far?.07:-.055));
+        if(nick) ink('M-18 -12Q0 -10 18 -12L18 1L-18 1Z','#acafb7',1.6);
+        ctx.rotate((nick?.14:.09)*drive*side*Math.sin(phase-.38));
+        if(far) {
+          ctx.rotate(1.42);ctx.translate(nick?-302:-296,nick?-244:-265);
+          cel(art.fist,0);
+        } else {
+          ctx.translate(nick?-144:-136,nick?-265:-273);cel(art.palm);
+        }
+        ctx.restore();
+      }
+      if(far) hand();
+      const middle=(upper+lower)/2, r=nick?20:25, w=r-1-(far?2:0);
+      // One continuous, shaded sleeve so the bent elbow never opens up.
+      const a=r*Math.cos(middle),b=r*Math.sin(middle);
+      const shade=ctx.createLinearGradient(ex-a,ey-b,ex+a,ey+b);
+      shade.addColorStop(0,nick?'#999eaa':'#1c2031');
+      shade.addColorStop(.53,nick?(far?'#adb0ba':'#c3c6cc'):(far?'#262a40':'#30354a'));
+      shade.addColorStop(1,nick?'#aaadb6':'#222537');
+      ctx.beginPath();ctx.arc(sx,sy,r,upper+Math.PI,upper+2*Math.PI);
+      for(const s of [1,-1]){
+        const x=ex+s*a,y=ey+s*b;
+        const wx1=wx+s*w*Math.cos(lower),wy1=wy+s*w*Math.sin(lower);
+        if(s===1) {
+          ctx.quadraticCurveTo(x+17*Math.sin(middle),y-17*Math.cos(middle),x,y);
+          ctx.quadraticCurveTo(x-13*Math.sin(middle),y+13*Math.cos(middle),wx1,wy1);
+        } else {
+          ctx.lineTo(wx1,wy1);
+          ctx.quadraticCurveTo(x-13*Math.sin(middle),y+13*Math.cos(middle),x,y);
+          ctx.quadraticCurveTo(x+17*Math.sin(middle),y-17*Math.cos(middle),sx-r*Math.cos(upper),sy-r*Math.sin(upper));
+        }
+      }
+      ctx.closePath();ctx.fillStyle=shade;ctx.fill();ctx.lineWidth=4.5;ctx.strokeStyle='#14131d';ctx.stroke();
+      ctx.save();ctx.translate(ex,ey);ctx.rotate(middle);
+      ctx.beginPath();ctx.moveTo(r-2,-5);ctx.quadraticCurveTo(r-11,-6,r-16,-10);
+      ctx.moveTo(r-2,-2);ctx.quadraticCurveTo(r-6,-2,r-10,1);
+      ctx.lineWidth=2.4;ctx.strokeStyle=nick?'#74798a66':'#0a0c1555';ctx.stroke();ctx.restore();
+      if(!far) hand();
     }
     ctx.save();
-    ctx.translate(265,200);ctx.rotate(-angle+.09);
-    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(25,50);
-    ctx.lineWidth=42;ctx.strokeStyle='#141620';ctx.stroke();
-    ctx.lineWidth=35;ctx.strokeStyle=nick ? '#9b9fa8' : '#292b40';ctx.stroke();
+    // The far hand passes behind the hip on the backswing.
+    ctx.globalCompositeOperation='destination-over';
+    arm(true);
     ctx.restore();
-    part(rig.farArm,265,200,-angle+.09,0);
-    part(rig.torso,213,280,-.018*swing,0);
-    part(rig.arm,169,202,angle-.21,2*load);
+    ctx.save();
+    if(nick) {
+      ctx.save();ctx.translate(157,162+4*catchUp);ctx.rotate(.095*turn+.065*lag);ctx.translate(-157,-162);
+      ink('M165 154Q123 149 117 198Q104 251 137 261L182 266L185 173Z','#282932');
+      ink('M145 162Q116 169 119 230Q124 205 145 162Z','#40404a',2);
+      ctx.restore();
+      ink('M159 152Q208 168 245 157L261 262Q214 279 164 264Z','#9ca0aa');
+      ink('M148 166Q160 148 184 166Q208 200 168 240Q140 255 148 166Z','#2a2a32');
+      ink('M164 114L249 122L250 157L232 165L179 147Z','#c77650');
+    } else {
+      // The quilted hem follows the shoulders a fraction later.
+      ctx.translate(220,170);ctx.transform(1,.028*lag,0,1+.023*catchUp,0,0);ctx.translate(-220,-170);
+      ink('M149 178L172 165L262 178L284 277Q245 295 164 286Q146 214 149 178Z','#991e20');
+      ink('M173 129L276 146Q281 191 225 188L170 164Z','#bc714c');
+    }
+    cel(art.coat);
     ctx.restore();
+    arm(false);
+    ctx.save();
+    const neck=nick?144:164;
+    ctx.translate(218+(nick?7:4)*drive-2*turn,neck+(nick?3:4)*catchUp-2*lag);
+    ctx.rotate(-lean*.61-.03*turn+(nick?.045:.032)*catchUp);
+    ctx.translate(-218,-neck);
+    cel(art.face);
+    if(nick) {
+      ctx.translate(207,68+3*catchUp);ctx.rotate(.046*lag);ctx.translate(-207,-68);
+      cel(art.hair);
+    }
+    ctx.restore();
+    ctx.restore();
+  }
+  function stride(actor, steps, hurry, gait) {
+    const rig=rigFor(actor);
+    if (!rig.sheet.naturalWidth) return false;
+    const ctx=drawingSurface(actor); if (!ctx) return false;
+    const nick=actor.id==='nik', pose=WalkModel.walkPose(gait,nick,hurry);
+    const feet=WalkModel.strideFeet(actor,gait,hurry);
+    if (gait.turn!==null) {
+      ctx.save();ctx.translate(444,0);ctx.scale(-1,1);
+      drawPivot(ctx,rig,nick,gait.turn,true,feet);
+      ctx.restore();
+      return true;
+    }
+    // Let the back shoe open out when David or Nick settles into idle.
+    feet[0].yaw=gait.drive;
+    feet[1].yaw=1;
+    legs(ctx,rig,nick,pose,feet,gait.drive);
+    strideBody(ctx,rig,nick,steps,hurry,gait,pose);
     return true;
+  }
+
+  // The painted shoe and the cloth at its cuff share an ankle joint.
+  // A second drawing seen toe-on takes over as the foot turns forward.
+  function shoe(ctx,rig,nick,foot) {
+    const {x,y,angle,yaw}=foot;
+    const side=Math.abs(yaw), profile=side>.43;
+    const center=profile ? rig.shoeX : nick ? 166 : 170;
+    const top=nick ? 377 : 379;
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(angle);
+    ctx.scale((yaw<0?-1:1)*(profile ? .72+.28*side : 1+.25*side),1);
+    ctx.translate(-center,-top);
+    ctx.clip(profile ? rig.shoe : rig.frontShoe);
+    ctx.drawImage(rig.sheet,0,443.5,443.5,443.5,0,0,444,444);
+    ctx.restore();
+  }
+
+  function legs(ctx,rig,nick,pose,feet,drive) {
+    const hip=(nick?280:292)+pose.dip;
+    const waist=222+pose.shift;
+    // Keep a tight contact shadow at the planted part of each sole and a
+    // softer patch directly under the free foot as it clears the pavement.
+    for (const foot of feet) {
+      const {anchor,ground,lift,angle,yaw}=foot;
+      const toe=Math.max(0,angle), heel=Math.max(0,-angle);
+      ctx.fillStyle='rgba(29,14,20,'+(.58*Math.exp(-lift/19))+')';
+      ctx.beginPath();
+      ctx.ellipse(anchor+12*yaw+55*toe-98*heel,ground,Math.max(20,44+6*Math.abs(yaw)-49*toe-64*heel),6.5,0,0,2*Math.PI);
+      ctx.fill();
+    }
+    // The inseam joins both bent legs, even when the coat flies up.
+    ctx.fillStyle=rig.denim[1];ctx.strokeStyle='#151823';ctx.lineWidth=5;
+    ctx.beginPath();ctx.ellipse(waist-5,hip-4,52,24,pose.lean,0,Math.PI*2);ctx.fill();ctx.stroke();
+    function drawLeg(i) {
+      const foot=feet[i], sign=i ? 1 : -1;
+      const x=waist+sign*(nick?22:24)-5;
+      // Bend perpendicular to the thigh-to-ankle line. Shorter projected
+      // distances fold at the knee instead of shrinking the whole limb.
+      const dx=foot.x-x,dy=foot.y-hip,span=Math.hypot(dx,dy)||1;
+      // Ease out of extension over several frames. A hard reach limit makes
+      // the knee pop straight as the heel approaches its mark.
+      const slack=(nick?65:61)*(1-ease((span-47)/(nick?111:105)));
+      const absorb=foot.support ? ease((pose.dip+2)/22) : 0;
+      const bend=(drive*(.39+.31*absorb+.38*Math.min(1,foot.lift/32))+
+        (1-drive)*(.06+.46*Math.min(1,foot.lift/24)))*slack*foot.yaw;
+      const kneeX=x+dx*.5+dy/span*bend;
+      const kneeY=hip+dy*.5-dx/span*bend;
+      const far=feet[0].yaw<-.5 ? !i : i;
+      const [dark,mid,light]=rig.denim;
+      const hemX=foot.x-3*Math.sin(foot.angle),hemY=foot.y+1;
+      // Ink, denim and the narrow inner seam continue around the knee.
+      const stroke=(width,colour,offset=0)=>{
+        ctx.strokeStyle=colour;ctx.lineWidth=width;
+        ctx.beginPath();ctx.moveTo(x+offset,hip-3);
+        ctx.lineTo(kneeX+offset,kneeY);ctx.lineTo(hemX+offset,hemY-8);ctx.stroke();
+      };
+      stroke(59,'#12131e');stroke(51,far?dark:mid);stroke(38,far?mid:light,4);
+      ctx.save();ctx.translate(hemX,hemY);
+      ctx.rotate(-Math.atan2(hemX-kneeX,Math.max(16,hemY-kneeY))*.42);
+      ctx.fillStyle=far?dark:mid;ctx.lineWidth=4;ctx.strokeStyle='#141723';
+      ctx.beginPath();ctx.moveTo(-28,-17);ctx.lineTo(-29,4);
+      ctx.quadraticCurveTo(0,10,28,4);ctx.lineTo(26,-14);ctx.fill();ctx.stroke();
+      ctx.lineWidth=3;ctx.strokeStyle=far?'#14172993':'#2234518c';
+      ctx.beginPath();ctx.moveTo(-20,-6);ctx.quadraticCurveTo(-8,-15,14,-11);ctx.stroke();
+      ctx.restore();
+      shoe(ctx,rig,nick,foot);
+    }
+    const near=feet[0].yaw<-.5 ? 1 : 0;
+    drawLeg(1-near);drawLeg(near);
   }
   function ease(t) { const u=Math.min(1,Math.max(0,t));return u*u*(3-2*u); }
   // Lead a reversal with the eyes. The head, jacket and planted feet each
   // pass through their own front-facing key.
-  function pivotCel(ctx, sheet, t, nick) {
-    const head=ease((t-.12)/.52), chest=ease((t-.25)/.62), feet=ease((t-.45)/.55);
-    // Compress over the planted heel before the other foot comes around.
-    const weight=Math.sin(Math.PI*ease(t/.79));
-    const dip=19*weight;
-    function cut(d, x, y, scale, origin=222) {
+  function pivotCel(ctx, sheet, t, nick, pose) {
+    // Both ends register directly to the idle painting, including the cuffs.
+    if((t<=0 && pose.dip===0) || t>=1) {
+      cel(nick ? 'M0 0H444V311H271Q261 304 262 290V267Q248 277 167 269L161 269L169 271Q191 270 196 287Q199 312 177 313Q160 311 157 308H0Z'
+        : 'M0 0H444V319H298Q277 312 281 299L282 289L270 289L265 285L229 287Q225 295 166 289L163 303Q159 317 135 317H0Z',
+        222,0,t<=0 ? -1 : 1,222);
+      return;
+    }
+    const {shift,dip,lean}=pose;
+    const hip=nick ? 280 : 292;
+    const head=2*ease((t-.085)/(nick ? .455 : .5))-1;
+    const chest=2*ease((t-.19)/(nick ? .6 : .65))-1;
+    const swing=2*ease((t-.29)/(nick ? .57 : .62))-1;
+    const load=ease(t/.21)-ease((t-.21)/.24);
+    const settle=ease((t-.36)/.23)-ease((t-.59)/.37);
+    const across=1-chest*chest;
+    function cel(d, x=0, y=0, scale=1, origin=0, sy=1, oy=0) {
       ctx.save();
-      ctx.translate(x,y); ctx.scale(scale,1); ctx.translate(-origin,0);
+      ctx.translate(x,y);ctx.scale(scale,sy);ctx.translate(-origin,-oy);
       ctx.clip(new Path2D(d));
       ctx.drawImage(sheet,0,443.5,443.5,443.5,0,0,444,444);
       ctx.restore();
     }
-    const legs=nick ? 'M190 269H264V318H444V444H0V318H154L163 313Q199 315 191 286Z' : 'M169 278H284V327H444V444H0V327H158L168 309Z';
-    const jacket=nick ? 'M0 136H145L175 120L271 153H302V307H262V275H166V319H0Z' : 'M0 168L151 168L166 144L219 142L291 154L337 184V322H281V289H166V322H0Z';
-    const face=nick ? 'M0 0H444V127H272L247 160L216 152L174 135H0Z' : 'M0 0H444V155L279 177L250 187L216 177L174 145H0Z';
-    if (feet<.3 || feet>.7) cut(legs,222,0,feet<.5 ? -1 : 1);
-    else for (const side of [1,-1]) cut(nick ? 'M165 278H212V419H0V327H165Z' : 'M169 282H220V419H0V327H158L168 309Z',222,0,side,nick ? 212 : 220);
-    ctx.save();
-    ctx.translate(-18*weight,0);
-    ctx.fillStyle=nick ? '#90939d' : '#85201d';
-    ctx.beginPath();ctx.ellipse(222,162+dip,49,25,0,0,Math.PI*2);ctx.fill();
-    if (chest<.28 || chest>.72) cut(jacket,222+12*(chest-.5),dip,chest<.5 ? -1 : 1);
-    else for (const side of [1,-1]) cut(nick ? 'M0 141L157 130H239V274H193V323H0Z' : 'M0 170L157 168L170 145H250V289H161V318H0Z',222,dip,side*.86,nick ? 238 : 249);
-    const cx=222+12*Math.sin(Math.PI*head);
-    if (head<.22 || head>.78) cut(face,cx,dip,head<.5 ? -1 : 1);
-    else {
-      ctx.save();
-      ctx.translate(cx,dip);
-      ctx.rotate((head-.5)*.2);
-      for (const side of [1,-1]) cut(nick ? 'M0 0H236V159L197 158L161 126H0Z' : 'M0 0H261V186L226 181L179 146H0Z',0,0,(nick ? .85 : .72)*side,nick ? 235 : 260);
-      if(nick)ctx.translate(0,-11);
-      ctx.fillStyle='#f4b17d';
-      ctx.beginPath();ctx.ellipse(0,139,29,13,0,0,2*Math.PI);ctx.fill();
-      ctx.fillStyle='#fff5e6';ctx.strokeStyle='#422b23';ctx.lineWidth=3;
-      for (const x of [-23,23]) {
-        ctx.beginPath();ctx.ellipse(x,108,15,9,0,0,Math.PI*2);ctx.fill();ctx.stroke();
-        ctx.fillStyle=nick ? '#135181' : '#201919';ctx.beginPath();ctx.arc(x+5,108,8,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#fff5e6';ctx.fillRect(x+6,103,3,3);
-      }
-      ctx.translate((head-.5)*18,0);
-      ctx.beginPath();ctx.moveTo(4,117);ctx.quadraticCurveTo(19,139,-7,132);ctx.stroke();
-      ctx.beginPath();ctx.moveTo(-21,145);ctx.quadraticCurveTo(0,155,22,143);ctx.stroke();
+    ctx.save();ctx.translate(222+shift,hip+dip);ctx.rotate(lean);ctx.translate(-222,-hip);
+    const side=chest<0 ? -1 : 1;
+    const jacket=nick ? 227 : 247;
+    const zip=222+(jacket-222)*chest;
+    if(nick) {
+      // The pack swings behind the spine. Its straps stay on the shoulders.
+      ctx.save();ctx.translate(222-59*swing,4*load);ctx.scale(swing<0 ? -1 : 1,1);ctx.translate(-163,0);
+      ctx.fillStyle='#23232e';
+      ctx.fill(new Path2D('M148 159Q116 179 116 233Q119 259 127 257L167 250L168 172Z'));
+      cel('M93 151H152L156 169Q127 205 121 250L97 250Z');
       ctx.restore();
+    }
+    function arm(sign,far) {
+      const meet=1-swing*swing;
+      const angle=nick ? -.53*meet+.09*load+.064*settle : .11*load+.13*settle;
+      const anchor=nick ? 161 : 157, shoulder=nick ? 176 : 195;
+      const x=222+sign*(nick ? 53.5 : 64)-(nick ? 7.5 : 1)*chest;
+      ctx.save();ctx.translate(x,shoulder+sign*3*across-3*settle);
+      ctx.rotate(-sign*angle+(nick ? -.092*(chest-swing) : .06*load-.067*settle));
+      if(far) {
+        const sx=nick ? 268 : 285;
+        // Paint the inner sleeve concealed by the jacket in the idle drawing.
+        ctx.scale(sign,1);
+        ctx.fillStyle=nick ? '#888d99' : '#232639';ctx.strokeStyle='#16151f';ctx.lineWidth=3;
+        const inner=new Path2D(nick ? 'M-16 6Q-3 0 3 14L12 66L-12 72Z'
+          : 'M-20 0Q2 -11 8 15L19 76L-14 78Z');
+        ctx.fill(inner);ctx.stroke(inner);
+        cel(nick ? 'M259 175L269 172H307V308H273Q261 304 262 290L260 259Z'
+          : 'M285 186H336V319H298Q277 312 281 299L287 280L291 272L291 234Z',
+          0,0,1+.46*across,sx,1,shoulder);
+      } else {
+        ctx.scale(-sign*(1-.42*Math.max(0,sign*chest)),1);ctx.translate(-anchor,-shoulder);
+        if(nick) {
+          // Draw the microphone once. Both hands converge on it as the wrists turn.
+          cel('M122 251Q125 211 149 168Q160 155 175 170Q191 188 169 225L163 264L159 268L122 268Z',
+            0,shoulder,1,0,1-.2*meet,shoulder);
+          ctx.translate(0,-18*meet);
+          if(sign===(swing<0 ? 1 : -1)) cel('M104 268L128 265L160 265L169 271Q191 270 196 287Q199 312 177 313Q160 311 157 308H104Z');
+          else cel('M263 265L286 261H298V308H276Q259 305 263 288Z',143,265,-1.24,278,1.04,263);
+        } else cel('M93 274Q102 202 149 179Q175 171 183 199Q189 217 167 240L161 273Q173 289 163 303Q159 317 135 317H90Z');
+      }
+      ctx.restore();
+    }
+    const narrow=Math.abs(chest)>.62;
+    const armBehind=narrow && (!nick || chest<0 || chest>.78);
+    const neck=nick ? 147 : 165;
+    ctx.fillStyle=nick ? '#cf7953' : '#ae5a39';ctx.strokeStyle='#251620';ctx.lineWidth=4;
+    ctx.beginPath();ctx.ellipse(222-8*head,neck-11,nick ? 34 : 42,34,0,0,2*Math.PI);ctx.fill();ctx.stroke();
+    ctx.fillStyle=nick ? '#282635' : '#191925';
+    ctx.beginPath();ctx.ellipse(222-5*chest,neck+52,nick ? 48 : 67,47,0,0,2*Math.PI);ctx.fill();
+    if(armBehind) arm(side,true);
+    // The opening moves around the rib cage as the second shoulder comes through.
+    for(const sign of [-1,1]) {
+      const far=sign===side && narrow;
+      const width=(nick ? .8 : .77)-(nick ? .2 : .23)*sign*chest;
+      if(far) cel(nick ? 'M226 153L248 148L254 143L266 159L264 229L269 250L263 269Q250 274 226 274Z'
+        : 'M246 175L262 175L283 160L292 179L282 195L291 276L284 291L246 286Z',
+        zip,0,sign*(1+.61*(1-Math.abs(chest))),jacket);
+      else cel(nick ? 'M142 154L157 126L181 129Q199 146 228 152V274Q191 274 165 267L155 252L152 192Z'
+        : 'M139 177L166 143L183 143Q211 165 248 176V286L229 286Q225 295 164 289L146 236Z',
+        zip,0,-sign*width,jacket);
+    }
+    arm(-side,false);
+    if(!armBehind) arm(side,false);
+
+    // Turn on the neck before the coat follows. Close the lids on the downbeat.
+    const yaw=Math.abs(head), dir=head<0 ? -1 : 1;
+    const center=nick ? 240 : 261;
+    const tuck=ease((t-.1)/.19)-ease((t-.29)/.22);
+    const face=222+(center-222)*head;
+    ctx.translate(222+7*(head-chest),neck+6*tuck-2*settle);
+    ctx.rotate(.065*load-.086*tuck+.052*settle-lean*.56);ctx.translate(-222,-neck);
+    const near=nick ? 'M115 0H241V156Q222 159 183 134Q154 135 145 121H115Z'
+      : 'M122 0H262V182Q223 182 180 146L153 145H122Z';
+    const front=nick ? .75 : .64;
+    const broad=front+(1-front)*yaw, thin=front-(nick ? .265 : .36)*yaw;
+    const closed=1-ease((yaw-.61)/.26);
+    const glance=ease((t-.015)/.12)*(1-ease((t-.205)/.05));
+    function temple(scale,far=false) {
+      const profile=nick ? 'M239 0H321V116H271Q260 152 239 156Z'
+        : 'M260 0H307V153H289Q279 180 260 182Z';
+      cel(far ? profile : near,face,0,scale,center);
+      if(!closed && !glance) return;
+      ctx.save();ctx.translate(face,0);ctx.scale(scale,1);ctx.translate(-center,0);
+      const ex=far ? (nick ? 253 : 279) : (nick ? 215 : 235), ey=nick ? 97 : 109;
+      ctx.translate(ex,ey);ctx.scale(far ? .66 : 1,1);
+      if(glance && closed<1) {
+        // Carry the painted iris and its catchlight across the white on the first beat.
+        ctx.save();
+        ctx.beginPath();ctx.ellipse(0,.8,12.6,nick ? 8.7 : 7.4,0,0,2*Math.PI);
+        ctx.fillStyle='#fffaf6';ctx.fill();ctx.clip();
+        const iris=nick ? 219 : 241;
+        const look=(far ? -1 : 5)-glance*(far ? 4 : 10);
+        ctx.drawImage(sheet,iris-7,443.5+ey-9,14,18,look-7,-9,14,18);
+        ctx.restore();
+      }
+      if(!closed) {ctx.restore();return;}
+      ctx.fillStyle=nick ? '#ffb883' : '#f5b37c';
+      ctx.beginPath();ctx.ellipse(0,0,14.8,10.7,0,0,Math.PI*2);ctx.clip();
+      const lid=-10+11*closed;
+      ctx.fillRect(-16,-12,32,12+lid);ctx.fillRect(-16,11-11*closed,32,12);
+      ctx.beginPath();ctx.moveTo(-12,lid);ctx.quadraticCurveTo(1,lid+5*closed,12,lid);
+      ctx.strokeStyle='#321715';ctx.lineWidth=3;ctx.stroke();
+      ctx.restore();
+    }
+    if(yaw>.52) temple(dir*(1+(nick ? .51 : 1.16)*(1-yaw)),true);
+    else temple(-dir*thin);
+    temple(dir*broad);
+    if(yaw<=.52) {
+      cel(nick ? 'M230 110Q246 107 251 110L253 121H231Z'
+        : 'M248 127L266 119L280 124V141H249Z',face,0,dir*.86,nick ? 241 : 264);
+      // Keep one asymmetrical forelock through the front view. Nick's curl trails.
+      const curl=nick ? 1-yaw/.52 : 0;
+      cel(nick ? 'M191 45L202 1H251L254 53L244 75L224 75L219 65L196 59Z'
+        : 'M204 3H267L274 37L266 51L212 49L201 39Z',
+        nick ? face-12-3*curl : 222+6*head,-2*curl,1,nick ? 220 : 235);
     }
     ctx.restore();
   }
-  function turn(actor,t) {
+  function drawPivot(ctx,rig,nick,t,moving,feet) {
+    const pose=WalkModel.turnPose(t,nick,moving);
+    const flex=Math.max(0,Math.min(1,pose.dip/30));
+    if (moving) {
+      feet[0].support=t<.52;
+      feet[1].support=t>=.52;
+    }
+    legs(ctx,rig,nick,pose,feet,flex);
+    pivotCel(ctx,rig.sheet,t,nick,pose);
+  }
+  function turn(actor,t,moving=false) {
     const rig=rigFor(actor);
     if(!rig.sheet.naturalWidth) return false;
     const ctx=drawingSurface(actor); if(!ctx) return false;
-    pivotCel(ctx,rig.sheet,t,actor.id==='nik');
+    const nick=actor.id==='nik';
+    drawPivot(ctx,rig,nick,t,moving,WalkModel.turnFeet(t,nick,moving));
     return true;
   }
   // A gag has one instant of contact. The echo lives on the actor canvas so
@@ -550,7 +794,7 @@ const StageArt = (() => {
   }
   // The actors and props live on different scales. Project the contact into
   // the 444px cel before posing the shoulder, wrist and whatever is in hand.
-  function inspect(ctx,rig,actor,prop,t,change) {
+  function inspect(ctx,rig,actor,prop,t) {
     const target=WalkScenes[room]?.[prop];
     if(!target) return false;
     const nick=actor.id==='nik', gag=prop.startsWith('gag-');
@@ -558,8 +802,8 @@ const StageArt = (() => {
     const x=222+(target[0]-actor.x)*unit*actor.facing;
     const y=417+(target[1]-actor.y)*unit*9/16;
     const high=y<50;
-    const start=change || .09;
-    const wind=Math.sin(Math.PI*ease((t-change)/(change ? .12 : .23)));
+    const start=.09;
+    const wind=Math.sin(Math.PI*ease(t/.23));
     const extend=ease((t-start)/(.54-start));
     const release=ease((t-.61)/.36);
     const look=extend-release;
@@ -659,30 +903,35 @@ const StageArt = (() => {
     if(gag) accent(ctx,prop,x,y,t);
     return true;
   }
-  function reach(actor, pose, t, turning, prop) {
+  function reach(actor, pose, t, prop) {
     const rig = rigFor(actor); if (!rig.sheet.naturalWidth) return false;
     const ctx = drawingSurface(actor); if (!ctx) return false;
     const nick=actor.id==='nik';
     const paper = !nick && pose===5 && prop==='receipts';
-    const change=turning ? (paper ? .22 : pose===7 ? .48 : .32) : 0;
-    if(t<change) {
-      pivotCel(ctx,rig.sheet,t/change,nick);
-      return true;
-    }
-    if(!paper && pose!==7 && (nick || pose!==6) && inspect(ctx,rig,actor,prop,t,change)) return true;
+    if(!paper && pose!==7 && (nick || pose!==6) && inspect(ctx,rig,actor,prop,t)) return true;
     const dip = Math.sin(Math.PI*Math.min(1,t/.30));
     const lift = ease((t-.22)/(paper ? .26 : .35)), settle=ease((t-.57)/.32);
     function draw(frame) {
       ctx.drawImage(rig.sheet,(frame-4)*443.5,443.5,443.5,443.5,0,0,444,444);
     }
-    // Keep both soles on the floor through the turn. The head rises as the
-    // weight transfers, followed by the arm and the document.
+    const contact=lift-ease((t-.52)/.33);
+    const glance=Math.sin(Math.PI*ease((t-.76)/.24));
+    const recoil=paper ? ease((t-.78)/.09) : 0;
+    const sink=paper ? 13*Math.sin(Math.PI*ease((t-.21)/.25))-9*Math.sin(Math.PI*ease((t-.78)/.18)) : 0;
+    const shift=paper ? 28*contact-11*glance : 0;
+    const lean= -.13*(1-lift) + (paper ? .11*contact-.105*glance-.068*recoil : .048*Math.sin(Math.PI*settle));
+    // The reaching atlas drawing has a wider stance. Keep the shoes in
+    // the final footprint throughout the anticipation, reach and recoil.
+    if (paper) {
+      legs(ctx,rig,nick,{shift,dip:sink+6*dip,lean},WalkModel.turnFeet(1,nick),0);
+    }
     ctx.save();
     ctx.translate(222,417);
     ctx.scale(1-.032*dip,1-.045*dip);
     ctx.rotate(.032*dip);
     ctx.translate(-222,-417);
     if (t<.22 || pose===7) {
+      if(paper) ctx.clip(new Path2D('M0 0H444V319H298Q277 312 281 299L282 289L270 289L265 285L229 287Q225 295 166 289L163 303Q159 317 135 317H0Z'));
       draw(t<.22?4:pose);
       ctx.restore();
       return true;
@@ -695,15 +944,7 @@ const StageArt = (() => {
     const body = nick
       ? 'M0 0H319V124L289 160L262 164L245 228L245 261L264 284H0Z'
       : pose===6 ? 'M0 0H297V126L255 170L258 286H0Z'
-        : 'M0 0H330V154L283 199L266 200L258 286H0Z';
-    const contact=lift-ease((t-.52)/.33);
-    const glance=Math.sin(Math.PI*ease((t-.76)/.24));
-    const recoil=paper ? ease((t-.78)/.09) : 0;
-    // Anticipate the weight of the page, come up through the hips and catch
-    // on the back heel as the amount registers. The grip is unchanged at .48.
-    const sink=paper ? 13*Math.sin(Math.PI*ease((t-.21)/.25))-9*Math.sin(Math.PI*ease((t-.78)/.18)) : 0;
-    const shift=paper ? 28*contact-11*glance : 0;
-    const lean= -.13*(1-lift) + (paper ? .11*contact-.105*glance-.068*recoil : .048*Math.sin(Math.PI*settle));
+        : 'M0 0H330V154L283 199L266 200L260 281Q255 296 236 292L201 291Q181 296 157 285Q146 295 122 297L108 290H0Z';
     const rotation=(nick ? 1.0 : .82)*(1-lift) - (paper ? .85*contact+.26*glance : .19*Math.sin(Math.PI*settle));
     // The far sleeve is painted first. Its pivot stays tucked under the
     // vest or hoodie as the detective reaches out, then checks the find.
@@ -751,13 +992,9 @@ const StageArt = (() => {
       ctx.drawImage(rig.reaction,0,0,444,444);
     }
     ctx.restore();
-    // Carry the hips forward over the bent knee while both soles stay
-    // planted. The sleeve compensates above to keep the grip on the page.
-    ctx.save();
-    ctx.translate(0,417);
-    ctx.transform(1,0,-shift/138,1-sink/138,0,0);
-    ctx.translate(0,-417);
-    ctx.beginPath();ctx.rect(0,279,444,165);ctx.clip();draw(pose);ctx.restore();
+    if (!paper) {
+      ctx.save();ctx.beginPath();ctx.rect(0,279,444,165);ctx.clip();draw(pose);ctx.restore();
+    }
     ctx.restore();
 
     return true;
