@@ -2,7 +2,7 @@
 
 A point-and-click comedy mystery about three fake businesses. Follow Nick and David from the hotline desk to Swindlah Tower, poke around five hidden rooms and decide which story makes the front page.
 
-[Play the desktop game](https://nickndavid.pages.dev/) or [watch the reveal](https://nickndavid.pages.dev/trailer).
+[Play the desktop game](https://nickndavid.pages.dev/) or [watch The First Call trailer](https://nickndavid.pages.dev/trailer).
 
 The game uses plain HTML, CSS, and JavaScript with local media. The browser synthesizes the music and most sound effects as you play. The lunch tape uses an original prerecorded sound cue. Saves, partial puzzles, best results, and audio preferences stay in local storage.
 
@@ -47,7 +47,7 @@ Open <http://127.0.0.1:4173/>. Use a current browser; the layout is best on desk
 - On a standard gamepad, use the stick or D-pad to focus a button. Triggers step through controls in order. A selects, B backs out or advances dialogue, bumpers swap detectives, X opens the evidence board and Y opens Line 2. Browser focus and gamepad support are required.
 - **Device voices** in Line 2 optionally reads dialogue with installed English speech voices. Availability and voice quality vary by device. Captions remain visible and the master mute stops speech.
 
-The title screen includes **New Case**, **Case Notes**, and the reveal trailer. **Continue** appears after a save exists. Cutscenes support captions, pause, skip, replay, and reduced motion. After the final confrontation you can print your edition of *The Hotline Herald*.
+The title screen includes **New Case**, **Case Notes**, and the trailer for *The First Call*. **Continue** appears after a save exists. Cutscenes support captions, pause, skip, replay, and reduced motion. After the final confrontation you can print your edition of *The Hotline Herald*.
 
 ## Tests
 
@@ -80,7 +80,7 @@ python3 -m venv .venv
 python3 -m http.server 4174 --bind 127.0.0.1 --directory output/cloudflare-site
 ```
 
-Open <http://127.0.0.1:4174/> to review the staged site. The script converts PNGs to fingerprinted WebP images, checks character transparency, recompresses the reveal trailer, rewrites social sharing URLs, and rejects files above 25 MiB. Output is generated under `output/cloudflare-site/` and is ignored by Git.
+Open <http://127.0.0.1:4174/> to review the staged site. The script converts PNGs to fingerprinted WebP images, checks character transparency, recompresses the trailer only if it exceeds the file limit, rewrites social sharing URLs, and rejects files above 25 MiB. Output is generated under `output/cloudflare-site/` and is ignored by Git.
 
 The main site is [nickndavid.pages.dev](https://nickndavid.pages.dev/). Publish the contents of the staged directory to the existing Cloudflare Pages project `nickndavid` using Direct Upload or `wrangler pages deploy output/cloudflare-site --project-name nickndavid --branch main` with Pages access. For a different canonical hostname, pass `--origin` to the build script.
 

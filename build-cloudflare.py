@@ -68,7 +68,8 @@ def stage_asset(asset, target):
         return asset, public_path
 
     destination = target / asset
-    if asset == TRAILER:
+    # Preserve already web-ready exports, including the original soundtrack.
+    if asset == TRAILER and source.stat().st_size > MAX_ASSET_BYTES:
         subprocess.run([
             "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-i", source,
             "-c:v", "libx264", "-preset", "medium", "-crf", "21", "-maxrate", "4800k",
