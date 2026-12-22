@@ -115,7 +115,7 @@ test('A question, an exhibit and the squeaky toy make sound only when unmuted', 
   const s=setup();
   s.audio.toggleMusic();
   s.gesture();
-  for (const id of ['question','counter','gag-squeak','tape','sonar','dive','bar0','bar1','bar2','bar3']) {
+  for (const id of ['question','counter','stop-button','gag-squeak','tape','sonar','dive','bar0','bar1','bar2','bar3']) {
     const start=s.voices.length;
     s.state.muted=true;
     s.audio.play(id);
@@ -123,5 +123,18 @@ test('A question, an exhibit and the squeaky toy make sound only when unmuted', 
     s.state.muted=false;
     s.audio.play(id);
     assert.ok(s.voices.length>start,id);
+  }
+});
+
+test('Lunch has two identical 1.62 second takes, including the click',()=>{
+  const wav = require('node:fs').readFileSync(require('node:path').join(__dirname,'../assets/lunch-tape.wav'));
+  assert.equal(wav.toString('ascii',0,4),'RIFF');
+  assert.equal(wav.readUInt32LE(24),32000);
+  const take = 1.62 * 32000 * 2;
+  assert.equal(wav.length,44+2*take);
+  assert.ok(wav.subarray(44,44+take).equals(wav.subarray(44+take)));
+  for (const start of [.085,.60,1.015,1.31]) {
+    const offset = 44+Math.round(start*32000)*2;
+    assert.ok(wav.subarray(offset,offset+3200).some((v,i)=>i%2 && v>9 && v<247));
   }
 });

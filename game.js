@@ -219,8 +219,8 @@ const CASES = [
         x: 78,
         y: 62,
         lines: [
-          { speaker: "David", text: "This toy just made the first squeak of its life.", avatar: ASSETS.david },
-          { speaker: "Nick", text: "Brand new. Like everything here except the excuses.", avatar: ASSETS.nik }
+          { speaker: "David", text: "First squeak of its life. Did the donation sign just bark?", avatar: ASSETS.david },
+          { speaker: "Nick", text: "The speaker’s rattling. Those kennel doors haven’t budged.", avatar: ASSETS.nik }
         ]
       },
       {
@@ -359,8 +359,8 @@ const CASES = [
         x: 33,
         y: 62,
         lines: [
-          { speaker: "Nick", text: "The bingo cage is rusted shut.", avatar: ASSETS.nik },
-          { speaker: "David", text: "B-4 anyone noticed, apparently.", avatar: ASSETS.david }
+          { speaker: "Nick", text: "Rusted shut. Lift the cage and look at that perfect ring of dust.", avatar: ASSETS.nik },
+          { speaker: "David", text: "I’d say the last number called was B-4 we were born.", avatar: ASSETS.david }
         ]
       },
       {
@@ -767,7 +767,7 @@ window.addEventListener("pagehide", saveGame);
 
 function toggleMute() {
   state.muted = !state.muted;
-  if (state.muted) window.CastAudio?.stop();
+  if (state.muted) { window.CastAudio?.stop(); Soundstage.stopTape(); }
   Soundstage.sync();
   els.muteButton.dataset.tip = state.muted ? "Sound off" : "Sound on";
   els.muteButton.setAttribute("aria-pressed", String(state.muted));
@@ -1247,7 +1247,7 @@ function loadHQ(preservePanel = false) {
   if (!preservePanel) state.objectiveCollapsed = false;
   setScene(ASSETS.hq, "Fraud Busters HQ", "Hotline Desk");
   renderHotspots(getHQHotspots().map((item) => ({ ...item, alwaysVisible: true })), HQ_GAGS, "hq");
-  renderNPCs([{ role:"witness", name:"Timmy", avatar:ASSETS.timmy, x:10, y:89, action:()=>showDialogue([{speaker:"Timmy",text:"The hotline has our next lead. I would answer it, but David says the chain of custody starts with the phone cord.",avatar:ASSETS.timmy}]) }]);
+  renderNPCs([{ role:"witness", name:"Timmy", avatar:ASSETS.timmy, x:10, y:89, action:()=>showDialogue([{speaker:"Timmy",text:"I’ve got the tip. You get the phone.",avatar:ASSETS.timmy}]) }]);
   renderObjective();
   renderInventory([]);
   saveGame();
@@ -1359,6 +1359,7 @@ function loadFinale(showIntro = true, preservePanel = false) {
 }
 
 function setScene(src, kicker, title) {
+  Soundstage.stopTape();
   if (typeof FieldKit !== "undefined") FieldKit.reset();
   els.stage.style.setProperty("--scene-image", `url("${src}")`);
   els.stage.setAttribute("aria-label", `${kicker}: ${title} investigation scene`);
@@ -1390,14 +1391,17 @@ function getVisibleEvidence(gameCase) {
 function getSceneLead() {
   if (state.detective) return null;
   if (state.phase === "hq") {
-    const calls = ["Timmy’s got a tip for you.", "Someone’s calling about a dog rescue.", "A caller says the lunches never arrived.", "All three paper trails lead to the tower."];
+    const calls = ["Answer the red hotline.", "Someone’s calling about a dog rescue.", "A caller says the lunches never arrived.", "All three paper trails lead to the tower."];
     return { target: '[data-item-id="hotline"]', message: calls[state.nextCaseIndex] };
   }
   if (state.phase !== "case" || state.activeCaseIndex !== 0) return null;
   if (!state.interviews.daycare.witness) {
     return { target: ".npc-witness", message: "Fifty kids are enrolled. Where is everybody?" };
   }
-  if (state.collected.daycare.size === 0) {
+  if (window.Inquiry?.pending(CASES[0])) {
+    return { target: '[data-item-id="receipts"]', message: "Take the signed receipt from the desk." };
+  }
+  if (!state.collected.daycare.has("signin")) {
     return { target: '[data-item-id="signin"]', message: "Check the sign-in sheet against the daycare’s claim." };
   }
   return null;
@@ -1806,7 +1810,7 @@ function pickEvidence(item, card) {
   els.confrontChoices.querySelectorAll("button").forEach((choice) => {
     choice.disabled = true;
   });
-  playSfx("counter");
+  if (!item.statement || source.id !== "daycare") playSfx("counter");
   els.confrontKicker.textContent = confrontation.follow ? "David" : "Nick";
 
   if (index + 1 < source.claims.length) {
@@ -2005,14 +2009,14 @@ function refreshCurrentView() {
   }
 }
 
-function openBoard() {
+function openBoard(index) {
   if (!canToggleBoard() || !els.boardOverlay.classList.contains("hidden") || WalkScene.busy) return;
   WalkScene.cancel();
   rememberFocus("board");
   els.toast.classList.add("hidden");
   playSfx("page");
   document.getElementById("deskStatus").textContent = "Case clock paused  ·  " + formatTime(state.seconds);
-  EvidenceDesk.start();
+  EvidenceDesk.start(index);
   els.boardOverlay.classList.remove("hidden");
   els.closeBoard.focus({preventScroll:true});
 }
@@ -2020,6 +2024,7 @@ function openBoard() {
 function closeBoard() {
   if (els.boardOverlay.classList.contains("hidden")) return;
   els.boardOverlay.classList.add("hidden");
+  if (state.phase === "hq") StageArt.pins();
   restoreFocus("board");
 }
 
@@ -2189,12 +2194,19 @@ function renderDialogueLine() {
   frameSpeaker(line);
   Portraits.act?.(els.dialoguePortrait, line);
   Interview.show(line);
-  window.CastAudio?.say(line.speaker, line.text);
+  Soundstage.stopTape();
+  document.getElementById("lunchCue").hidden = !line.listen;
+  WalkScene.listen(!!line.listen);
+  if (line.listen) {
+    window.CastAudio?.stop();
+    Soundstage.listen();
+  } else window.CastAudio?.say(line.speaker, line.text);
   els.dialogueText.dataset.line = line.text;
   els.dialogueText.textContent = "";
   els.dialogueAnnouncement.textContent = `${line.speaker}: ${line.text}`;
 
-  if (reducedMotion.matches) {
+  if (line.listen) els.dialogueAnnouncement.textContent += " Slurp, slurp, hic, click. Slurp, slurp, hic, click.";
+  if (reducedMotion.matches || line.listen) {
     els.dialogueText.textContent = state.dialogue.fullText;
     state.dialogue.typing = false;
     Portraits.rest?.(els.dialoguePortrait);
@@ -2238,6 +2250,8 @@ function advanceDialogue() {
 }
 
 function finishDialogue() {
+  Soundstage.stopTape();
+  WalkScene.listen(false);
   window.CastAudio?.stop();
   Portraits.clear?.(els.dialoguePortrait);
   WalkScene.cancel();

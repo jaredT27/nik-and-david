@@ -374,6 +374,10 @@ const Soundstage = (() => {
     const bus = type === 'finale' || type === 'bust' ? gain(effects, .57) : effects;
     const t = ctx.currentTime + .004;
     switch (type) {
+      case 'stop-button':
+        knock(bus,t,480,.14);
+        rustle(bus,t+.019,2300,460,.088,.16,.003);
+        break;
       case 'tape':
         knock(bus, t, 340, .075);
         rustle(bus, t+.042, 350, 2670, .52, .05, .012);
@@ -491,6 +495,14 @@ const Soundstage = (() => {
         for (let i = 0; i < 9; i++) knock(bus, t + Math.sqrt(i) * .202, 385 + Math.random() * 290, .128 - i * .009);
         break;
       case 'gag-squeak':
+        for (const start of [t+.43,t+.72]) {
+          tone(bus,start,330,.15,.12,'sawtooth',139,.02);
+          tone(bus,start,445,.12,.08,'triangle',177,.021);
+          rustle(bus,start,780,140,.16,.13,.022);
+          knock(bus,start+.08,252,.08);
+        }
+        // The squeaker triggers the recorded barking.
+        // falls through
       case 'gag-chair':
         tone(bus, t, 464, .226, .084, 'triangle', 934, .046);
         tone(bus, t + .162, 932, .34, .069, 'triangle', 395, .05);
@@ -508,6 +520,37 @@ const Soundstage = (() => {
     }
   }
 
+  // The two takes are sample-identical. Use playback time for captions,
+  // falling back to a silent clock when muted or media playback is blocked.
+  let cueFrame;
+  function stopTape() {
+    if (cueFrame) cancelAnimationFrame(cueFrame);
+    cueFrame = 0;
+    const tape = get('lunchTape');
+    if (!tape || !tape.pause) return;
+    tape.pause();
+    get('lunchCue').querySelector('.sounding')?.classList.remove('sounding');
+  }
+  function listen() {
+    stopTape();
+    const tape = get('lunchTape');
+    const marks = get('lunchCue').querySelectorAll('b');
+    const started = performance.now();
+    if (!state.muted && !document.hidden) {
+      tape.currentTime = 0;
+      tape.play().catch(() => {}); // The caption strips are always readable.
+    }
+    if (reducedMotion.matches) return;
+    const beats = [.085,.60,1.015,1.31];
+    function tick() {
+      const t = tape.paused ? (performance.now()-started)/1000 : tape.currentTime;
+      const active = t >= 3.24 ? -1 : beats.findLastIndex(b => t % 1.62 >= b);
+      marks.forEach((el,i) => el.classList.toggle('sounding', active >= 0 && i === active + (t >= 1.62 ? 4 : 0)));
+      cueFrame = t < 3.24 ? requestAnimationFrame(tick) : 0;
+    }
+    tick();
+  }
+
   function toggleMusic() {
     enabled = !enabled;
     try { localStorage.setItem(preference, enabled ? 'on' : 'off'); } catch { /* Keep the in-memory choice */ }
@@ -520,8 +563,8 @@ const Soundstage = (() => {
     if (ctx && ctx.state !== 'running') sync();
   }
   for (const event of ['pointerdown','keydown','click']) window.addEventListener(event, unlock, true);
-  document.addEventListener('visibilitychange', sync);
-  window.addEventListener('pagehide', () => { pageHidden = true; sync(); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) stopTape(); sync(); });
+  window.addEventListener('pagehide', () => { pageHidden = true; stopTape(); sync(); });
   window.addEventListener('pageshow', () => { pageHidden = false; sync(); });
   get('sceneWorld')?.addEventListener('nik-step', event => step(event.detail));
   get('cinemaVideo')?.addEventListener('volumechange', sync);
@@ -529,5 +572,5 @@ const Soundstage = (() => {
   for (const id of ['gameScreen','dialogueBox','boardOverlay','wireOverlay','diveOverlay','invoiceBench','fieldPuzzle','confrontOverlay','caseModal','cinemaOverlay','cinemaInsert']) {
     if (get(id)) observer.observe(get(id), { attributes:true, attributeFilter:['class'] });
   }
-  return { play, sync, toggleMusic, get musicEnabled() { return enabled; } };
+  return { play, sync, listen, stopTape, toggleMusic, get musicEnabled() { return enabled; } };
 })();

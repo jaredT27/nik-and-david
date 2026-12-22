@@ -84,6 +84,21 @@ const Showdown = (() => {
     proof.className = "confront-card proof";
     proof.innerHTML = card(round.source,item,false);
     els.confrontChoices.appendChild(proof);
+    if (item.statement && round.source.id === 'daycare') {
+      proof.classList.add('stop-tape');
+      const caption = document.createElement('span');
+      caption.className = 'tape-stop';
+      caption.setAttribute('role','status');
+      caption.innerHTML = '<b>■ STOP</b> Click. <i>Click.</i>';
+      caption.setAttribute('aria-label','Shifty fumbles for Stop. Click. Click.');
+      number.replaceChildren(caption);
+      const cue = sound => {
+        if (caption.isConnected && !floor.classList.contains('hidden')) playSfx(sound);
+      };
+      cue('stop-button');
+      setTimeout(() => cue('stop-button'), 330);
+      setTimeout(() => cue('counter'), 610);
+    }
     const statement = document.createElement("s");
     statement.className = "struck-claim";
     statement.textContent = "“" + round.line.text + "”";

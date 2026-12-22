@@ -384,6 +384,7 @@ const Adventure = (() => {
   function monitor() {
     let turns = state.labs.finale || [...AdventureModel.relayStart];
     const starts = ['Daycare','Charity','Senior meals'];
+    const records = CASES.map(file => Inquiry.exhibit(file));
     const codes = ['OS-100','SW-001','CS-010'];
     const base = AdventureModel.trace(Array(9).fill(0)).masks;
     const arms = ['M50 50V0','M50 50H100','M50 50V100','M50 50H0'];
@@ -428,7 +429,8 @@ const Adventure = (() => {
         <div class="tower-crt">
           <div class="tower-fronts">
             ${starts.map((name,i) => `<div class="feed">
-              <span>${name}</span>
+              <span>${name}${records[i] ? `<small>${records[i].label} · ${records[i].credit}</small>` : ''}</span>
+              ${records[i] ? evidencePhoto(CASES[i].id,records[i].paper) : ''}
               <svg viewBox="0 0 64 64" aria-hidden="true">${badges[i]}</svg>
             </div>`).join('')}
           </div>

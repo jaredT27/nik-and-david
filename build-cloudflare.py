@@ -25,7 +25,7 @@ ENTRY_FILES = (
     "game.js", "portraits.js", "first-case-model.js", "first-case.js", "walk-model.js", "walking-scenes.js",
     "walking.js", "adventure-model.js", "adventure.js", "cutscenes.js", "lens.js", "field-kit.js",
 )
-ASSET = re.compile(r"\bassets/[a-zA-Z0-9_.-]+\.(?:jpg|png|svg|mp4)")
+ASSET = re.compile(r"\bassets/[a-zA-Z0-9_.-]+\.(?:jpg|png|svg|mp4|wav)")
 PUBLIC_ORIGIN = "https://nickndavid.pages.dev"
 # Only the old host needs a handoff. Browser storage belongs to that origin,
 # so leave returning players there if they have progress or storage is blocked.

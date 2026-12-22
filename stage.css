@@ -2,10 +2,10 @@
 .stage-art { position:absolute; inset:0; z-index:1; overflow:hidden; isolation:isolate; pointer-events:none; }
 .stage-art svg { display:block; width:100%; height:100%; }
 .stage-art * { pointer-events:none; }
-.stage-leaf,.stage-mote,.stage-gleam,.stage-ring,.stage-steam,.stage-jar,.stage-flight,.stage-birds,.stage-loose-note,.stage-solved,.stage-taillight,.stage-ledger-seal { opacity:0; }
+.stage-leaf,.stage-mote,.stage-gleam,.stage-ring,.stage-steam,.stage-jar,.stage-flight,.stage-birds,.stage-loose-note,.stage-taillight,.stage-ledger-seal { opacity:0; }
 .stage-lamp { opacity:.32; }
 .stage-sheen { opacity:.1; }
-.stage-solved.visible,.note-ready .stage-loose-note,.traced .stage-ledger-seal { opacity:1; }
+.note-ready .stage-loose-note,.traced .stage-ledger-seal { opacity:1; }
 .stage-fog { opacity:.28; }
 .stage-transfer { stroke-dasharray:12 88; }
 .stage-art[data-action="hotline"] .stage-phone,.stage-art[data-action="hotline"] .stage-ring { visibility:hidden; }
@@ -26,7 +26,8 @@
 .stage-sign { transform-origin:714px 226px; }
 .stage-loose-note { transform-origin:836px 254px; }
 .stage-bone { transform-origin:397px 338px; }
-.stage-bingo { transform-origin:350px 255px; }
+.timmy-tip {display:none}
+.game-screen:not(.detective) .taking-calls:has([data-item-id="hotline"].scene-lead) .timmy-tip {display:block}
 @media (prefers-reduced-motion:no-preference) {
   .stage-lamp { animation:set-light 5s ease-in-out infinite alternate; }
   .stage-steam { animation:set-steam 2.75s linear infinite; }
@@ -49,7 +50,6 @@
   .stage-art[data-action="gag-jar"] .stage-jar { animation:set-jar .7s linear 2; }
   .stage-clock { animation:set-rotate 60s steps(60) infinite; }
   .stage-fan { animation:set-rotate 3.8s linear infinite; }
-  .stage-art[data-action="gag-bingo"] .stage-bingo { animation:set-rotate 1.2s linear 2; }
   .stage-fog { animation:set-mist 4.35s linear infinite; }
   .stage-art[data-action="gag-fog"] .stage-fog { animation-duration:2.5s; }
   .stage-art:not(.traced) .stage-transfer { animation:set-send 1.25s linear infinite; }
@@ -328,7 +328,6 @@
   .tip-coin {animation:coin-tip 3.5s ease-in-out infinite}
   .fog-needle {transform-origin:0 -32px;animation:pressure 2.5s ease-in-out infinite}
   .stage-art[data-action=gag-crayons] .wax-stick {animation:pop-tips .62s ease-out}
-  .stage-art[data-action=gag-bingo] .bingo-wheel {animation:set-rotate .68s ease-in-out}
 }
 @media (prefers-reduced-motion:reduce) { .reveal-prop {transition:none;transform:none!important} }
 @keyframes wax-hop { 0%,20%,100% {transform:none} 7% {transform:translateY(-6px)} 14% {transform:translateY(1px)} }
@@ -353,3 +352,32 @@
   .walkable:has(#excursionDoor:is(:hover,:focus-visible)) .school-bell {animation:bell-swing .9s ease-in-out infinite}
 }
 @keyframes bell-swing {0%,45%,100%{transform:rotate(-6deg)}7%{transform:rotate(22deg)}18%{transform:rotate(-23deg)}31%{transform:rotate(12deg)}}
+
+.case-pin {
+  position:absolute;translate:-50% -50%;z-index:105;
+  width:5.1%;aspect-ratio:58/68;min-height:0;padding:0;
+  background:transparent;border:0;box-shadow:none;pointer-events:auto;
+}
+.case-pin svg {display:block;width:100%;filter:drop-shadow(1px 3px 1px #2d161b99)}
+.case-pin span {
+  position:absolute;top:110%;left:50%;translate:-50% 0;
+  width:max-content;max-width:22vw;padding:.6em .9em;background:#172636;
+  color:#fff2cd;font:bold clamp(13px,1.13vw,22px)/1.3 Georgia,serif;
+  border:2px solid #ffdb75;border-radius:.5em;pointer-events:none;visibility:hidden;
+}
+.case-pin:is(:hover,:focus-visible) {z-index:106;rotate:0deg!important;outline:3px solid #ffdf63;background:#fff4d7}
+.case-pin:is(:hover,:focus-visible) span {visibility:visible}
+.scene-world:has(.case-pin:is(:hover,:focus-visible)) [data-item-id=board] span {visibility:hidden}
+.bark-caption,.dust-ring {display:none}
+.stage-art[data-action=gag-squeak] .bark-caption,
+.stage-art[data-action=gag-bingo] .dust-ring {display:block}
+.stage-art[data-action=gag-squeak] .speaker-grille {transform-origin:-20px -14px;rotate:9deg}
+.stage-art[data-action=gag-bingo] .bingo-wheel {translate:27px -46px}
+@media (prefers-reduced-motion:no-preference) {
+  .stage-art[data-action=gag-squeak] .speaker-grille {animation:loose-grille .09s .41s 8 alternate}
+  .stage-art[data-action=gag-squeak] .bark-caption {animation:bark-twice .3s .42s 2 backwards}
+  .stage-art[data-action=gag-bingo] .bingo-wheel {animation:lift-cage .48s ease-out both}
+  @keyframes loose-grille {from {rotate:-3deg}to {rotate:15deg}}
+  @keyframes bark-twice {0% {opacity:0} 45% {scale:1.1;opacity:1}}
+  @keyframes lift-cage {from {translate:0 0} 65% {translate:20px -52px} to {translate:27px -46px}}
+}

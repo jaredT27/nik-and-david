@@ -51,6 +51,7 @@ const StageArt = (() => {
     <g class="stage-ring" fill="none" stroke="#ffe999" stroke-width="2.6" stroke-linecap="round">
       <path d="M488 231q-4 -4 0 -8M482 234q-8 -8 0 -16M549 232q4 -4 0 -8M555 234q8 -8 0 -16"/>
     </g>
+    <path class="timmy-tip" d="M579 284Q564 260 550 256L556 251L532 249L543 267L545 260Q559 262 579 284Z" stroke-linejoin="round" stroke="#35232a" stroke-width="2" fill="#ffda5c"/>
     <g class="stage-cradle">
       <path d="M494 238Q491 223 510 226H533V239Z" fill="#463226"/>
       <path d="M533 226L542 231L545 237H533Z" fill="#47503c"/>
@@ -92,11 +93,50 @@ const StageArt = (() => {
         <path d="M-20 6H20" stroke="#a93520" stroke-width="1.2"/>
       </g>
     </g>
-    ${repeat(3, i => `<g class="stage-solved" data-solved="${i + 1}" transform="translate(${[210,274,327][i]} ${[175,167,170][i]}) rotate(${[-9,0,10][i]})">
-      <rect x="-16" y="-16" width="32" height="34" fill="#fff0cc" stroke="#75462c"/>
-      <path d="M-10 -6H10M-10 -1H6M-10 4H9" stroke="#b9aa90" stroke-width="2"/>
-      <circle r="12" fill="none" stroke="#c3311d" stroke-width="2"/><path d="M-6 0l5 6 7 -12" stroke="#c3311d" fill="none" stroke-width="3"/>
-      <circle cy="-15" r="2.5" fill="#b13616" stroke="#502922"/></g>`)}`;
+    `;
+  }
+
+  // Fit the three paper targets to the empty folders in the painting.
+  // Updating in place preserves focus when returning from a newly solved scoop.
+  function pins() {
+    const layer = document.getElementById('hotspotLayer');
+    CASES.forEach((file,i) => {
+      const record = Inquiry.exhibit(file);
+      if (!record) return;
+      const {label, signed, lab, credit, headlines} = record;
+      let pin = layer.querySelector(`[data-pin-case="${file.id}"]`);
+      if (!pin) {
+        pin = document.createElement('button');
+        pin.type = 'button';
+        pin.className = 'case-pin';
+        pin.dataset.pinCase = file.id;
+        pin.style.left = [19.8,25.9,31][i] + '%';
+        pin.style.top = [29.4,28,28.6][i] + '%';
+        pin.style.rotate = [-5,1,6][i] + 'deg';
+        pin.addEventListener('click',event => {
+          event.stopPropagation();
+          WalkScene.approach('board', () => openBoard(i), event.detail > 1);
+        });
+        layer.appendChild(pin);
+      }
+      const title = [label + ' · ' + credit,...headlines].join(' — ');
+      const headline = headlines[0]?.match(/.{1,17}(?:\s|$)/g) || [];
+      pin.setAttribute('aria-label','Open ' + file.title + ' evidence. ' + title);
+      pin.innerHTML = `<svg viewBox="0 0 58 68" aria-hidden="true">
+        <path d="M3 2H55V65L49 62L44 65L39 62L34 65L29 62L23 65L17 62L10 65L3 62Z" fill="${lab?'#fff3c6':'#c8ede1'}" stroke="#4a2818" stroke-width="2"/>
+        <text text-anchor="middle" x="29" y="17" fill="#222238" font-size="9" font-weight="900">${label}</text>
+        <path d="M9 21h40M9 27h29m3 0h8M9 33h24m6 0h10M9 39h20M9 55h40" stroke="${lab?'#593da2':'#507a80'}" stroke-width="2"/>
+        ${signed ? '<path d="M8 52Q27 20 18 48T31 43Q24 55 40 45L48 47M10 56L50 49" stroke="#133175" stroke-width="2.4" fill="none"/>' :
+          '<g transform="translate(29 45) rotate(-13)"><rect x="-20" y="-7" width="40" height="15" fill="#fff0aa" stroke="#b43219" stroke-width="2"/><text y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#af2610">FILED</text></g>'}
+        ${headlines.length ? `<g transform="translate(0 6) rotate(9 26 20)">
+          <path fill="#fffbee" stroke="#3c2a22" d="M0 2H57V37H0Z"/>
+          <text x="28" y="13" font-size="11" text-anchor="middle" font-family="Georgia" fill="#161623" font-weight="900">Herald</text>
+          <path d="M4 16H53" stroke="#20242c"/>
+          ${headline.map((row,j)=>`<text x="28" y="${22+j*6}" font-size="5.5" text-anchor="middle" font-weight="900" fill="#181a20">${row.trim()}</text>`).join('')}
+        </g>` : ''}
+        <circle cx="28" cy="5" r="4" fill="#d82d1c" stroke="#481712" stroke-width="2"/>
+      </svg><span>${title}</span>`;
+    });
   }
 
   function entryway(){
@@ -167,6 +207,19 @@ const StageArt = (() => {
         <path d="M700 246l14 -20 15 20" stroke="#31251b" fill="none"/>
         <rect x="698" y="242" width="32" height="24" rx="2" fill="#f5ad42" stroke="#291911" stroke-width="2"/>
         <g fill="#392011" font-family="sans-serif" text-anchor="middle" font-weight="900" font-size="7"><text x="714" y="252">DOG</text><text x="714" y="260">RESCUE</text></g>
+      </g>
+      <g transform="translate(548 350)" stroke="#281622" stroke-width="2" stroke-linejoin="round">
+        <rect x="-25" y="-18" width="50" height="36" rx="4" fill="#2c2032"/>
+        <g class="speaker-grille">
+          <rect x="-24" y="-18" width="48" height="36" rx="4" fill="#918477"/>
+          <path d="M-17 -10H17M-17 -5H17M-17 0H17M-17 5H17M-17 10H17" stroke-width="3"/>
+          <circle cx="-20" cy="-14" r="2" fill="#edd2a3"/>
+        </g>
+        <g class="bark-caption">
+          <path d="M-63 -77H45Q53 -77 53 -69V-46Q53 -39 45 -39H8L-3 -21L-8 -39H-63Q-71 -39 -71 -46V-69Q-71 -77 -63 -77Z" fill="#ffe897"/>
+          <text x="-9" y="-51" font-size="20" font-family="sans-serif" font-weight="1000" text-anchor="middle" stroke="none" fill="#5a2421">WOOF!</text>
+          <path d="M-34 -16Q-45 0 -34 16M-40 -21Q-56 0 -40 21M34 -16Q45 0 34 16M40 -21Q56 0 40 21" fill="none" stroke="#ffe474" stroke-width="3"/>
+        </g>
       </g>
       <g class="stage-box-top">
         <path d="M379 327H415V341H379Z" fill="#25232d"/><path d="M379 332H415" stroke="#b6b1a1" stroke-width="2"/>
@@ -255,6 +308,15 @@ const StageArt = (() => {
         <g transform="translate(1 -54) rotate(13) scale(.65)"><g class="tip-coin">${coinArt()}</g></g>
       </g></g>`,
     seniors: () => `<g transform="translate(350 252)" class="curiosity">
+      <g class="dust-ring">
+        <path d="M-24 17Q-34 16 -29 2Q-41 -9 -26 -18Q-25 -33 -9 -29Q6 -39 15 -28Q30 -32 29 -15Q41 -11 31 2Q38 15 21 17Z" fill="#ddcfa8" stroke="#957350" stroke-width="1.6"/>
+        <path d="M-25 -12Q-17 -22 -9 -18M0 -24Q7 -29 13 -21M19 -8Q29 -7 25 0M-8 6Q3 0 10 8" fill="none" stroke="#fff3c6"/>
+        <circle cx="-37" cy="-26" r="3.5" fill="#f7e7b7" stroke="#957350" stroke-width="1.4"/>
+        <circle cx="38" cy="-17" r="2.5" fill="#f7e7b7" stroke="#957350" stroke-width="1.4"/>
+        <path d="M-33 16L47 16L56 32H-43Z" fill="#a46133"/>
+        <ellipse cy="24" rx="29" ry="7" fill="#81421c" stroke="#f6dc9b" stroke-width="4"/>
+        ${repeat(12,i => `<circle cx="${(i%6)*11-28}" cy="${i<6?15+i%3:31-i%2}" r="1.3" fill="#ffefc9" stroke="none"/>`)}
+      </g>
       <g class="bingo-wheel reveal-prop">
         <circle r="26" fill="#14475e"/>
         ${repeat(9,i=>`<circle cx="${(i%3-1)*13}" cy="${Math.floor(i/3)*10-6}" r="6" fill="${['#f16b37','#ffda45','#68d2cc','#eee6c7'][i%4]}" stroke-width="1.3"/>`)}
@@ -380,7 +442,7 @@ const StageArt = (() => {
     }
     if (!sets[key]) return;
     stageCast(key);
-    if (key === 'hq') set.querySelectorAll('[data-solved]').forEach(card => card.classList.toggle('visible', Number(card.dataset.solved) <= state.completedCases.size));
+    if (key === 'hq') pins();
     if (key === 'daycare') {
       if (!distracted && state.firstCase.distracted) world.querySelector('.npc-owner')?.classList.add('to-sedan');
       distracted = state.firstCase.distracted;
@@ -1209,5 +1271,5 @@ const StageArt = (() => {
 
     return true;
   }
-  return { render, react, stride, scan, reach, turn, perform, poseActor };
+  return { render, pins, react, stride, scan, reach, turn, perform, poseActor };
 })();

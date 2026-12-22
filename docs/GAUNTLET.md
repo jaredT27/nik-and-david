@@ -116,3 +116,18 @@ Chrome cleared the original extended route with full motion and the packaged ext
 We checked 325 button centers across five desktop sizes. A separate 1280 × 720 Chrome run sampled 1,147 moving frames during walks, pivots, a redirect and a receipt pickup. Intervals had a median of 16.7 ms and a 95th percentile of 16.8 ms. The sample includes seven gaps above 50 ms between moving-frame observations, including pauses between actions. This is one machine, with recording disabled. A 13.8-second Web Audio capture of the archive and music corner peaked at −5.9 dBFS, with a silent interval across the mute test.
 
 The last map pass added a parcel caught on the dock, an illustrated shipping label, a recipient to find and a Night shift badge. A new observer still favored Pajama Sam’s forest for environmental storytelling and the harbor for quickly identifying destinations. The stills cannot show what reacts. The parcel delivery itself passed browser checks in Chrome and WebKit.
+
+## December 22 · Follow the clues
+
+The first lunch interview now has a repeated audio cue, a visual transcript and optional questions. A signed copy takes priority while it is waiting at the scene. The HQ board links back to filed exhibits, and the tower displays each record as a transfer connects. The second and third calls now include an optional comparison.
+
+### Repeatable checks
+
+- Run `npm test` for the case rules, audio and save migrations. Run `npm run serve` in a separate terminal for the Playwright checks in the README.
+- `CHANNEL=chrome MOTION=both node tests/regressions.cjs` checks the tape, mute, replay, signed receipt before and after Continue, the classroom label, partial UV progress, pins, all three cords, the tower, newspaper and archive. The fixture uses version-one data in a temporary profile. It checks 1366×768, 1920×1080 and 1280×800 and saves screenshots and a Letter PDF under `output/regressions/`.
+- `BROWSER=webkit node tests/regressions.cjs` runs the same reduced-motion checks with print CSS. Chromium generates the PDF. GitHub Actions runs the reduced-motion Chromium checks on pushes and pull requests.
+- Use the extended playthrough for all eight earned scoops, and the interview and late edition runs for proof, bluff, recovery, both bylines and the bonus dive. These runs skip cinematics. The controller and voice checks simulate devices.
+
+### First-time player study to run separately
+
+Recruit five people per version, using the previous build at `372075c` and the new build in fresh desktop profiles. Include a muted session in each group. Give everyone the same task, “Find out what’s happening at the daycare.” Offer no hints. Record time to the first filed clue, which action follows the interview, and the answer to “What did you notice at lunch?” after the first action. Compare the median times and record how many people independently describe the repetition and follow a useful lead. The proposed target is four out of five on the new build. Browser automation cannot measure that result.

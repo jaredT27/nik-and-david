@@ -4,7 +4,15 @@ A point-and-click comedy mystery about three fake businesses. Follow Nick and Da
 
 [Play the desktop game](https://nickndavid.pages.dev/) or [watch the reveal](https://nickndavid.pages.dev/trailer).
 
-The game uses plain HTML, CSS, and JavaScript with local media. The browser synthesizes the music and sound effects as you play. Saves, partial puzzles, best results, and audio preferences stay in local storage.
+The game uses plain HTML, CSS, and JavaScript with local media. The browser synthesizes the music and most sound effects as you play. The lunch tape uses an original prerecorded sound cue. Saves, partial puzzles, best results, and audio preferences stay in local storage.
+
+## Follow the clues
+
+- Ask Mrs. Busybody who delivered lunch. Replay the sound or read both strips, then ask who brought the juice. The notebook keeps the leads. Listening alone files no evidence.
+- Check the squeaky toy at the rescue and lift the bingo cage at Sunny Days. Each has a visible reaction with audio off.
+- At HQ, select a paper pinned to the corkboard to reopen that case. Filed documents, signed admissions and earned headlines carry through. Follow the three transfers at the tower to see the exhibits.
+- Connect the second Line 2 pair to inspect both registers. Trace all three calls to request a blank sample or go directly to the original tip. Both editorial choices remain available.
+- Log all 15 observations to earn a commendation in the screen and print editions.
 
 ## Play locally
 
@@ -54,6 +62,7 @@ Or run `node --test tests/*.test.cjs` directly. The tests cover puzzle logic, sa
 With Playwright and Chrome installed, run these optional browser tests against the server started above. The last test simulates controller and speech inputs.
 
 ```sh
+CHANNEL=chrome MOTION=both node tests/regressions.cjs
 CHANNEL=chrome EXTENDED=1 node tests/playthrough.cjs
 HARD=1 CASE_VARIANT=proof node tests/inquiry-play.cjs
 node tests/late-edition.cjs
@@ -94,13 +103,13 @@ Keep the original [Workers address](https://nik-david.jared-4be.workers.dev/) up
 | `adventure*`, `field-kit.js`, `lens.js` | Later document puzzles, evidence topics, interactions, and magnified clues |
 | `walking*`, `walk-model.js`, `portraits.js`, `acting.css` | Walking targets, movement, character artwork, and facial animation |
 | `cutscenes.js`, `cutscenes.css`, `trailer.html` | Cinematics and reveal screening room |
-| `assets/` | 36 active media files and two retired title images |
+| `assets/` | 37 active media files and two retired title images |
 | `tests/` | Dependency-free Node test suite |
 
 ## License and publication status
 
-Source code and documentation are licensed under [MIT](LICENSE). **Artwork, video, and embedded audio are excluded from that license**; see [ASSET_LICENSE.md](ASSET_LICENSE.md).
+Source code and documentation are licensed under [MIT](LICENSE). **Artwork, video, and audio files are excluded from that license**; see [ASSET_LICENSE.md](ASSET_LICENSE.md).
 
-The owner confirmed ownership of and permission to publish the original artwork, videos, and embedded audio on November 17, 2026. The assets are included so the game remains playable; they retain their copyright and have no separate open-content license. The [asset ledger](docs/ASSET_PROVENANCE.csv) records the 38 included files, their hashes and the provenance of the new landscape and portrait title art. See [the release review](docs/OPEN_SOURCE_REVIEW.md) for the checks performed before publication.
+The owner confirmed ownership of and permission to publish the original artwork, videos, and embedded audio on November 17, 2026. The assets are included so the game remains playable; they retain their copyright and have no separate open-content license. The [asset ledger](docs/ASSET_PROVENANCE.csv) records the 39 included files, their hashes and the provenance of the new landscape and portrait title art. See [the release review](docs/OPEN_SOURCE_REVIEW.md) for the checks performed before publication.
 
 The cleanup preserved the complete original folder in a separate private archive. See [cleanup notes](docs/CLEANUP.md).

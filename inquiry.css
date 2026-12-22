@@ -45,3 +45,35 @@
 @media(max-height:540px){
   .has-inquiry .reply-controls button {font-size:13px;padding:.42em .7em}
 }
+
+/* The transcript remains complete when playback is off or interrupted. */
+#lunchCue:not([hidden]) {
+  display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:.7em;
+  margin:.6em 0;font:900 clamp(13px,1.17vw,24px)/1.3 'Courier New',monospace;
+}
+#lunchCue img {width:2.9em;border:2px solid #202532;border-radius:50%;rotate:-12deg}
+#lunchCue div {
+  display:grid;grid-template-columns:repeat(4,1fr);gap:.24em;
+  padding:.42em .44em;background:#193442;border-radius:.4em;box-shadow:0 .2em #101c2c;
+}
+#lunchCue b {padding:.5em .12em;text-align:center;color:#fff4d9;background:#315561;border-radius:.2em}
+#lunchCue b:nth-child(3) {color:#ffe17e}
+#lunchCue b.sounding {background:#ffce63;color:#142434;translate:0 -.15em}
+.dialogue-box:has(#lunchCue:not([hidden])) .dialogue-text {min-height:0}
+.walkable .actor-nik.listening .actor-sprite .stage-face.on-mic {display:block}
+.walkable .actor-nik.listening .actor-sprite .stage-face.at-rest {display:none}
+@media(max-width:960px) {
+  #lunchCue:not([hidden]) {grid-template-columns:auto 1fr;gap:.3em}
+  #lunchCue img {grid-row:1/3}
+  #lunchCue b {padding:.15em}
+}
+
+.tape-stop b {display:inline-block;color:#ffecbe;background:#a43320;padding:.3em .5em;border-radius:.3em;box-shadow:0 .2em #46292c}
+.tape-stop i {font-style:normal}
+@media(prefers-reduced-motion:no-preference) {
+  #confrontChoices .stop-tape::after {animation-delay:.8s}
+  .tape-stop b {animation:tap-stop .33s ease-out 2}
+  .tape-stop i {animation:second-click .01s .33s both}
+  @keyframes tap-stop {35% {translate:0 .18em;rotate:5deg;box-shadow:none}}
+  @keyframes second-click {from {opacity:0} to {opacity:1}}
+}

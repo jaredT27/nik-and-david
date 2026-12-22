@@ -62,7 +62,7 @@ const FirstCase = (() => {
     $("distractButton").setAttribute("aria-pressed", String(choosingSubject));
     $("distractButton").textContent = choosingSubject ? "Cancel distraction" : "Distract Ms. Shifty";
     els.stage.classList.toggle("choosing-subject", choosingSubject);
-    $("agentStatus").textContent = p.distracted ? "Shifty: explaining her sedan. At length." : p.agent === "nik" ? "Nick · conversation & distraction" : "David · documents & gadgets";
+    $("agentStatus").textContent = state.inquiry?.daycare?.route ? "Shifty signed her statement." : p.distracted ? "Shifty: explaining her sedan. At length." : p.agent === "nik" ? "Nick · conversation & distraction" : "David · documents & gadgets";
     const ready = state.collected.daycare.size === CASES[0].evidence.length && state.interviews.daycare.owner && state.interviews.daycare.witness;
     if (ready) $("agentGoal").textContent = "The evidence is complete. Time to confront Ms. Shifty.";
     $("adventureConfront").classList.toggle("hidden", !ready);

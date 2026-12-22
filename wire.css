@@ -52,7 +52,8 @@
 .wire-case h3,.wire-choice h3,.kit-shelf h3 {margin:0;font:italic bold 1.72em/1.1 Georgia,serif}
 .wire-case>p,.wire-choice p {font:italic 1.13em/1.37 Georgia,serif;margin:.58em 0}
 .wire-plugs {display:grid;grid-template-columns:1fr 11% 1fr;min-height:13.6em;align-items:stretch;margin:.85em 0 1em}
-.wire-plugs svg {width:100%;height:100%;max-height:12em;align-self:center}
+.wire-cord {position:relative}
+.wire-cord svg {position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 .wire-file {padding:.7em;background:#c59b614d;border:1px solid #95774666;border-radius:.3em}
 .wire-file button,.wire-proof {display:flex;text-align:left;align-items:center;gap:.62em;width:100%;font-size:.87em;padding:.26em;color:#1a2737;background:#fff7e1;border-color:#816543;box-shadow:0 2px #846342;margin-top:.54em}
 .wire-file button .exhibit,.wire-proof .exhibit {flex:none;width:3.5em;aspect-ratio:1.35;display:block;position:static;border-radius:.2em;border:1px solid #161c2d}
@@ -95,3 +96,27 @@
 }
 
 #hintButton[hidden],#revealObjects[hidden] {display:none!important}
+
+.wire-feedback [data-compare] {display:block;margin:.65em auto 0}
+.wire-inspect {text-align:center;padding:1em;background:#102835;border-radius:.6em}
+.wire-inspect h3 {margin:.1em;font:bold italic 1.8em Georgia,serif;color:#ffda85}
+.wire-sheets {display:flex;justify-content:center;gap:2em;padding:1.6em 0}
+.wire-sheet {
+  position:relative;width:15em;aspect-ratio:.84;padding:1.2em;
+  background:linear-gradient(105deg,#fff8e7,#fff1cc);color:#192c35;
+  text-align:left;box-shadow:0 4px 8px #0008;rotate:-3deg;
+}
+.wire-sheet:nth-child(2) {rotate:3deg}
+.wire-sheet:last-child:nth-child(3) {rotate:-1deg;background:#fffcf3}
+.wire-sheet small {font:900 .75em/1.2 "Courier New",monospace;letter-spacing:.025em;text-transform:uppercase}
+.wire-sheet h4 {margin:.36em 0 .58em;padding-bottom:.5em;border-bottom:3px double;font:bold italic 1.44em Georgia,serif}
+.wire-sheet i {display:block;color:#254769;border-bottom:1px solid #98764f7d;font:italic 1.1em/2 Georgia,serif}
+.wire-sheet span {
+  position:absolute;bottom:9%;right:10%;width:1.23em;aspect-ratio:1;
+  border-bottom:.24em solid #303334;border-left:.13em solid #303334;border-radius:50%;rotate:-24deg;
+}
+.wire-actions {display:flex;gap:.85em;flex-wrap:wrap;justify-content:center}
+.wire-inspect button:not([data-skip-trace]) {background:#ffd266;color:#122739}
+@media(max-width:860px) {
+  .wire-sheets {gap:1em;flex-wrap:wrap;font-size:.83em}
+}

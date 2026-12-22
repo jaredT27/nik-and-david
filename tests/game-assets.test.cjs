@@ -13,7 +13,7 @@ test('All playable evidence, gags, and NPCs have authored walking targets',()=>{
 test('Every literal asset reference in shipped source exists locally',()=>{
   for(const file of fs.readdirSync(root).filter(f=>/\.(html|css|js)$/.test(f))) {
     const source=fs.readFileSync(path.join(root,file),'utf8');
-    for(const match of source.matchAll(/(?:["'(])((?:assets\/)[^"')\s`]+\.(?:png|jpg|svg|mp4|webp))/g))
+    for(const match of source.matchAll(/(?:["'(])((?:assets\/)[^"')\s`]+\.(?:png|jpg|svg|mp4|wav|webp))/g))
       assert.ok(fs.existsSync(path.join(root,match[1])),`${file}: ${match[1]}`);
   }
 });

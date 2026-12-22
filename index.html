@@ -160,6 +160,12 @@
       <div class="dialogue-copy">
         <p id="dialogueSpeaker" class="dialogue-speaker">Nick</p>
         <p id="dialogueText" class="dialogue-text" aria-hidden="true"></p>
+        <div id="lunchCue" hidden aria-hidden="true">
+          <img src="assets/icon_microphone.jpg" alt="" />
+          <div><b>Slurp</b><b>Slurp</b><b>Hic!</b><b>Click</b></div>
+          <div><b>Slurp</b><b>Slurp</b><b>Hic!</b><b>Click</b></div>
+          <audio id="lunchTape" src="assets/lunch-tape.wav" preload="auto"></audio>
+        </div>
         <p id="dialogueAnnouncement" class="sr-only" aria-live="polite"></p>
       </div>
       <div class="reply-controls">
@@ -223,6 +229,7 @@
             </div>
           </div>
           <div class="byline"><strong id="pressRank"></strong><span id="pressStats"></span></div>
+          <p id="pressAward" hidden>Special commendation for investigative reporting. Every lead followed, right down to the candy bowl.</p>
           <p id="pressDetail"></p>
         </article>
         <button id="lateEdition" class="ghost-button hidden">Line 2</button>

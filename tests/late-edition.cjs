@@ -73,6 +73,10 @@ async function play(page) {
   await click('[data-reel="1"]');
   await plug('attendance');
   await plug('signin');
+  await click('[data-compare]');
+  assert.equal(await page.locator('.wire-sheet').count(),2);
+  await snap('compare');
+  await click('[data-return]');
   await click('[data-reel="2"]');
   await plug('ledger');
   assert.equal(await page.isEnabled('[data-endings]'),false);
@@ -88,6 +92,12 @@ async function play(page) {
   await click('#lateEdition');
   await plug('master-ledger');
   await click('[data-endings]');
+  await click('[data-blank]');
+  assert.equal(await page.locator('.wire-sheet').count(),3);
+  await snap('sample');
+  await click('[data-guess="timmy"]');
+  assert.equal(await page.isVisible('[data-byline]'),false);
+  await click('[data-guess="copier"]');
   await click('[data-byline="1"]');
   await snap('twist');
   await click('[data-hang]');

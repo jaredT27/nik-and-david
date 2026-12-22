@@ -356,3 +356,11 @@
 .hq-case-card small { color:#e7c776; text-transform:uppercase; font-size:10px; letter-spacing:.1em; }
 .hq-case-card h3 { font-size:14px; line-height:1.4; margin:8px 0 0; color:#cbd8dd; }
 .hq-case-card.closed { border-color:#83bc8050; }
+
+.feed .exhibit,.feed small,.feed.connected:has(.exhibit) svg {display:none}
+.feed.connected small {display:block;color:#97faca;font:700 .76em/1.16 "Courier New",monospace;margin-top:.3em}
+.feed.connected .exhibit {
+  flex:none;display:block;width:28%;height:auto;aspect-ratio:1;border:3px solid #fff6db;
+  box-shadow:0 .15em .24em #130f1a;rotate:6deg;
+}
+@media (max-aspect-ratio:1/1) { .feed.connected .exhibit {display:none} }

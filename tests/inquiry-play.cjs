@@ -76,6 +76,7 @@ async function play(page) {
     await capture(id+'-challenge');
     await click('#citeStatement');
     await visible('.signed-statement');
+    assert.equal(await is('.tape-stop'),id==='daycare');
     await capture(id+'-cited');
     await click('#confrontChoices .primary-button');
     if(id==='seniors') {
@@ -127,7 +128,10 @@ async function play(page) {
         await walk(proof);
         await exhibit(proof);
         assert.ok(!(await data()).inquiry[id].route);
-        await walk(prop);
+        await inspect(prop);
+        if (id==='charity') await visible('.bark-caption');
+        if (id==='seniors') await visible('.dust-ring');
+        await talk();
         if(route==='exposed') {
           await exhibit(proof);
           assert.ok(!(await data()).inquiry[id].route);

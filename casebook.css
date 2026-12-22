@@ -448,3 +448,13 @@ body:has(.dialogue-box:not(.hidden)) :is(.agent-dock,.inventory,.hud,.walk-tools
   .lens-glass {box-shadow:inset 0 0 0 1px #19181e,inset 0 0 0 4px #ffc650,inset 0 0 0 5px #192531}
   .lens-label {font-size:10px;max-width:130%;padding:.3em;overflow-wrap:anywhere}
 }
+
+/* Keep the clipboard tag on its side of the classroom door. */
+.walkable .hotspot[data-item-id="signin"] span {left:auto;right:43%;transform:none}
+.walkable .hotspot[data-item-id="signin"] span::after {left:auto;right:14%}
+.shifty-distracted .owner-signed .npc-owner::after {content:"I signed it!"}
+.shifty-distracted .walkable .npc-owner:is(:focus-visible,:hover)::after {visibility:hidden}
+.celebrate .case-modal-panel #pressAward {
+  margin:0 0 .7em;padding:.5em .8em;border:3px double #764829;
+  font:bold .9em/1.18 Georgia,serif;text-align:center;
+}

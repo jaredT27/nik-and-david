@@ -5,9 +5,9 @@ const Inquiry = (() => {
     daycare: {
       question:'Who delivered lunch?', paper:'receipts', copy:'signed receipt', claim:1,
       proof:'empty-photo', prop:'gag-juice', backup:'signin',
-      tip:'I heard fifty kids slurping. Then she hit REWIND. Only the juice driver called that day. He always leaves a pink slip.',
+      tip:'Only the juice driver came that day. He always leaves a pink slip.',
       rumor:'The milkman? He retired when I was in curlers. The first time.',
-      note:'A pink slip from the juice driver. The milkman retired. Why did the slurping repeat?',
+      note:'Hiccup on repeat. Juice driver leaves a pink slip. Milkman retired. Check cubbies for notes. UV reveals old ink. Shifty loves leather seats.',
       alibi:'That class photo shows all fifty kids at lunch last week. Fresh juice from those very boxes!',
       opening:'What now? I’ve already told you lunch was a roaring success.',
       red:'Question the crayon bill', redReply:'Of course I bought crayons. I used the box to prop up the tape recorder. Oh.',
@@ -116,6 +116,7 @@ const Inquiry = (() => {
       if (value.route === 'bluff' && !record.exposed) record.route = 'bluff';
       if (value.route === 'proof' && collected?.[id]?.has(trail.proof) &&
           observations?.[id]?.has(trail.prop) && (!record.exposed || collected[id].has(trail.backup))) record.route = 'proof';
+      if (record.route && value.labFirst === true && collected?.[id]?.has(trail.paper)) record.labFirst = true;
     }
     return clean;
   }
@@ -155,6 +156,17 @@ const Inquiry = (() => {
     if (record.exposed) return talk(file,[line(file.witness,trail.secondChance)]);
     state.interviews[id].witness = true;
     note(id, {tip:true});
+    if (id === 'daycare') {
+      const delivery = button('juice', 'Who brought the juice?', () => talk(file, [
+        line(file.witness, trail.tip), line(file.witness, trail.rumor)
+      ]), 'lead');
+      const replay = button('replay', 'Listen again', () => Soundstage.listen(), 'lead');
+      const cue = line(file.witness, 'Listen.', [replay], 'Next');
+      cue.listen = true;
+      return talk(file, [cue, nick('That kid hiccups on cue.'),
+        {speaker:'David', avatar:ASSETS.david, text:'Ask him to do it without the cassette.',
+         actions:[delivery, button('gossip','Any gossip?', () => talk(file, file.witness.lines.slice(3)))], leave:'Keep looking'}]);
+    }
     const lines = [line(file.witness, trail.tip), line(file.witness, trail.rumor)];
     if (first) lines.push(...file.witness.lines.slice(3));
     lines.push(nick(state.collected[id].has(trail.paper) ? 'We have the paperwork. Let’s get the owner on record.' :
@@ -168,7 +180,7 @@ const Inquiry = (() => {
       // Shifty retreats to the sedan on her own. Preserve any ink already found.
       state.firstCase.inspected = state.firstCase.distracted = true;
     }
-    note(id, {route});
+    note(id, filed ? {route, labFirst:true} : {route});
     playSfx('counter');
     talk(file, [
       ...opener,
@@ -319,13 +331,29 @@ const Inquiry = (() => {
       record.exposed ? 'Bluff called' : 'Witness tip';
     const body = record.route ? trail.quote + (pending(file) ? ' Take the ' + trail.copy + '.' : '') :
       record.exposed ? trail.hard : trail.note;
-    return '<p class="inquiry-note"><b>' + label + '</b> ' + body + '</p>';
+    const reminder = file.id === 'daycare' && record.exposed && !record.route ?
+      ' Look by the cubbies. UV shows old ink. Shifty loves leather seats.' : '';
+    return '<p class="inquiry-note"><b>' + label + '</b> ' + body + reminder + '</p>';
   }
   function lead(file) {
     const record = read(file.id);
     if (!record.tip || record.route) return '';
     if (record.challenged) return file.owner.name + ' says “' + trails[file.id].alibi + '”';
     return 'Ask ' + file.owner.name + ' to explain. You can also investigate with David.';
+  }
+  // A signed pickup also completes the lab state. Only the order in which
+  // the two records were filed can prove the player actually did both.
+  function exhibit(file) {
+    const {id} = file;
+    const paper = trails[id]?.paper;
+    if (!paper || !state.completedCases.has(id) || !state.collected[id].has(paper)) return null;
+    const record = read(id);
+    const signed = !!record.route, lab = !signed || !!record.labFirst;
+    const label = {receipts:'Receipt', ledger:'Ledger', attendance:'Meal roll'}[paper];
+    const method = {receipts:'UV', ledger:'Matched', attendance:'Aligned'}[paper];
+    const credit = [lab && method, signed && 'Signed'].filter(Boolean).join(' + ');
+    const headlines = Deductions.cases[id].filter(story => state.deductions.has(story.id)).map(story => story.headline);
+    return {paper, label, signed, lab, credit, headlines};
   }
   function statement(round) {
     const id = round.source.id;
@@ -337,7 +365,7 @@ const Inquiry = (() => {
     const reply = record.route ? trail.callback : 'I knew you were bluffing. I was really hoping the paperwork was a bluff too.';
     return [...file.confront.slice(0,-1),line(file.owner,reply),file.confront.at(-1)];
   }
-  return {restore, summary, ask, decorate, show, render, pending, pickup, hint, board, lead, statement, verdict};
+  return {restore, summary, ask, decorate, show, render, pending, pickup, hint, board, lead, exhibit, statement, verdict};
 })();
 if (typeof window !== 'undefined') window.Inquiry = Inquiry;
 if (typeof module !== 'undefined') module.exports = Inquiry;

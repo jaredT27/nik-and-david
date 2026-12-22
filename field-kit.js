@@ -183,13 +183,15 @@ const FieldKit = (() => {
   }
   const effects={
     'gag-juice':['juice','STILL SEALED'], 'gag-sedan':['sedan','BEEP BEEP'],
-    'gag-jar':['coins','JAR EXPENSES'], 'gag-squeak':['squeak','SQUEAK!'], 'gag-award':['award','SELF AWARDED'],
-    'gag-bingo':['bingo','B… 404'], 'gag-candy':['candy','ONE MEGA-CANDY'], 'gag-piano':['music','♪ ♫ ♪'],
+    'gag-jar':['coins','JAR EXPENSES'], 'gag-award':['award','SELF AWARDED'],
+    'gag-candy':['candy','ONE MEGA-CANDY'], 'gag-piano':['music','♪ ♫ ♪'],
     'gag-chair':['chair','EXECUTIVE SPIN'], 'gag-fog':['fog','DRAMATIC EXPENSE'], 'gag-portrait':['portrait','HUMBLE. CLEARLY.'],
     'gag-coffee':['steam','AUDIT FUEL'], 'gag-cabinet':['papers','PAPER TRAIL'], 'gag-window':['window','CITY OF OPPORTUNITY']
   };
   function gag(id){
-    if(typeof Life!=='undefined' && Life.active){ playSfx(id);return; }
+    // The speaker and lifted cage have their own cues in the painted set,
+    // including when hurrying or using reduced motion.
+    if(id==='gag-squeak' || id==='gag-bingo' || (typeof Life!=='undefined' && Life.active)){ playSfx(id);return; }
     if(id==='gag-crayons'){FirstCase.gag(id);return;}
     const t=WalkScenes[WalkScene.sceneKey()]?.[id],effect=effects[id];if(!t||!effect)return;
     const el=document.createElement('div');el.className=`scene-gag gag-${effect[0]}`;el.setAttribute('aria-hidden','true');

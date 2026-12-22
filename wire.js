@@ -19,15 +19,15 @@ window.Wire = (() => {
       title: 'Nearly identical', tape: '“The little boy who signed himself in at nine also came for the early bird special. He aged sixty years by four.”',
       cards: [['empty-photo','signin','note'],['attendance','medicare','meal-trays']],
       answer: ['signin','attendance'],
-      reveal: 'Nick traces the same crooked capital D in both registers. Under it, on both copies, is a tiny scratch in the shape of a crescent moon.',
-      result: 'Two guest lists, one printing drum', marks: ['09:00 · Daycare register','16:00 · Lunch register']
+      reveal: 'Two lists of names. David spots something odd below the last signatures.',
+      result: 'Two guest lists', marks: ['09:00 · Daycare register','16:00 · Lunch register']
     },
     {
-      title: 'The fourth copy', tape: '“Three fronts. Two sets of books. One machine. Put the rescue’s accounts beside the boss’s books. Look in the gutter.”',
+      title: 'The fourth copy', tape: '“Three fronts. Two sets of books. One little mark. Put the rescue’s accounts beside the boss’s books. Look in the gutter.”',
       cards: [['stock-dogs','boat','ledger'],['money-monitor','master-ledger','secret-lair']],
       answer: ['ledger','master-ledger'],
-      reveal: 'There’s the moon again. The serial number below it belongs to a copier leased to our office. Timmy, who else can dial out from here?',
-      result: 'One copier on both payrolls', marks: ['SW-001 · Marina Vista','SW-001 · Swindlah Holdings']
+      reveal: 'The same scuff turns up below both totals. Just like the one at the bottom of our phone bill.',
+      result: 'One account on both ledgers', marks: ['SW-001 · Marina Vista','SW-001 · Swindlah Holdings']
     }
   ];
   const clips = [
@@ -153,6 +153,32 @@ window.Wire = (() => {
       '</div><div class="kit-pins">'+Object.entries(milestones).map(([key,[name,hint]]) =>
       '<div class="'+(badges.has(key)?'earned':'')+'"><b aria-hidden="true">★</b><span>'+name+'<small>'+hint+'</small></span></div>').join('')+'</div></div>';
   }
+  // Lay the cable in local CSS pixels. A loose plug parks in the middle
+  // gutter, never against an unselected (or unfiled) clue.
+  let cordObserver;
+  function connectCord() {
+    cordObserver?.disconnect();
+    const svg = panel.querySelector('.wire-cord svg');
+    if (!svg) return;
+    const ends = Array.from(panel.querySelectorAll('.wire-file'), column =>
+      column.querySelector('[aria-pressed="true"], .wire-proof'));
+    if (!ends.some(Boolean)) return;
+    function trace() {
+      const {top,width,height} = svg.getBoundingClientRect();
+      const [[x,y],[u,v]] = ends.map((card,side) => {
+        if (!card) return [width/2, height-10];
+        const rect = card.getBoundingClientRect();
+        return [side ? width-3 : 3, rect.top + rect.height/2 - top];
+      });
+      const mid = width/2;
+      svg.innerHTML = `<path d="M${x} ${y} C${mid+8} ${y} ${mid-8} ${v} ${u} ${v}" fill="none" stroke="#823327" stroke-width="6"/>` +
+        [[x,y],[u,v]].map(([cx,cy],i) =>
+          `<circle cx="${cx}" cy="${cy}" r="7" stroke="#532920" stroke-width="2" fill="${ends[i]?'#f2502e':'#e1b460'}"/>`).join('');
+    }
+    trace();
+    cordObserver = new ResizeObserver(trace);
+    for (const el of panel.querySelectorAll('.wire-cord, .wire-file > *')) cordObserver.observe(el);
+  }
   function transmission() {
     const row = reels[channel], done = solved(channel), pair = state.wire[channel] || [];
     const strip = row.cards.map((ids,side) => {
@@ -169,25 +195,50 @@ window.Wire = (() => {
       '<div class="wire-tape" aria-hidden="true"><i></i><i></i></div>'+
       button('data-endings', state.wire.edition ? 'Revisit decision' : 'Trace caller →',false,count()<3)+'</div>'+
       '<div class="wire-case"><h3>'+row.title+'</h3><p>'+row.tape+'</p><div class="wire-plugs">'+strip[0]+
-      '<svg aria-hidden="true" viewBox="0 0 60 160"><path d="M0 38 C35 38 20 128 60 128" fill="none" stroke="#823327" stroke-width="6"/><circle cx="8" cy="40" r="7" fill="'+(pair[0]?'#f2502e':'#533734')+'"/><circle cx="52" cy="126" r="7" fill="'+(pair[1]?'#f2502e':'#533734')+'"/></svg>'+strip[1]+
+      '<div class="wire-cord"><svg aria-hidden="true"></svg></div>'+strip[1]+
       '</div><div class="wire-feedback" role="status">'+(done ? '<b>'+row.result+'. </b>'+row.reveal : feedback ||
-        (pair.some(Boolean) ? 'One end plugged in. Find the other half of the story.' : 'Connect a filed clue from each case. You can leave one end plugged in.'))+'</div></div></div>';
+        (pair.some(Boolean) ? 'One end plugged in. Find the other half of the story.' : 'Connect a filed clue from each case. You can leave one end plugged in.'))+
+        (channel === 1 && done ? button('data-compare','Compare margins →') : '')+'</div></div></div>';
+  }
+  function margins() {
+    const sample = tab === 'sample';
+    const sheet = (title, type, names) => `<article class="wire-sheet">
+      <small>${title}</small><h4>${type}</h4>
+      ${names.map(name => `<i>${name}</i>`).join('')}
+      <span role="img" aria-label="Crescent scratch in the lower right margin"></span>
+    </article>`;
+    return `<div class="wire-inspect">
+      <h3>${sample ? 'Who’s been calling Line 2?' : 'Look below the last signature.'}</h3>
+      <div class="wire-sheets">
+        ${sheet('Quality Learing Center','Sign-in sheet',Array(3).fill('Kid McChildface'))}
+        ${sheet('Sunny Days','Meal register',['Blanche D.','Dorothy Z.','Rose N.'])}
+        ${sample ? sheet('Headquarters','Blank copy',[]) : ''}
+      </div>
+      <p role="status">${feedback || (sample ? 'Timmy ran a blank page through the machine. It came out like this.' :
+        tab === 'trace' ? 'Timmy, can you run a blank sheet through the office machine?' : 'David folds back the corners. “Somebody left a calling card.”')}</p>
+      <div class="wire-actions">
+        ${tab === 'compare' ? button('data-return','Back to the calls') :
+          (sample ? button('data-guess="timmy"','Timmy') + button('data-guess="copier"','The copier') + button('data-guess="boss"','Swindlah') :
+            button('data-blank','Ask Timmy for a blank copy')) + button('data-skip-trace','Read the original tip')}
+      </div>
+    </div>`;
   }
   function headline() {
     return '<div class="wire-choice"><small>Line traced &nbsp; / &nbsp; HQ supply closet</small><h3>“Please remove original.”</h3>'+
       '<p>Timmy lifts the phone. A warm sheet slides out of the copier. <em>I kept a fourth copy of every fake bill. I tried to tell you in March. You kept hitting Cancel.</em></p>'+
-      '<p>“Our informant is a copier?” Nick whispers. David takes off his hat. “A whistleblower. With a paper jam.”</p>'+
+      '<p>“It’s our copier,” Nick whispers. David takes off his hat. “Do we read it its rights or its warranty?”</p>'+
       '<div>'+clips.slice(1).map((c,i) => button('data-byline="'+(i+1)+'"', '<strong>'+c.name+'</strong><small>'+c.title+'</small>',state.wire.edition===i+1)).join('')+'</div>'+
       '<p role="status">'+(state.wire.edition ? clips[state.wire.edition].story : 'Your choice changes the front page and who calls you on the next job.')+'</p></div>';
   }
   function draw(focus) {
     panel.innerHTML = '<div class="wire-shell"><div class="wire-head"><h2>Line 2</h2>'+
-      button('data-tab="wire"','Switchboard',tab==='wire' || tab==='press')+
+      button('data-tab="wire"','Switchboard',tab!=='map' && tab!=='kit')+
       button('data-tab="map"','City map',tab==='map')+button('data-tab="kit"','Souvenirs',tab==='kit')+
       button('data-voice','Device voices · '+(CastAudio.available ? CastAudio.enabled?'On':'Off':'Unavailable'),CastAudio.enabled,!CastAudio.available)+
       '<button data-hang aria-label="Hang up">×</button></div>'+
       (tab==='map' ? CityMap.draw({unlocked:reachable(),won:[...trophies]}) :
-       tab==='kit' ? concessions() : tab==='press' ? headline() : transmission())+'</div>';
+       tab==='kit' ? concessions() : tab==='press' ? headline() : tab==='wire' ? transmission() : margins())+'</div>';
+    connectCord();
     (focus && panel.querySelector(focus) || panel.querySelector('[data-hang]')).focus({preventScroll:true});
   }
   function open() {
@@ -195,7 +246,7 @@ window.Wire = (() => {
     oldFocus = document.activeElement;
     WalkScene.cancel();
     track();
-    tab = count() === 3 ? 'press' : 'wire';
+    tab = state.wire.edition ? 'press' : count() === 3 ? 'trace' : 'wire';
     channel = reels.findIndex((r,i) => !solved(i) && r.answer.every(id => filed(id)));
     if (channel < 0) channel = Math.max(0,reels.findIndex((r,i) => !solved(i)));
     feedback = '';
@@ -204,6 +255,7 @@ window.Wire = (() => {
     draw();
   }
   function close() {
+    cordObserver?.disconnect();
     panel.classList.add('hidden');
     CastAudio.stop();
     if (state.finished) { FrontPage.compose(); edition(); }
@@ -231,7 +283,26 @@ window.Wire = (() => {
       window.Life?.wardrobe?.();
       focus = '[data-suit]';
     }
-    if ('endings' in d && count() === 3) { tab = 'press'; focus = '[data-byline]'; }
+    if ('compare' in d && solved(1)) { tab = 'compare'; focus = '[data-return]'; }
+    if ('return' in d) { tab = 'wire'; focus = '[data-compare]'; }
+    if (count() === 3) {
+      if ('endings' in d) {
+        tab = state.wire.edition ? 'press' : 'trace';
+        focus = state.wire.edition ? '[data-byline]' : '[data-blank]';
+      }
+      if ('blank' in d) { tab = 'sample'; focus = '[data-guess]'; sound = 'paper'; }
+      if ('skipTrace' in d || d.guess === 'copier') {
+        tab = 'press';
+        focus = '[data-byline]';
+        sound = 'stamp';
+        speech = 'It’s our copier. Do we read it its rights or its warranty?';
+      } else if (d.guess) {
+        feedback = d.guess === 'timmy' ? 'Timmy was on the other line. What left the same mark on a blank sheet?' :
+          'Swindlah never set foot in HQ. Look at what the three pages have in common.';
+        focus = '[data-guess="' + d.guess + '"]';
+        sound = 'paper';
+      }
+    }
     if ('reel' in d) {
       channel = +d.reel;
       sound = 'tape';
@@ -246,7 +317,7 @@ window.Wire = (() => {
       if (solved(channel)) {
         sound = 'stamp';
         speech = reels[channel].reveal;
-        focus = count() === 3 ? '[data-endings]' : '[data-reel="'+channel+'"]';
+        focus = channel === 1 ? '[data-compare]' : count() === 3 ? '[data-endings]' : '[data-reel="'+channel+'"]';
       } else if (pair.every(Boolean)) {
         feedback = ['Neither shellfish nor yachts make good school supplies. Which expenses did they disguise?',
           'Both groups had to sign in. Check the handwritten names.', 'Start with two sets of financial records. The glowing arrows don’t leave ink.'][channel];

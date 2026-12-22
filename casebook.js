@@ -48,9 +48,10 @@ const EvidenceDesk = (() => {
     'Three fronts. One tower. Can we trace the transfers to the person in charge?'
   ];
   let selected, exhibit, linking;
-  function start() {
-    selected = state.phase === 'case' ? state.activeCaseIndex : state.nextCaseIndex;
-    exhibit = null;
+  function start(index) {
+    const pin = Number.isInteger(index) && CASES[index] && Inquiry.exhibit(CASES[index]);
+    selected = pin ? index : state.phase === 'case' ? state.activeCaseIndex : state.nextCaseIndex;
+    exhibit = pin ? pin.paper : null;
     linking = false;
     render();
   }
@@ -367,9 +368,7 @@ const FrontPage = (() => {
       getTotalFound() + ' clues', count + '/' + total + ' observations',
       state.wrongKeys.size + ' rejected', formatTime(state.seconds)
     ].join('   •   ');
-    document.getElementById('pressDetail').textContent = count === total ?
-      'Special commendation for investigative reporting. Every lead followed, right down to the candy bowl.' :
-      'Tomorrow’s edition   /   Nick & David and the emotional-support submarine';
+    document.getElementById('pressAward').hidden = count !== total;
     extras();
   }
   return { compose };

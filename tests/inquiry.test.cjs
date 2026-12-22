@@ -99,6 +99,7 @@ for (const room of rooms) {
     restore();
     assert.equal(game.summary().confessions,1);
     assert.equal(game.summary().bluffs,0);
+    assert.equal(state.inquiry[id].labFirst,undefined);
     if (id==='daycare') assert.ok(state.firstCase.restored);
     assert.equal(game.ask(id,'owner',item(proof)),false);
   });
@@ -159,6 +160,34 @@ for (const room of rooms) {
     challenge();choose(proof);restore();
     assert.equal(game.summary().confessions,1);
     assert.equal(game.pending(file),false);
+    assert.equal(state.inquiry[id].labFirst,true);
     assert.equal(state.collected[id].size,5);
   });
 }
+
+test('The lunch cue and its optional follow-up leave the evidence for the player',()=>{
+  const {state,lines,testify,restore}=play(rooms[0]);
+  testify();
+  assert.equal(lines().length,3);
+  assert.equal(lines()[0].text,'Listen.');
+  assert.equal(lines()[0].listen,true);
+  assert.ok(lines()[0].actions.some(a=>a.id==='replay'));
+  lines()[2].actions.find(a=>a.id==='juice').run();
+  assert.match(lines()[0].text,/pink slip/);
+  assert.match(lines()[1].text,/retired/);
+  restore();
+  assert.ok(state.inquiry.daycare.tip);
+  assert.equal(state.collected.daycare.size,0);
+  assert.equal(state.observations.daycare.size,0);
+  assert.equal(state.firstCase.inspected,false);
+});
+
+test('Dual credit needs a signed admission and a filed original',()=>{
+  const record={daycare:{tip:true,route:'bluff',labFirst:true}};
+  const people={daycare:{owner:true,witness:true}};
+  assert.equal(Inquiry.restore(record,{},people).daycare.labFirst,undefined);
+  const papers={daycare:new Set(['receipts'])};
+  assert.equal(Inquiry.restore(record,papers,people).daycare.labFirst,true);
+  delete record.daycare.route;
+  assert.equal(Inquiry.restore(record,papers,people).daycare.labFirst,undefined);
+});

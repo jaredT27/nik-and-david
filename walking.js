@@ -78,6 +78,7 @@ const WalkScene = (() => {
     world.dataset.walkScene = key;
     if (mountedScene !== key) {
       cancel(); layer.replaceChildren(); mountedScene = key;
+      world.classList.remove('owner-at-car');
       world.classList.toggle('taking-calls',key === 'hq');
       if (!enabled()) { art?.render(key); return; }
       for (const [i,id] of ['nik','david'].entries()) {
@@ -98,7 +99,21 @@ const WalkScene = (() => {
       el.style.left = `${t[0]}%`; el.style.top = `${t[1]}%`;
       el.style.width = `${t[4]}%`; el.style.height = `${t[5]}%`;
     });
-    for (const {role,x,y} of cast(key)) {
+    const guests = cast(key);
+    // Shifty can move while either partner is parked at the sedan, or before
+    // a saved scene mounts. Use the same clearance as an ordinary approach.
+    const atCar = key === 'daycare' && state.firstCase.distracted;
+    if (atCar && !world.classList.contains('owner-at-car')) {
+      for (const actor of Object.values(actors)) {
+        const other = actor === actors.nik ? actors.david : actors.nik;
+        const mark = WalkModel.mark({x:actor.x,y:actor.y}, [...guests,{x:other.x,space:13}], -1);
+        actor.x = mark.x;
+        paint(actor);
+      }
+    }
+    world.classList.toggle('owner-at-car', atCar);
+    world.classList.toggle('owner-signed', atCar && !!state.inquiry?.daycare?.route);
+    for (const {role,x,y} of guests) {
       const npc = world.querySelector(`.npc-${role}`); if (!npc) continue;
       npc.style.left = `${x}%`; npc.style.top = `${y}%`;
       if (key==='daycare' && role==='owner' && state.firstCase.distracted) {
@@ -337,6 +352,13 @@ const WalkScene = (() => {
       }
     }
   }
+  function listen(active) {
+    const nick = actors.nik;
+    if (!nick || (!active && !nick.el.classList.contains('listening'))) return;
+    nick.el.classList.toggle('listening',active);
+    if (active) face(nick,46);
+    sprite(nick,active ? 7 : 4);
+  }
   function scan(done, effect = 'scanning-scene') {
     const source = WalkScenes[sceneKey()]?.[lastTarget];
     cancel(); locked = true; const id = ticket, startScene = sceneKey();
@@ -361,5 +383,5 @@ const WalkScene = (() => {
     if (event.key === 'Escape') cancel();
   });
   document.addEventListener('visibilitychange',() => { if (document.hidden) cancel(); });
-  return { enabled, sceneKey, render, approach, scan, cancel, speaker, get moving(){return Boolean(job);}, get busy(){return locked;}, reset(){cancel();mountedScene=null;layer.replaceChildren();} };
+  return { enabled, sceneKey, render, approach, scan, cancel, speaker, listen, get moving(){return Boolean(job);}, get busy(){return locked;}, reset(){cancel();mountedScene=null;layer.replaceChildren();} };
 })();
