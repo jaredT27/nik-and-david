@@ -47,7 +47,8 @@
     const time = trailer.currentTime;
     const speed = trailer.playbackRate;
     trailer.addEventListener('loadedmetadata', () => {
-      trailer.currentTime = time;
+      // Seeking to zero hides the cover even if the viewer hasn't pressed play.
+      if (time > 0) trailer.currentTime = time;
       trailer.playbackRate = speed;
       if (playing) trailer.play().catch(() => {});
     }, {once:true});
