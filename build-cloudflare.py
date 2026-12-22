@@ -82,7 +82,9 @@ def stage_asset(asset, target):
 
 def build(origin):
     sources = {name: (ROOT / name).read_text() for name in ENTRY_FILES}
-    assets = sorted({asset for source in sources.values() for asset in ASSET.findall(source)})
+    # Previously shared links can still request the original coastal preview.
+    assets = sorted({asset for source in sources.values() for asset in ASSET.findall(source)}
+                    | {"assets/social-share.jpg"})
     PUBLIC.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="cloudflare-build-", dir=PUBLIC.parent) as tmp:
         stage = Path(tmp) / "site"
